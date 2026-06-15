@@ -14,8 +14,7 @@ public class User {
     private String lastName;
     private String email;
     private String password;
-
-    private String profilePicture1;
+    private String profilePicture;
 
 
 
