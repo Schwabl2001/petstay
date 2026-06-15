@@ -4,9 +4,17 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6aa3e34d-57ec-4479-b7d0-32f0a73a5cfb" name="Changes" comment="test">
-      <change afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+    <list default="true" id="6aa3e34d-57ec-4479-b7d0-32f0a73a5cfb" name="Changes" comment="gitgnore 1">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/petstay/backend/entity/BookingRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/petstay/backend/entity/BookingRequest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/petstay/backend/entity/Breed.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/petstay/backend/entity/Breed.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/petstay/backend/entity/Listing.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/petstay/backend/entity/Listing.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/petstay/backend/entity/Message.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/petstay/backend/entity/Message.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/petstay/backend/entity/PetType.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/petstay/backend/entity/PetType.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/petstay/backend/entity/Review.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/petstay/backend/entity/Review.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/petstay/backend/entity/Role.java" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/petstay/backend/entity/User.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/petstay/backend/entity/User.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/resources/application.properties" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -63,7 +71,7 @@
       <option name="presentableId" value="Default" />
       <updated>1781524361104</updated>
       <workItem from="1781524362286" duration="500000" />
-      <workItem from="1781524873547" duration="474000" />
+      <workItem from="1781524873547" duration="1481000" />
     </task>
     <task id="LOCAL-00001" summary="test">
       <option name="closed" value="true" />
@@ -113,16 +121,44 @@
       <option name="project" value="LOCAL" />
       <updated>1781525255752</updated>
     </task>
-    <option name="localTasksCounter" value="7" />
+    <task id="LOCAL-00007" summary="gitgnore 1">
+      <option name="closed" value="true" />
+      <created>1781525369849</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1781525369849</updated>
+    </task>
+    <task id="LOCAL-00008" summary="gitgnore 1">
+      <option name="closed" value="true" />
+      <created>1781525375534</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1781525375534</updated>
+    </task>
+    <option name="localTasksCounter" value="9" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
   </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="commit" />
     <MESSAGE value="Initial commit" />
     <MESSAGE value="test" />
-    <option name="LAST_COMMIT_MESSAGE" value="test" />
+    <MESSAGE value="gitgnore 1" />
+    <option name="LAST_COMMIT_MESSAGE" value="gitgnore 1" />
   </component>
 </project>
