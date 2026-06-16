@@ -1,12 +1,14 @@
 name: petstay-cluster
 
 services:
+  server:
+
   postgres:
     image: postgres:15-alpine
     container_name: petstay_postgres
     restart: always
     ports:
-      - "5432:5432"
+      - "5439:5432" //ändern
     environment:
       POSTGRES_DB: petstay_database
       POSTGRES_HOST_AUTH_METHOD: trust
@@ -15,20 +17,6 @@ services:
     volumes:
       - petstay_pgdata:/var/lib/postgresql/data
 
-  pgadmin:
-    image: dpage/pgadmin4
-    container_name: petstay_pgadmin
-    restart: always
-    ports:
-      - "8888:80"
-    environment:
-      PGADMIN_DEFAULT_EMAIL: admin@petstay.com
-      PGADMIN_DEFAULT_PASSWORD: admin
-    volumes:
-      - petstay_pgadmindata:/var/lib/pgadmin
-
 volumes:
   petstay_pgdata:
     name: petstay_pgdata
-  petstay_pgadmindata:
-    name: petstay_pgadmindata
