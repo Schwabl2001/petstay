@@ -10,13 +10,12 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    //H2 Datenbank Security Entfernen
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/h2/**").permitAll()
-                        .anyRequest().authenticated()
+                        .requestMatchers("/h2/**").permitAll() //H2 Datenbank Security Entfernen
+                        .anyRequest().permitAll()
                 )
                 .csrf(csrf -> csrf
                         .ignoringRequestMatchers("/h2/**")  // CSRF deaktivieren für H2
