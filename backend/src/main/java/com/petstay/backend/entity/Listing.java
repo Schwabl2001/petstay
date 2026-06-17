@@ -1,15 +1,13 @@
 package com.petstay.backend.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Entity
 @Getter
@@ -29,4 +27,18 @@ public class Listing {
     private boolean isActive;
     private boolean isClosed;
     private String image;
+
+    //BookingRequest ↔ Listing
+    @ManyToMany(mappedBy = "listings")
+    private List<BookingRequest> bookingRequests;
+
+    //User → Listing
+    @ManyToOne
+    @JoinColumn(name = "owner_id")
+    private User owner;
+
+    //Listing → PetType
+    @ManyToOne
+    @JoinColumn(name = "pet_type_id")
+    private PetType petType;
 }

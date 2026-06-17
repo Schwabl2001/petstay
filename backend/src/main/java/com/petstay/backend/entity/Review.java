@@ -1,9 +1,6 @@
 package com.petstay.backend.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -23,4 +20,14 @@ public class Review {
     private int stars;
     private String comment;
     private LocalDateTime timestamp;
+
+    //User ↔ Review
+    @ManyToOne
+    @JoinColumn(name = "author_id")
+    private User author;       // erstellt
+
+    //User ↔ Review
+    @ManyToOne
+    @JoinColumn(name = "recipient_id")
+    private User recipient;    // erhält
 }

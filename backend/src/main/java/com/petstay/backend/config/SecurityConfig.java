@@ -14,7 +14,7 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/h2/**").permitAll() //H2 Datenbank Security Entfernen
+                        .requestMatchers("/h2/**").permitAll() //H2 Datenbank erlauben
                         .anyRequest().permitAll()
                 )
                 .csrf(csrf -> csrf
@@ -25,5 +25,4 @@ public class SecurityConfig {
                 );
         return http.build();
     }
-
 }
