@@ -1,0 +1,39 @@
+.auth-card {
+  max-width: 420px;
+  margin: 1.5rem auto;
+}
+
+.role-switch {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1.25rem 0 1.5rem;
+  background: var(--color-surface-alt);
+  border-radius: var(--radius-pill);
+  padding: 0.25rem;
+}
+
+.role-switch__option {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.55rem 0.5rem;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  color: var(--color-text-muted);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.role-switch__option--active {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+@media (min-width: 640px) {
+  .auth-card {
+    margin: 3rem auto;
+    padding: 2rem 2.5rem;
+  }
+}
