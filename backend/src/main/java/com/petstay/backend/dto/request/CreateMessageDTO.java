@@ -16,6 +16,6 @@ public class CreateMessageDTO {
     private LocalDateTime timestamp;
     private boolean readStatus;
 
-    private int booking_request_id;
+    private int bookingRequestId;
 
 }

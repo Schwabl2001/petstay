@@ -11,6 +11,6 @@ import lombok.*;
 public class CreateBreedDTO {
     private String name;
 
-    private int pet_type_id;
+    private int petTypeId;
 
 }

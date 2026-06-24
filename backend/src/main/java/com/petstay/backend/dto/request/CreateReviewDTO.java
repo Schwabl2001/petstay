@@ -15,8 +15,8 @@ public class CreateReviewDTO {
     private String comment;
     private LocalDateTime timestamp;
 
-    private int author_id;
-    private int recipient_id;
+    private int authorId;
+    private int recipientId;
 
 
 

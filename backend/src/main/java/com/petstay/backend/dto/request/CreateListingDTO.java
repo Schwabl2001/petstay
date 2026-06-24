@@ -20,6 +20,6 @@ public class CreateListingDTO {
     private boolean isClosed;
     private String image;
 
-    private int owner_id;
-    private int pet_type_id;
+    private int ownerId;
+    private int petTypeId;
 }
