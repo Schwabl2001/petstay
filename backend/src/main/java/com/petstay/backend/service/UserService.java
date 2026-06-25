@@ -4,7 +4,6 @@ import com.petstay.backend.dto.request.CreateUserDTO;
 import com.petstay.backend.dto.response.UserResponseDTO;
 import com.petstay.backend.entity.User;
 import com.petstay.backend.repositories.UserRepository;
-import jakarta.persistence.Column;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -30,15 +29,15 @@ public class UserService {
         return convertUserToDto(user);
     }
 
-/*
+
     public void deleteUser(int userId) {
 
-        User user = userRepository.findById(userId)
+        userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("User nicht gefunden"));
 
-
+        userRepository.deleteById(userId);
     }
-*/
+
 
 
 

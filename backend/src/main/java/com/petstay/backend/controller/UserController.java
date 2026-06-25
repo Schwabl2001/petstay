@@ -28,8 +28,9 @@ public class UserController {
     public ResponseEntity<UserResponseDTO> getUser (@PathVariable int userId) {
         return new ResponseEntity<>(userService.getUser(userId), HttpStatus.OK);
     }
+    
 
-    @DeleteMapping ("{userId")
+    @DeleteMapping ("{userId}")
     public ResponseEntity<String> deleteUser (@PathVariable int userId) {
         userService.deleteUser(userId);
         return ResponseEntity.ok("User erfolgreich gelöscht");
