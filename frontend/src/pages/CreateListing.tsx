@@ -11,7 +11,6 @@ export default function CreateListing() {
 
     function handleSubmit(e: React.FormEvent<HTMLFormElement>){
         e.preventDefault();
-        // TODO: später an Backend senden, z.B. apiPost('/listings', {...})
         alert("Anzeige erstellt: " + tierart + " - " + rasse);
     }
 
