@@ -1,7 +1,3 @@
-
-// Später einfach ersetzen durch:
-// const listings = await apiGet<Listing[]>('/listings')
-
 import type { Listing } from "../types/Index";
 
 export const mockListings: Listing[] = [
