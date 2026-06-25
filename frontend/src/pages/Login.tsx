@@ -1,48 +1,73 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import type { User } from "../types/Index";
 
-export default function Login() {
-    
+interface Props { 
+    setLoggedIn: (value: boolean) => void;
+    setCurrentUser: (user: User) => void;
+}
+
+export default function Login({ setLoggedIn, setCurrentUser }: Props) {
+
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const navigate = useNavigate();
+
     function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        alert("Login geklickt");
+
+        setCurrentUser({
+            id: "u1",
+            name: "Benutzer",
+            email: email,
+            role: "OWNER",
+            status: "ACTIVE"
+        });
+        setLoggedIn(true);
+        navigate("/home");
     }
 
     return (
-         
-        <div>
+        <div className="page container">
+            <div className="auth-card card">
+                <h1 className="text-center">Willkommen zurück</h1>
+                <p className="text-muted text-center">Melde dich bei deinem PetStay-Konto an.</p>
 
-            <h1>Willkommen</h1>
+                <form onSubmit={handleSubmit}>
+                    
+                    <div className="field">
+                        <label>E-Mail</label>
+                        <input
+                            className="input"
+                            type="email"
+                            placeholder="du@beispiel.com"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            required
+                        />
+                    </div>
 
-            <p>Melde dich bei deinem PetStay Konto an.</p>
+                    <div className="field">
+                        <label>Passwort</label>
+                        <input
+                            className="input"
+                            type="password"
+                            placeholder="••••••••"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            required
+                        />
+                    </div>
 
-            <form onSubmit={handleSubmit}>
-                
-                <label>
-                    E-Mail
-                </label>
-
-
-            <input type="email" placeholder="du@beispiel.com"
-            />
-
-            <br /><br />
-
-
-                <label>
-                    Passwort
-                </label>
-
-                <input type="password" placeholder="********"
-                />
-
-                <br /><br />
-
-                <button type="submit">Einloggen</button>
-
+                    <button type="submit" className="btn btn-primary btn-block">
+                        Einloggen
+                    </button>
                 </form>
 
-                <p>Noch kein Konto?<Link to ="/register">Jetzt registrieren</Link></p>
-
+                <p className="text-center text-muted" style={{ marginTop: "1rem" }}>
+                    Noch kein Konto? <Link to="/register">Jetzt registrieren</Link>
+                </p>
+            </div>
         </div>
     );
 }
