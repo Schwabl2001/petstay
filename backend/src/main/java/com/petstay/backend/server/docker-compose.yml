@@ -13,7 +13,7 @@ services:
         SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/petstay_database
         SPRING_DATASOURCE_USERNAME: petstay_admin
         SPRING_DATASOURCE_PASSWORD: petstay
-      depends_on:
+      depends_on: # backend start erst nach Datenbank
         - postgres
 
 
@@ -25,11 +25,11 @@ services:
       - "5439:5432"
     environment:
       POSTGRES_DB: petstay_database
-      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_HOST_AUTH_METHOD: trust # kein Passwort nötig bei lokaler Verbindung
       POSTGRES_USER: petstay_admin
       POSTGRES_PASSWORD: petstay
     volumes:
-      - petstay_pgdata:/var/lib/postgresql/data
+      - petstay_pgdata:/var/lib/postgresql/data # Daten bleiben gespeichert, auch wenn Container stoppt
 
 volumes:
   petstay_pgdata:
