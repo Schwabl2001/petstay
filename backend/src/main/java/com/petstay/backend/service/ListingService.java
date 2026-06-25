@@ -1,0 +1,135 @@
+package com.petstay.backend.service;
+
+import com.petstay.backend.dto.request.CreateListingDTO;
+import com.petstay.backend.dto.response.ListingResponseDTO;
+import com.petstay.backend.dto.response.PetTypeResponseDTO;
+import com.petstay.backend.dto.response.UserResponseDTO;
+import com.petstay.backend.entity.Listing;
+import com.petstay.backend.entity.PetType;
+import com.petstay.backend.entity.User;
+import com.petstay.backend.repositories.ListingRepository;
+import com.petstay.backend.repositories.PetTypeRepository;
+import com.petstay.backend.repositories.UserRepository;
+import jakarta.persistence.EntityNotFoundException;
+import lombok.AllArgsConstructor;
+import org.springframework.stereotype.Service;
+import java.util.List;
+
+
+@AllArgsConstructor
+
+@Service
+public class ListingService {
+
+    private final ListingRepository listingRepository;
+    private final UserRepository userRepository;
+    private final PetTypeRepository petTypeRepository;
+
+
+    public ListingResponseDTO createListing(CreateListingDTO dto) {
+        User owner = userRepository.findById(dto.getOwnerId())
+                .orElseThrow(() -> new EntityNotFoundException("User nicht gefunden"));
+
+        PetType petType = petTypeRepository.findById(dto.getPetTypeId())
+                .orElseThrow(() -> new EntityNotFoundException("PetType nicht gefunden"));
+
+        Listing listing = Listing.builder()
+                .startDate(dto.getStartDate())
+                .endDate(dto.getEndDate())
+                .createdDate(dto.getCreatedDate())
+                .location(dto.getLocation())
+                .isActive(dto.isActive())
+                .isClosed(dto.isClosed())
+                .image(dto.getImage())
+                .owner(owner)
+                .petType(petType)
+                .build();
+
+        return convertListingToDto(listingRepository.save(listing));
+    }
+
+
+    public ListingResponseDTO getListing(int listingId) {
+        Listing listing = listingRepository.findById(listingId)
+                .orElseThrow(() -> new EntityNotFoundException("Listing nicht gefunden"));
+
+        return convertListingToDto(listing);
+    }
+
+
+    public List<ListingResponseDTO> getAllListings() {
+        return listingRepository.findAll()
+                .stream()
+                .map(this::convertListingToDto)
+                .toList();
+    }
+
+
+    public ListingResponseDTO updateListing(int listingId, CreateListingDTO dto) {
+        Listing listing = listingRepository.findById(listingId)
+                .orElseThrow(() -> new EntityNotFoundException("Listing nicht gefunden"));
+
+        User owner = userRepository.findById(dto.getOwnerId())
+                .orElseThrow(() -> new EntityNotFoundException("User nicht gefunden"));
+
+        PetType petType = petTypeRepository.findById(dto.getPetTypeId())
+                .orElseThrow(() -> new EntityNotFoundException("PetType nicht gefunden"));
+
+        listing.setStartDate(dto.getStartDate());
+        listing.setEndDate(dto.getEndDate());
+        listing.setCreatedDate(dto.getCreatedDate());
+        listing.setLocation(dto.getLocation());
+        listing.setActive(dto.isActive());
+        listing.setClosed(dto.isClosed());
+        listing.setImage(dto.getImage());
+        listing.setOwner(owner);
+        listing.setPetType(petType);
+
+        return convertListingToDto(listingRepository.save(listing));
+    }
+
+
+    public void deleteListing(int listingId) {
+        listingRepository.findById(listingId)
+                .orElseThrow(() -> new EntityNotFoundException("Listing nicht gefunden"));
+
+        listingRepository.deleteById(listingId);
+    }
+
+
+    private ListingResponseDTO convertListingToDto(Listing listing) {
+        return new ListingResponseDTO(
+                listing.getListingId(),
+                listing.getStartDate(),
+                listing.getEndDate(),
+                listing.getCreatedDate(),
+                listing.getLocation(),
+                listing.isActive(),
+                listing.isClosed(),
+                listing.getImage(),
+                convertUserToDto(listing.getOwner()),
+                convertPetTypeToDto(listing.getPetType())
+        );
+    }
+
+
+    private UserResponseDTO convertUserToDto(User user) {
+        return new UserResponseDTO(
+                user.getUserId(),
+                user.getFirstName(),
+                user.getLastName(),
+                user.getEmail(),
+                user.getProfilePicture(),
+                user.getRole()
+        );
+    }
+
+
+    private PetTypeResponseDTO convertPetTypeToDto(PetType petType) {
+        return new PetTypeResponseDTO(
+                petType.getPetTypeId(),
+                petType.getType()
+        );
+    }
+}
+
