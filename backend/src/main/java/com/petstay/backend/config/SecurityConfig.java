@@ -17,9 +17,9 @@ public class SecurityConfig {
                         .requestMatchers("/h2/**").permitAll() //H2 Datenbank erlauben
                         .anyRequest().permitAll()
                 )
-                .csrf(csrf -> csrf
-                        .ignoringRequestMatchers("/h2/**")  // CSRF deaktivieren für H2
-                )
+                .csrf(csrf -> csrf.disable())
+                       // .ignoringRequestMatchers("/h2/**")  // CSRF deaktivieren für H2
+              //  )
                 .headers(headers -> headers
                         .frameOptions(frame -> frame.sameOrigin())  // iFrames erlauben
                 );

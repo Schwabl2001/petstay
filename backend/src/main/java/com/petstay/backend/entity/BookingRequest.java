@@ -1,5 +1,6 @@
 package com.petstay.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -21,7 +22,11 @@ public class BookingRequest {
     private LocalDate startDate;
     private LocalDate endDate;
     private LocalDateTime timestamp;
+
+    @JsonProperty("isActive") //wegen Lombok boolean Problem hier nochmal Name zugewiesen
     private boolean isActive;
+
+    @JsonProperty("isClosed") //wegen Lombok boolean Problem hier nochmal Name zugewiesen
     private boolean isClosed;
 
 

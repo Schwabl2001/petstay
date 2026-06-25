@@ -10,10 +10,12 @@ import com.petstay.backend.entity.Listing;
 import com.petstay.backend.entity.PetType;
 import com.petstay.backend.entity.User;
 import com.petstay.backend.repositories.BookingRequestRepository;
+import com.petstay.backend.repositories.ListingRepository;
 import com.petstay.backend.repositories.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @AllArgsConstructor
@@ -23,6 +25,7 @@ public class BookingRequestService {
 
     private final BookingRequestRepository bookingRequestRepository;
     private final UserRepository userRepository;
+    private final ListingRepository listingRepository;
 
 
     public BookingResponseDTO createBookingRequest(CreateBookingRequestDTO createBookingRequestDTO) {
@@ -30,11 +33,17 @@ public class BookingRequestService {
         User sender = userRepository.findById(createBookingRequestDTO.getSenderId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
+        List<Listing> listings = new ArrayList<>();
+        if (createBookingRequestDTO.getListingIds() != null) {
+            listings = listingRepository.findAllById(createBookingRequestDTO.getListingIds());
+        }
+
         BookingRequest bookingRequest = BookingRequest.builder()
                 .startDate(createBookingRequestDTO.getStartDate())
                 .endDate(createBookingRequestDTO.getEndDate())
                 .timestamp(createBookingRequestDTO.getTimestamp())
                 .sender(sender)
+                .listings(listings)
                 .build();
 
         BookingRequest bookingSaved = bookingRequestRepository.save(bookingRequest);

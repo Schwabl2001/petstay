@@ -8,6 +8,8 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @AllArgsConstructor
 
 @Service
@@ -15,7 +17,7 @@ public class UserService {
 
     private final UserRepository userRepository;
 
-    public UserResponseDTO createUser (CreateUserDTO createUserDTO) {
+    public UserResponseDTO createUser(CreateUserDTO createUserDTO) {
         User user = convertDtoToUser(createUserDTO);
         userRepository.save(user);
         return convertUserToDto(user);
@@ -23,8 +25,33 @@ public class UserService {
 
     public UserResponseDTO getUser(int userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(()->
+                .orElseThrow(() ->
                         new EntityNotFoundException("User konnte nicht gefunden werden"));
+
+        return convertUserToDto(user);
+    }
+
+
+    public List<UserResponseDTO> getAllUsers() {
+        return userRepository.findAll()
+                .stream()
+                .map(this::convertUserToDto)
+                .toList();
+    }
+
+
+    public UserResponseDTO updateUser(int userId, CreateUserDTO createUserDTO) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundException("User nicht gefunden"));
+
+        user.setFirstName(createUserDTO.getFirstName());
+        user.setLastName(createUserDTO.getLastName());
+        user.setEmail(createUserDTO.getEmail());
+        user.setPassword(createUserDTO.getPassword());
+        user.setProfilePicture(createUserDTO.getProfilePicture());
+        user.setRole(createUserDTO.getRole());
+
+        userRepository.save(user);
 
         return convertUserToDto(user);
     }
@@ -39,9 +66,7 @@ public class UserService {
     }
 
 
-
-
-    public User convertDtoToUser (CreateUserDTO createUserDTO) {
+    public User convertDtoToUser(CreateUserDTO createUserDTO) {
         return User.builder()
                 .firstName(createUserDTO.getFirstName())
                 .lastName(createUserDTO.getLastName())
@@ -52,13 +77,13 @@ public class UserService {
     }
 
 
-    public UserResponseDTO convertUserToDto (User user) {
+    public UserResponseDTO convertUserToDto(User user) {
         return new UserResponseDTO(
                 user.getUserId(),
                 user.getFirstName(),
                 user.getLastName(),
                 user.getEmail(),
-                user.getPassword(),
+                user.getProfilePicture(),
                 user.getRole()
         );
     }
