@@ -1,102 +1,78 @@
 import { useState } from "react";
-import { mockUser } from "../data/mockUser";
+import type { User } from "../types/Index";
 
+interface Props {
+  currentUser: User | null;
+  setCurrentUser: (user: User) => void;
+}
 
-export default function Profile() {
-
-  const [user, setUser] = useState(mockUser);
+export default function Profile({ currentUser, setCurrentUser }: Props) {
 
   const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<User | null>(currentUser);
 
+  if (!currentUser) {
+    return <p>Kein User eingeloggt.</p>;
+  }
 
   function saveProfile(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setEditing(false);
+    if (!draft) return;
 
+    setCurrentUser(draft);
+    setEditing(false);
   }
 
   return (
-
-    <div>
-
-      <h1>
-        Mein Profil
-      </h1>
-
+    <div className="page container">
+      <h1>Mein Profil</h1>
 
       {!editing ? (
+        <div className="card profile-card">
+          <div className="profile-card__avatar">🐾</div>
 
-        <div>
+          <h2>{currentUser.name}</h2>
+          <p className="text-muted">{currentUser.email}</p>
 
-          <h2>
-            {user.name}
-          </h2>
-
-          <p>
-            {user.email}
-          </p>
-
-
-          <p>
-            Rolle: {user.role}
-          </p>
-
-
-          <button onClick={() => setEditing(true)}>
+          <button className="btn btn-primary btn-block" onClick={() => { setDraft(currentUser); setEditing(true); }}>
             Profil bearbeiten
           </button>
-
-
         </div>
 
-
       ) : (
+        <div className="card profile-card">
+          <form onSubmit={saveProfile} className="profile-card__edit">
 
+            <div className="field">
+              <label>Name</label>
+              <input
+                className="input"
+                value={draft?.name || ""}
+                onChange={(e) => setDraft({ ...draft!, name: e.target.value })}
+              />
+            </div>
 
-        <form onSubmit={saveProfile}>
+            <div className="field">
+              <label>E-Mail</label>
+              <input
+                className="input"
+                value={draft?.email || ""}
+                onChange={(e) => setDraft({ ...draft!, email: e.target.value })}
+              />
+            </div>
 
+            <div className="profile-card__actions">
+              <button type="submit" className="btn btn-primary btn-block">
+                Speichern
+              </button>
+              <button type="button" className="btn btn-outline btn-block" onClick={() => setEditing(false)}>
+                Abbrechen
+              </button>
+            </div>
 
-          <input
-            value={user.name}
-            onChange={(e) => 
-              setUser({...user, name: e.target.value})
-            }
-          />
-
-
-          <br />
-
-
-          <input
-            value={user.email}
-            onChange={(e) =>
-              setUser({...user, email: e.target.value})
-            }
-          />
-
-
-          <br />
-
-
-          <button type="submit">
-            Speichern
-          </button>
-
-
-          <button
-            type="button"
-            onClick={() => setEditing(false)}
-          >
-            Abbrechen
-          </button>
-
-
-        </form>
-
+          </form>
+        </div>
       )}
-
-
     </div>
-
   );
 }
