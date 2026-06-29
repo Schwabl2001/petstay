@@ -16,11 +16,30 @@ export default function Login({ setLoggedIn, setCurrentUser }: Props) {
     function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
 
+        const isAdminEmail=(
+            email === "julia.g@petstay.com" || 
+            email === "philipp.s@petstay.com"||
+            email === "rene.d@petstay.com")
+
+            if (isAdminEmail && password === "123456") {
+                setCurrentUser({
+                    id: "admin",
+                    name: "Administrator",
+                    email: email,
+                    role: "ADMIN",
+                    status: "ACTIVE"
+                });
+                setLoggedIn(true);
+                navigate("/admin");
+                return;
+            }
+
+        const savedName = localStorage.getItem("userName") || ("Benutzer")
         setCurrentUser({
             id: "u1",
-            name: "Benutzer",
+            name: savedName,
             email: email,
-            role: "OWNER",
+            role: "Tierbesitzer",
             status: "ACTIVE"
         });
         setLoggedIn(true);

@@ -1,13 +1,18 @@
 import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
-import logo from "../assets/logo.png";
+import logo from "../assets/logo-klein_transparent.png";
+
+interface User {
+  role: string,
+}
 
 interface Props {
   loggedIn: boolean;
+  currentUser: User | null;
   onLogout:() => void;
 }
 
-export default function NavBar({ loggedIn, onLogout }: Props) {
+export default function NavBar({ loggedIn, currentUser, onLogout }: Props) {
 
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
@@ -20,7 +25,15 @@ export default function NavBar({ loggedIn, onLogout }: Props) {
 
   return (
     <header className="navbar">
-      <img src={logo} alt="Logo" className="navbar__logo" />
+      <NavLink to="/home" className="navbar__link">
+            <img src={logo} alt="Logo" className="navbar__logo"/>
+      </NavLink>
+
+      {loggedIn && currentUser?.role === "ADMIN" && (
+        <NavLink to="/admin" className="navbar__link">
+          Admin
+        </NavLink>
+      )}
 
       {loggedIn && (
         <button className="navbar__toggle" onClick={() => setOpen(!open)}>
@@ -30,9 +43,6 @@ export default function NavBar({ loggedIn, onLogout }: Props) {
 
       {loggedIn && (
         <nav className={open ? "navbar__nav menu-open" : "navbar__nav"}>
-          <NavLink to="/home" className="navbar__link">
-            Start
-          </NavLink>
           <NavLink to="/suche" className="navbar__link">
             Suche
           </NavLink>
