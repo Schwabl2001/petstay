@@ -6,6 +6,7 @@ import com.petstay.backend.service.PetTypeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,6 +23,7 @@ public class PetTypeController {
 
 
     @PostMapping
+    //@PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<PetTypeResponseDTO> createPetType(@RequestBody CreatePetTypeDTO createPetTypeDTO) {
         return new ResponseEntity<>(petTypeService.createPetType(createPetTypeDTO), HttpStatus.CREATED);
     }
@@ -32,6 +34,7 @@ public class PetTypeController {
     }
 
     @DeleteMapping("{petTypeId}")
+    //@PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<String> deletePetType(@PathVariable int petTypeId) {
         petTypeService.deletePetType(petTypeId);
         return ResponseEntity.ok("PetType erfolgreich gelöscht");
