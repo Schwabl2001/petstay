@@ -45,6 +45,8 @@ public class BookingRequestService {
                 .timestamp(createBookingRequestDTO.getTimestamp())
                 .sender(sender)
                 .listings(listings)
+                .isActive(createBookingRequestDTO.isActive())
+                .isClosed(createBookingRequestDTO.isClosed())
                 .build();
 
         BookingRequest bookingSaved = bookingRequestRepository.save(bookingRequest);
