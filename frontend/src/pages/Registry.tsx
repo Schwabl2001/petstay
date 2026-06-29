@@ -16,11 +16,13 @@ export default function Register({ setLoggedIn, setCurrentUser }: Props) {
 
     function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
+        localStorage.setItem("userName", name)
+
         setCurrentUser({
             id: "u1",
             name: name,
             email: email,
-            role: "OWNER",
+            role: "Tierbesitzer",
             status: "ACTIVE"
         });
         setLoggedIn(true);
