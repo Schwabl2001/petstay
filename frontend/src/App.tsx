@@ -14,9 +14,15 @@ export default function App() {
   const [loggedIn, setLoggedIn] = useState(false);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
 
+  const handleLogout = () => {
+    setLoggedIn(false);
+    setCurrentUser(null);
+
+  }
+
   return (
     <Routes>
-      <Route path="/" element={<Layout loggedIn={loggedIn} />}>
+      <Route path="/" element={<Layout loggedIn={loggedIn} onLogout={handleLogout} />}>
         <Route index element={loggedIn ? <Navigate to="/home" /> : <Login setLoggedIn={setLoggedIn} setCurrentUser={setCurrentUser} />} />        <Route path="login" element={<Login setLoggedIn={setLoggedIn} setCurrentUser={setCurrentUser}/>} />
         <Route path="register" element={<Register setLoggedIn={setLoggedIn} setCurrentUser={setCurrentUser} />} />
 

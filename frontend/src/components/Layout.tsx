@@ -5,12 +5,13 @@ import './layout.css'
 
 interface Props {
   loggedIn: boolean;
+  onLogout: () => void;
 }
 
-export default function Layout({ loggedIn }: Props) {
+export default function Layout({ loggedIn, onLogout }: Props) {
   return (
     <div className="app-shell">
-      <NavBar loggedIn={loggedIn} />
+      <NavBar loggedIn={loggedIn} onLogout={onLogout}/>
       <main className="app-main">
         <Outlet />
       </main>
