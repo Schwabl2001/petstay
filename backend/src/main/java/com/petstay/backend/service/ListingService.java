@@ -9,22 +9,19 @@ import com.petstay.backend.entity.PetType;
 import com.petstay.backend.entity.User;
 import com.petstay.backend.repositories.ListingRepository;
 import com.petstay.backend.repositories.PetTypeRepository;
-import com.petstay.backend.repositories.UserRepository;
+import com.petstay.backend.repositories.UserCrudRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
-
 @AllArgsConstructor
-
 @Service
 public class ListingService {
 
     private final ListingRepository listingRepository;
-    private final UserRepository userRepository;
+    private final UserCrudRepository userRepository;
     private final PetTypeRepository petTypeRepository;
-
 
     public ListingResponseDTO createListing(CreateListingDTO dto) {
         User owner = userRepository.findById(dto.getOwnerId())
@@ -48,7 +45,6 @@ public class ListingService {
         return convertListingToDto(listingRepository.save(listing));
     }
 
-
     public ListingResponseDTO getListing(int listingId) {
         Listing listing = listingRepository.findById(listingId)
                 .orElseThrow(() -> new EntityNotFoundException("Listing nicht gefunden"));
@@ -56,14 +52,12 @@ public class ListingService {
         return convertListingToDto(listing);
     }
 
-
     public List<ListingResponseDTO> getAllListings() {
         return listingRepository.findAll()
                 .stream()
                 .map(this::convertListingToDto)
                 .toList();
     }
-
 
     public ListingResponseDTO updateListing(int listingId, CreateListingDTO dto) {
         Listing listing = listingRepository.findById(listingId)
@@ -88,14 +82,12 @@ public class ListingService {
         return convertListingToDto(listingRepository.save(listing));
     }
 
-
     public void deleteListing(int listingId) {
         listingRepository.findById(listingId)
                 .orElseThrow(() -> new EntityNotFoundException("Listing nicht gefunden"));
 
         listingRepository.deleteById(listingId);
     }
-
 
     private ListingResponseDTO convertListingToDto(Listing listing) {
         return new ListingResponseDTO(
@@ -112,18 +104,17 @@ public class ListingService {
         );
     }
 
-
     private UserResponseDTO convertUserToDto(User user) {
         return new UserResponseDTO(
                 user.getUserId(),
                 user.getFirstName(),
                 user.getLastName(),
                 user.getEmail(),
+                user.getUsername(),
                 user.getProfilePicture(),
-                user.getRole()
+                user.getUserRole()
         );
     }
-
 
     private PetTypeResponseDTO convertPetTypeToDto(PetType petType) {
         return new PetTypeResponseDTO(
@@ -132,4 +123,3 @@ public class ListingService {
         );
     }
 }
-

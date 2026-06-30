@@ -1,5 +1,6 @@
 package com.petstay.backend.dto.response;
 
+import com.petstay.backend.enums.UserRole;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -16,7 +17,13 @@ public class UserResponseDTO {
     private String firstName;
     private String lastName;
     private String email;
-    private String profilePicture;
-    private String role;
 
+
+    private String username;
+
+    private String profilePicture;
+
+    private UserRole userRole;
 }
+
+
