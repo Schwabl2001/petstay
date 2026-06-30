@@ -1,5 +1,6 @@
 package com.petstay.backend.dto.request;
 
+import com.petstay.backend.enums.UserRole;
 import lombok.*;
 
 @Builder
@@ -10,10 +11,12 @@ import lombok.*;
 
 public class CreateUserDTO {
 
+    private String username;
     private String firstName;
     private String lastName;
     private String email;
     private String password;
     private String profilePicture;
-    private String role;
+
+    private UserRole userRole;
 }
