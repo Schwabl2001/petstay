@@ -13,7 +13,6 @@ import java.util.List;
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("api/listing")
-@CrossOrigin(origins = "http://localhost:5173")
 public class ListingController {
 
     private final ListingService listingService;
