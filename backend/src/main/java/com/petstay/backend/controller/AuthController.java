@@ -1,0 +1,75 @@
+package com.petstay.backend.controller;
+
+import com.petstay.backend.dto.securityDTO.AuthDTO;
+import com.petstay.backend.dto.securityDTO.LoginDTO;
+import com.petstay.backend.dto.securityDTO.RegisterDTO;
+import com.petstay.backend.entity.User;
+import com.petstay.backend.exceptions.UserAlreadyExistsException;
+import com.petstay.backend.service.TokenService;
+import com.petstay.backend.service.UserService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/auth")
+@RequiredArgsConstructor // Erstellt automatisch den Konstruktor für alle finalen Felder (Dependency Injection)
+public class AuthController {
+
+    private final UserService userService;
+    private final TokenService tokenService;
+    private final AuthenticationManager authenticationManager;
+
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@RequestBody LoginDTO loginDTO) {
+        try {
+            // 1. Spring Security prüft hier Username/E-Mail und das Passwort im Hintergrund gegen die DB
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                            loginDTO.getUsername(),
+                            loginDTO.getPassword()
+                    )
+            );
+
+            // 2. Wenn kein Fehler geworfen wurde, war das Passwort richtig. Wir holen den User aus der DB.
+            User user = userService.getUserByUsernameOrEmail(loginDTO);
+
+            // 3. Token generieren
+            String token = tokenService.generateToken(user);
+
+            // 4. AuthDTO befüllen und zurückgeben (Annahme: AuthDTO hat einen passenden Konstruktor oder Builder)
+            AuthDTO authDTO = AuthDTO.builder()
+                    .token(token)
+                    .username(user.getUsername())
+                    .build();
+
+            return new ResponseEntity<>(authDTO, HttpStatus.OK);
+
+        } catch (BadCredentialsException | UsernameNotFoundException e) {
+            return new ResponseEntity<>("Ungültige Anmeldedaten.", HttpStatus.UNAUTHORIZED);
+        } catch (Exception e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<?> register(@RequestBody RegisterDTO registerDTO) {
+        try {
+            AuthDTO authDTO = userService.register(registerDTO);
+            return new ResponseEntity<>(authDTO, HttpStatus.CREATED);
+
+        } catch (UserAlreadyExistsException e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.CONFLICT);
+        } catch (Exception e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+        }
+    }
+}

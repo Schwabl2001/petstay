@@ -71,9 +71,10 @@ public class BookingRequestService {
                 user.getUserId(),
                 user.getFirstName(),
                 user.getLastName(),
+                user.getUsername(),
                 user.getEmail(),
                 user.getProfilePicture(),
-                user.getRole()
+                user.getUserRole()
         );
     }
 
