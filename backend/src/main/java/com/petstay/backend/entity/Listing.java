@@ -1,5 +1,6 @@
 package com.petstay.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -22,7 +23,11 @@ public class Listing {
     private LocalDate endDate;
     private LocalDate createdDate;
     private String location;
+
+    @JsonProperty("isActive")
     private boolean isActive;
+
+    @JsonProperty("isClosed")
     private boolean isClosed;
     private String image;
 
