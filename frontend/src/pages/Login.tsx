@@ -9,9 +9,10 @@ interface Props {
 
 export default function Login({ setLoggedIn, setCurrentUser }: Props) {
 
-    const [usernameOrEmail, setUsernameOrEmail]= useState("");
+    const [userEmail, setUserEmail]= useState("");
     const [password, setPassword] = useState("");
     const navigate = useNavigate();
+    const [error, setError] = useState(""); 
 
     async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -21,7 +22,7 @@ export default function Login({ setLoggedIn, setCurrentUser }: Props) {
             const response = await fetch("http://localhost:8080/api/auth/login", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ username: usernameOrEmail, password }),
+                body: JSON.stringify({ username: userEmail, password }),
             });
 
              if (!response.ok) {
@@ -72,8 +73,8 @@ export default function Login({ setLoggedIn, setCurrentUser }: Props) {
                             className="input"
                             type="email"
                             placeholder="du@beispiel.com"
-                            value={usernameOrEmail}
-                            onChange={(e) => setUsernameOrEmail(e.target.value)}
+                            value={userEmail}
+                            onChange={(e) => setUserEmail(e.target.value)}
                             required
                         />
                     </div>
