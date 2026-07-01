@@ -11,19 +11,21 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@Table(name = "pet_types")
 public class PetType {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int petTypeId;
 
+    @Column(nullable = false, unique = true)
     private String type;
 
-    //Listing → PetType
+    // Listing → PetType
     @OneToMany(mappedBy = "petType")
     private List<Listing> listings;
 
-    //PetType -> Breed
-    @OneToMany(mappedBy = "petType")
+    // PetType -> Breed
+    @OneToMany(mappedBy = "petType", cascade = CascadeType.REMOVE)
     private List<Breed> breeds;
 }

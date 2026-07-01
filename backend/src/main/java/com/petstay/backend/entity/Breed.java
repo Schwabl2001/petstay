@@ -9,16 +9,18 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@Table(name = "breeds")
 public class Breed {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int breedId;
 
+    @Column(nullable = false)
     private String name;
 
-    //PetType -> Breed
-    @ManyToOne
-    @JoinColumn(name = "pet_type_id")
+    // PetType -> Breed
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "pet_type_id", nullable = false)
     private PetType petType;
-
 }
