@@ -9,26 +9,50 @@ interface Props {
 
 export default function Register({ setLoggedIn, setCurrentUser }: Props) {
 
-    const [name, setName] = useState("");
+    const [username, setUsername] = useState("");
+    const [firstName, setFirstName] = useState("");
+    const [lastName, setLastName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const navigate = useNavigate();
 
-    function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-        e.preventDefault();
-        localStorage.setItem("userName", name)
+
+    async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    try {
+        const response = await fetch("http://localhost:8080/api/auth/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, firstName, lastName, email, password }),
+        });
+
+        if (!response.ok) {
+            const message = await response.text();
+            throw new Error(message || "Registrierung fehlgeschlagen");
+        }
+
+        const authDTO = await response.json(); // authDTO: { token, userId, username, email, userRole }
+
+        localStorage.setItem("token", authDTO.token);
 
         setCurrentUser({
-            id: "u1",
-            name: name,
-            email: email,
-            role: "Tierbesitzer",
-            status: "ACTIVE"
+            id: String(authDTO.userId),
+            name: `${firstName} ${lastName}`,
+            email: authDTO.email,
+            role: authDTO.userRole,
+            status: "ACTIVE",
         });
         setLoggedIn(true);
         navigate("/home");
-    }
 
+    } catch (error) {
+        console.error(error);
+        // hier z.B. Fehlermeldung im UI anzeigen
+    }
+}
+
+ 
     return (
         <div className="page container">
             <div className="auth-card card">
@@ -41,12 +65,34 @@ export default function Register({ setLoggedIn, setCurrentUser }: Props) {
                 <form onSubmit={handleSubmit}>
 
                     <div className="field">
-                        <label>Name</label>
+                        <label>Username</label>
                         <input
                             className="input"
-                            placeholder="Vor- und Nachname"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
+                            placeholder="Benutzername"
+                            value={username}
+                            onChange={(e) => setUsername(e.target.value)}
+                            required
+                        />
+                    </div>
+
+                     <div className="field">
+                        <label>Vorname</label>
+                        <input
+                            className="input"
+                            placeholder="Vorname"
+                            value={firstName}
+                            onChange={(e) => setFirstName(e.target.value)}
+                            required
+                        />
+                    </div>
+
+                    <div className="field">
+                        <label>Nachname</label>
+                        <input
+                            className="input"
+                            placeholder="Nachname"
+                            value={lastName}
+                            onChange={(e) => setLastName(e.target.value)}
                             required
                         />
                     </div>
