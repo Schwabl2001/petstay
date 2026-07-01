@@ -27,7 +27,7 @@ public class Listing {
     private String image;
 
     //BookingRequest ↔ Listing
-    @ManyToMany(mappedBy = "listings")
+    @ManyToMany(mappedBy = "listing")
     private List<BookingRequest> bookingRequests;
 
     //User → Listing

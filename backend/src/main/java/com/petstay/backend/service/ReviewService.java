@@ -2,81 +2,58 @@ package com.petstay.backend.service;
 
 import com.petstay.backend.dto.request.CreateReviewDTO;
 import com.petstay.backend.dto.response.ReviewResponseDTO;
-import com.petstay.backend.dto.response.UserResponseDTO;
 import com.petstay.backend.entity.Review;
 import com.petstay.backend.entity.User;
 import com.petstay.backend.repositories.ReviewRepository;
-import com.petstay.backend.repositories.UserRepository;
+import com.petstay.backend.repositories.UserCrudRepository;
 import jakarta.persistence.EntityNotFoundException;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import java.util.List;
 
-@AllArgsConstructor
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class ReviewService {
 
     private final ReviewRepository reviewRepository;
-    private final UserRepository userRepository;
+    private final UserCrudRepository userRepository;
 
     public ReviewResponseDTO createReview(CreateReviewDTO dto) {
         User author = userRepository.findById(dto.getAuthorId())
-                .orElseThrow(() -> new EntityNotFoundException("Author nicht gefunden"));
+                .orElseThrow(() -> new EntityNotFoundException("Author (Bewerter) nicht gefunden"));
 
         User recipient = userRepository.findById(dto.getRecipientId())
-                .orElseThrow(() -> new EntityNotFoundException("Recipient nicht gefunden"));
+                .orElseThrow(() -> new EntityNotFoundException("Recipient (Bewerteter) nicht gefunden"));
 
         Review review = Review.builder()
-                .stars(dto.getStars())
-                .comment(dto.getComment())
-                .timestamp(dto.getTimestamp())
                 .author(author)
                 .recipient(recipient)
+                .rating(dto.getRating())
+                .comment(dto.getComment())
+                .timestamp(LocalDateTime.now())
                 .build();
 
-        return convertReviewToDto(reviewRepository.save(review));
+        return convertToDto(reviewRepository.save(review));
     }
 
-    public ReviewResponseDTO getReview(int reviewId) {
-        Review review = reviewRepository.findById(reviewId)
-                .orElseThrow(() -> new EntityNotFoundException("Review nicht gefunden"));
-        return convertReviewToDto(review);
+    public List<ReviewResponseDTO> getReviewsForUser(int recipientId) {
+        return reviewRepository.findByRecipient_UserId(recipientId).stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
     }
 
-    public List<ReviewResponseDTO> getAllReviews() {
-        return reviewRepository.findAll()
-                .stream()
-                .map(this::convertReviewToDto)
-                .toList();
-    }
-
-    public void deleteReview(int reviewId) {
-        reviewRepository.findById(reviewId)
-                .orElseThrow(() -> new EntityNotFoundException("Review nicht gefunden"));
-        reviewRepository.deleteById(reviewId);
-    }
-
-    private ReviewResponseDTO convertReviewToDto(Review review) {
+    private ReviewResponseDTO convertToDto(Review review) {
         return new ReviewResponseDTO(
                 review.getReviewId(),
-                review.getStars(),
+                review.getAuthor().getUserId(),
+                review.getAuthor().getFirstName() + " " + review.getAuthor().getLastName(),
+                review.getRecipient().getUserId(),
+                review.getRating(),
                 review.getComment(),
-                review.getTimestamp(),
-                convertUserToDto(review.getAuthor()),
-                convertUserToDto(review.getRecipient())
-        );
-    }
-
-    private UserResponseDTO convertUserToDto(User user) {
-        return new UserResponseDTO(
-                user.getUserId(),
-                user.getFirstName(),
-                user.getLastName(),
-                user.getUsername(),
-                user.getEmail(),
-                user.getProfilePicture(),
-                user.getUserRole()
+                review.getTimestamp()
         );
     }
 }

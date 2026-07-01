@@ -11,12 +11,10 @@ import java.time.LocalDateTime;
 
 public class CreateReviewDTO {
 
-    private int stars;
-    private String comment;
-    private LocalDateTime timestamp;
-
     private int authorId;
     private int recipientId;
+    private int rating;
+    private String comment;
 
 
 

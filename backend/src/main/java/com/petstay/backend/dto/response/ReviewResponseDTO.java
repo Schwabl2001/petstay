@@ -15,9 +15,10 @@ import java.time.LocalDateTime;
 public class ReviewResponseDTO {
 
     private int reviewId;
-    private int stars;
+    private int authorId;
+    private String authorName; //Frontend
+    private int recipientId;
+    private int rating;
     private String comment;
     private LocalDateTime timestamp;
-    private UserResponseDTO author;
-    private UserResponseDTO recipient;
 }

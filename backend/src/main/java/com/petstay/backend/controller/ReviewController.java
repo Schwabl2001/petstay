@@ -3,6 +3,7 @@ package com.petstay.backend.controller;
 import com.petstay.backend.dto.request.CreateReviewDTO;
 import com.petstay.backend.dto.response.ReviewResponseDTO;
 import com.petstay.backend.service.ReviewService;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,30 +14,29 @@ import java.util.List;
 @RequiredArgsConstructor
 
 @RestController
-@RequestMapping("api/review")
+@RequestMapping("api/reviews")
 @CrossOrigin(origins = "http://localhost:5173")
 public class ReviewController {
 
     private final ReviewService reviewService;
 
+
     @PostMapping
-    public ResponseEntity<ReviewResponseDTO> createReview(@RequestBody CreateReviewDTO createReviewDTO) {
-        return new ResponseEntity<>(reviewService.createReview(createReviewDTO), HttpStatus.CREATED);
+    public ResponseEntity<?> createReview(@RequestBody CreateReviewDTO dto) {
+        try {
+            ReviewResponseDTO response = reviewService.createReview(dto);
+            return new ResponseEntity<>(response, HttpStatus.CREATED);
+        } catch (EntityNotFoundException e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+        } catch (Exception e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+        }
     }
 
-    @GetMapping("{reviewId}")
-    public ResponseEntity<ReviewResponseDTO> getReview(@PathVariable int reviewId) {
-        return new ResponseEntity<>(reviewService.getReview(reviewId), HttpStatus.OK);
-    }
-
-    @GetMapping
-    public ResponseEntity<List<ReviewResponseDTO>> getAllReviews() {
-        return new ResponseEntity<>(reviewService.getAllReviews(), HttpStatus.OK);
-    }
-
-    @DeleteMapping("{reviewId}")
-    public ResponseEntity<String> deleteReview(@PathVariable int reviewId) {
-        reviewService.deleteReview(reviewId);
-        return ResponseEntity.ok("Review erfolgreich gelöscht");
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<ReviewResponseDTO>> getReviewsForUser(@PathVariable("userId") int userId) {
+        return ResponseEntity.ok(reviewService.getReviewsForUser(userId));
     }
 }
+
+
