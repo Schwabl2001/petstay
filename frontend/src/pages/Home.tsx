@@ -22,7 +22,7 @@ export default function Home() {
             Sitter finden
           </Link>
 
-          <Link to="/anzeige-aufgeben" className="btn btn-outline">
+          <Link to="/listing" className="btn btn-outline">
             Anzeige aufgeben
           </Link>
         </div>
