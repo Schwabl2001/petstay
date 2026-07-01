@@ -15,12 +15,9 @@ import java.util.List;
 
 public class CreateBookingRequestDTO {
 
+    private int listingId;
+    private int requesterId;
     private LocalDate startDate;
     private LocalDate endDate;
-    private LocalDateTime timestamp;
-    private boolean isActive;
-    private boolean isClosed;
-
-    private int senderId;
-    private List<Integer> listingIds; // Ein Booking Request kann mehrere Listings haben
+    private String message;
 }

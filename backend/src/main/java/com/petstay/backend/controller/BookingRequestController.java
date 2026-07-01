@@ -3,6 +3,7 @@ package com.petstay.backend.controller;
 import com.petstay.backend.dto.request.CreateBookingRequestDTO;
 import com.petstay.backend.dto.response.BookingResponseDTO;
 import com.petstay.backend.service.BookingRequestService;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -10,44 +11,65 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@RequiredArgsConstructor
-
-
 @RestController
-@RequestMapping("api/bookingRequest")
+@RequestMapping("api/bookings")
 @CrossOrigin(origins = "http://localhost:5173")
-
+@RequiredArgsConstructor
 public class BookingRequestController {
+
 
     private final BookingRequestService bookingRequestService;
 
+
+    //Buchung erstellen
     @PostMapping
-    public ResponseEntity<BookingResponseDTO> createBookingRequest (@RequestBody CreateBookingRequestDTO createBookingRequestDTO) {
-        return new ResponseEntity<>(bookingRequestService.createBookingRequest(createBookingRequestDTO), HttpStatus.OK);
+    public ResponseEntity<?> createBooking(@RequestBody CreateBookingRequestDTO dto) {
+        try {
+            BookingResponseDTO response = bookingRequestService.createBookingRequest(dto);
+            return new ResponseEntity<>(response, HttpStatus.CREATED);
+        } catch (EntityNotFoundException e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+        } catch (Exception e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+        }
     }
 
-    @GetMapping("{bookingRequestId}")
-    public ResponseEntity<BookingResponseDTO> serchBookingRequest (@PathVariable int bookingRequestId) {
-        return new ResponseEntity<>(bookingRequestService.getBookingRequest(bookingRequestId), HttpStatus.OK);
+    //Buchung akzeptieren
+    @PutMapping("/{id}/accept")
+    public ResponseEntity<?> acceptBooking(@PathVariable("id") int bookingRequestId) {
+        try {
+            BookingResponseDTO response = bookingRequestService.acceptBooking(bookingRequestId);
+            return new ResponseEntity<>(response, HttpStatus.OK);
+        } catch (EntityNotFoundException e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+        } catch (Exception e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+        }
     }
 
-    @GetMapping
-    public ResponseEntity<List<BookingResponseDTO>> getAllBookingRequests() {
-        return new ResponseEntity<>(bookingRequestService.getAllBookingRequests(), HttpStatus.OK);
+    //Buchung ablehnen
+    @PutMapping("/{id}/reject")
+    public ResponseEntity<?> rejectBooking(@PathVariable("id") int bookingRequestId) {
+        try {
+            BookingResponseDTO response = bookingRequestService.rejectBooking(bookingRequestId);
+            return new ResponseEntity<>(response, HttpStatus.OK);
+        } catch (EntityNotFoundException e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+        } catch (Exception e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
+        }
+    }
+    //Gestellte Anfragen
+    @GetMapping("/sent/{userId}")
+    public ResponseEntity<List<BookingResponseDTO>> getSentRequests(@PathVariable int userId) {
+        return ResponseEntity.ok(bookingRequestService.getRequestsMadeByUser(userId));
     }
 
-    @PutMapping("{bookingRequestId}")
-    public ResponseEntity<BookingResponseDTO> updateBookingRequest(@PathVariable int bookingRequestId, @RequestBody CreateBookingRequestDTO createBookingRequestDTO) {
-        return new ResponseEntity<>(bookingRequestService.updateBookingRequest(bookingRequestId, createBookingRequestDTO), HttpStatus.OK);
+    //Erhaltene Anfragen
+    @GetMapping("/received/{ownerId}")
+    public ResponseEntity<List<BookingResponseDTO>> getReceivedRequests(@PathVariable int ownerId) {
+        return ResponseEntity.ok(bookingRequestService.getRequestsReceivedByUser(ownerId));
     }
-
-    @DeleteMapping("{bookingRequestId}")
-    public ResponseEntity<String> deleteBookingRequest(@PathVariable int bookingRequestId) {
-        bookingRequestService.deleteBookingRequest(bookingRequestId);
-        return ResponseEntity.ok("BookingRequest erfolgreich gelöscht");
-    }
-
-
 
 
 }

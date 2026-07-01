@@ -1,6 +1,6 @@
 package com.petstay.backend.entity;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
+import com.petstay.backend.enums.BookingStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -14,39 +14,40 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@Table(name = "booking_requests")
 public class BookingRequest {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int bookingRequestId;
+
+    // 1. Wer fragt an? (Zusammengefasst aus requester und sender)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "requester_id", nullable = false)
+    private User requester;
+
+    // 2. Welches Inserat wird angefragt?
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "listing_id", nullable = false)
+    private Listing listing;
+
+    @Column(nullable = false)
     private LocalDate startDate;
+
+    @Column(nullable = false)
     private LocalDate endDate;
+
+    @Column(nullable = false)
     private LocalDateTime timestamp;
 
-    @JsonProperty("isActive") //wegen Lombok boolean Problem hier nochmal Name zugewiesen
-    private boolean isActive;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private BookingStatus status;
 
-    @JsonProperty("isClosed") //wegen Lombok boolean Problem hier nochmal Name zugewiesen
-    private boolean isClosed;
-
-
-    // User ↔ BookingRequest
-    @ManyToOne
-    @JoinColumn(name = "sender_id")
-    private User sender;
-
-    //BookingRequest ↔ Listing
-    @ManyToMany
-    @JoinTable(
-            name = "booking_request_listing",
-            joinColumns = @JoinColumn(name = "booking_request_id"),
-            inverseJoinColumns = @JoinColumn(name = "listing_id")
-    )
-    private List<Listing> listings;
-
-    //BookingRequest → Message
-    @OneToMany(mappedBy = "bookingRequest")
+    // 4. BookingRequest → Message
+    // Auskommentiert lassen, bis die Message-Klasse existiert
+    /*
+    @OneToMany(mappedBy = "bookingRequest", cascade = CascadeType.ALL)
     private List<Message> messages;
-
-
+    */
 }
