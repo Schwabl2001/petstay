@@ -9,42 +9,55 @@ interface Props {
 
 export default function Login({ setLoggedIn, setCurrentUser }: Props) {
 
-    const [email, setEmail] = useState("");
+    const [userEmail, setUserEmail]= useState("");
     const [password, setPassword] = useState("");
     const navigate = useNavigate();
+    const [error, setError] = useState(""); 
 
-    function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
+         setError("");
 
-        const isAdminEmail=(
-            email === "julia.g@petstay.com" || 
-            email === "philipp.s@petstay.com"||
-            email === "rene.d@petstay.com")
+         try {
+            const response = await fetch("http://localhost:8080/api/auth/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username: userEmail, password }),
+            });
 
-            if (isAdminEmail && password === "123456") {
-                setCurrentUser({
-                    id: "admin",
-                    name: "Administrator",
-                    email: email,
-                    role: "ADMIN",
-                    status: "ACTIVE"
-                });
-                setLoggedIn(true);
-                navigate("/admin");
-                return;
+             if (!response.ok) {
+                const message = await response.text();
+                throw new Error(message || "Login fehlgeschlagen");
             }
 
-        const savedName = localStorage.getItem("userName") || ("Benutzer")
-        setCurrentUser({
-            id: "u1",
-            name: savedName,
-            email: email,
-            role: "Tierbesitzer",
-            status: "ACTIVE"
-        });
-        setLoggedIn(true);
-        navigate("/home");
+                 const authDTO = await response.json();
+            // authDTO: { token, userId, username, email, userRole }
+
+
+            localStorage.setItem("token", authDTO.token);
+
+
+             setCurrentUser({
+                id: String(authDTO.userId),
+                name: authDTO.username,
+                email: authDTO.email,
+                role: authDTO.userRole,
+                status: "ACTIVE",
+            });
+            setLoggedIn(true);
+
+             if (authDTO.userRole === "ADMIN") {
+                navigate("/admin");
+            } else {
+                navigate("/home");
+            }
+
+               } catch (err) {
+            console.error(err);
+            setError("E-Mail/Username oder Passwort falsch.");
+        }
     }
+
 
     return (
         <div className="page container">
@@ -55,13 +68,13 @@ export default function Login({ setLoggedIn, setCurrentUser }: Props) {
                 <form onSubmit={handleSubmit}>
                     
                     <div className="field">
-                        <label>E-Mail</label>
+                        <label>E-Mail oder Username</label>
                         <input
                             className="input"
                             type="email"
                             placeholder="du@beispiel.com"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
+                            value={userEmail}
+                            onChange={(e) => setUserEmail(e.target.value)}
                             required
                         />
                     </div>
@@ -77,6 +90,8 @@ export default function Login({ setLoggedIn, setCurrentUser }: Props) {
                             required
                         />
                     </div>
+
+                     {error && <p className="text-error">{error}</p>}
 
                     <button type="submit" className="btn btn-primary btn-block">
                         Einloggen
