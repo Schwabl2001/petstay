@@ -16,7 +16,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("api/pettype")
-@CrossOrigin(origins = "http://localhost:5173")
 public class PetTypeController {
 
     private final PetTypeService petTypeService;

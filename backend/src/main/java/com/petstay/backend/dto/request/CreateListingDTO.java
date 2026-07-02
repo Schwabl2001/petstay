@@ -22,4 +22,6 @@ public class CreateListingDTO {
 
     private int ownerId;
     private int petTypeId;
+
+    private String customBreed;
 }

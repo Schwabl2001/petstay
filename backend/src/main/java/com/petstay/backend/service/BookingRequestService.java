@@ -12,99 +12,156 @@ import com.petstay.backend.entity.User;
 import com.petstay.backend.enums.BookingStatus;
 import com.petstay.backend.repositories.BookingRequestRepository;
 import com.petstay.backend.repositories.ListingRepository;
-import com.petstay.backend.repositories.UserCrudRepository;
 import com.petstay.backend.repositories.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @AllArgsConstructor
-
 @Service
 public class BookingRequestService {
 
     private final BookingRequestRepository bookingRequestRepository;
-    private final UserCrudRepository userCrudRepository;
+    private final UserRepository userRepository;
     private final ListingRepository listingRepository;
 
-
-
-    private BookingResponseDTO convertToDto(BookingRequest request) {
-        return new BookingResponseDTO(
-                request.getBookingRequestId(),
-                request.getListing().getListingId(),
-                request.getRequester().getUserId(),
-                request.getRequester().getFirstName() + " " + request.getRequester().getLastName(),
-                request.getStartDate(),
-                request.getEndDate(),
-                request.getStatus(),
-                request.getTimestamp()
-        );
-    }
-
-    //Buchungsanfrage erstellen
     public BookingResponseDTO createBookingRequest(CreateBookingRequestDTO dto) {
-        User requester = userCrudRepository.findById(dto.getRequesterId())
-                .orElseThrow(() -> new EntityNotFoundException("User nicht gefunden"));
 
+        User requester = userRepository.findById(dto.getRequesterId())
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
 
         Listing listing = listingRepository.findById(dto.getListingId())
                 .orElseThrow(() -> new EntityNotFoundException("Listing nicht gefunden"));
 
-
         BookingRequest bookingRequest = BookingRequest.builder()
-                .requester(requester)
-                .listing(listing)
                 .startDate(dto.getStartDate())
                 .endDate(dto.getEndDate())
-                .timestamp(LocalDateTime.now())
+                .timestamp(dto.getTimestamp())
+                .requester(requester)
+                .listing(listing)
                 .status(BookingStatus.PENDING)
                 .build();
 
-        return convertToDto(bookingRequestRepository.save(bookingRequest));
-
+        BookingRequest bookingSaved = bookingRequestRepository.save(bookingRequest);
+        return convertBookingRequestToDto(bookingSaved);
     }
 
-    //Anfrage annehmen
+    public BookingResponseDTO getBookingRequest(int bookingRequestId) {
+        BookingRequest bookingRequest = bookingRequestRepository.findById(bookingRequestId)
+                .orElseThrow(() -> new EntityNotFoundException("Buchungsanfrage nicht gefunden"));
+        return convertBookingRequestToDto(bookingRequest);
+    }
+
+    public List<BookingResponseDTO> getAllBookingRequests() {
+        return bookingRequestRepository.findAll()
+                .stream()
+                .map(this::convertBookingRequestToDto)
+                .toList();
+    }
+
+    public BookingResponseDTO updateBookingRequest(int bookingRequestId, CreateBookingRequestDTO dto) {
+        BookingRequest bookingRequest = bookingRequestRepository.findById(bookingRequestId)
+                .orElseThrow(() -> new EntityNotFoundException("Buchungsanfrage nicht gefunden"));
+
+        User requester = userRepository.findById(dto.getRequesterId())
+                .orElseThrow(() -> new EntityNotFoundException("User nicht gefunden"));
+
+        Listing listing = listingRepository.findById(dto.getListingId())
+                .orElseThrow(() -> new EntityNotFoundException("Listing nicht gefunden"));
+
+        bookingRequest.setStartDate(dto.getStartDate());
+        bookingRequest.setEndDate(dto.getEndDate());
+        bookingRequest.setTimestamp(dto.getTimestamp());
+        bookingRequest.setRequester(requester);
+        bookingRequest.setListing(listing);
+
+        return convertBookingRequestToDto(bookingRequestRepository.save(bookingRequest));
+    }
+
+    public void deleteBookingRequest(int bookingRequestId) {
+        if (!bookingRequestRepository.existsById(bookingRequestId)) {
+            throw new EntityNotFoundException("BookingRequest nicht gefunden");
+        }
+        bookingRequestRepository.deleteById(bookingRequestId);
+    }
+
+    private BookingResponseDTO convertBookingRequestToDto(BookingRequest bookingRequest) {
+        return new BookingResponseDTO(
+                bookingRequest.getBookingRequestId(),
+                bookingRequest.getStartDate(),
+                bookingRequest.getEndDate(),
+                bookingRequest.getTimestamp(),
+                bookingRequest.getStatus(),
+                convertUserToDto(bookingRequest.getRequester()),
+                convertListingToDto(bookingRequest.getListing())
+        );
+    }
+
+    private UserResponseDTO convertUserToDto(User user) {
+        return new UserResponseDTO(
+                user.getUserId(),
+                user.getFirstName(),
+                user.getLastName(),
+                user.getUsername(),
+                user.getEmail(),
+                user.getProfilePicture(),
+                user.getUserRole()
+        );
+    }
+
+    private ListingResponseDTO convertListingToDto(Listing listing) {
+        return new ListingResponseDTO(
+                listing.getListingId(),
+                listing.getStartDate(),
+                listing.getEndDate(),
+                listing.getCreatedDate(),
+                listing.getLocation(),
+                listing.isActive(),
+                listing.isClosed(),
+                listing.getImage(),
+                convertUserToDto(listing.getOwner()),
+                convertPetTypeToDto(listing.getPetType()),
+                listing.getCustomBreed()
+        );
+    }
+
+    private PetTypeResponseDTO convertPetTypeToDto(PetType petType) {
+        return new PetTypeResponseDTO(
+                petType.getPetTypeId(),
+                petType.getType()
+        );
+    }
+
+    //Buchung akzeptieren
     public BookingResponseDTO acceptBooking(int bookingRequestId) {
         BookingRequest request = bookingRequestRepository.findById(bookingRequestId)
-                .orElseThrow(() -> new EntityNotFoundException("Buchungsanfrage nicht gefunden!"));
+                .orElseThrow(() -> new EntityNotFoundException("Buchung nicht gefunden"));
 
         request.setStatus(BookingStatus.ACCEPTED);
-        return convertToDto(bookingRequestRepository.save(request));
+        return convertBookingRequestToDto(bookingRequestRepository.save(request));
     }
 
-    //Anfrage ablehnen
+    //Buchung ablehnen
     public BookingResponseDTO rejectBooking(int bookingRequestId) {
         BookingRequest request = bookingRequestRepository.findById(bookingRequestId)
-                .orElseThrow(() -> new EntityNotFoundException("Buchungsanfrage nicht gefunden!"));
+                .orElseThrow(() -> new EntityNotFoundException("Buchung nicht gefunden"));
 
         request.setStatus(BookingStatus.REJECTED);
-        return convertToDto(bookingRequestRepository.save(request));
+        return convertBookingRequestToDto(bookingRequestRepository.save(request));
     }
 
-    //Alle Anfragen die ein User gestellt hat
     public List<BookingResponseDTO> getRequestsMadeByUser(int userId) {
         return bookingRequestRepository.findByRequester_UserId(userId).stream()
-                .map(this::convertToDto)
-                .collect(Collectors.toList());
+                .map(this::convertBookingRequestToDto)
+                .toList();
     }
 
-    //Alle Anfragen die ein User bekommen hat
+
     public List<BookingResponseDTO> getRequestsReceivedByUser(int ownerId) {
         return bookingRequestRepository.findByListing_Owner_UserId(ownerId).stream()
-                .map(this::convertToDto)
-                .collect(Collectors.toList());
+                .map(this::convertBookingRequestToDto)
+                .toList();
     }
-
-
-
-
 }
-
-
