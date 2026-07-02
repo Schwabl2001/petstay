@@ -4,15 +4,15 @@ import com.petstay.backend.dto.request.CreateListingDTO;
 import com.petstay.backend.dto.response.ListingResponseDTO;
 import com.petstay.backend.dto.response.PetTypeResponseDTO;
 import com.petstay.backend.dto.response.UserResponseDTO;
-import com.petstay.backend.dto.response.BreedResponseDTO; // NEU
+import com.petstay.backend.dto.response.BreedResponseDTO;
 import com.petstay.backend.entity.Listing;
 import com.petstay.backend.entity.PetType;
 import com.petstay.backend.entity.User;
-import com.petstay.backend.entity.Breed; // NEU
+import com.petstay.backend.entity.Breed;
 import com.petstay.backend.repositories.ListingRepository;
 import com.petstay.backend.repositories.PetTypeRepository;
 import com.petstay.backend.repositories.UserCrudRepository;
-import com.petstay.backend.repositories.BreedRepository; // NEU
+import com.petstay.backend.repositories.BreedRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -80,7 +80,7 @@ public class ListingService {
         PetType petType = petTypeRepository.findById(dto.getPetTypeId())
                 .orElseThrow(() -> new EntityNotFoundException("PetType nicht gefunden"));
 
-        // NEU: Neue Rasse validieren
+        
         Breed breed = breedRepository.findById(dto.getBreedId())
                 .orElseThrow(() -> new EntityNotFoundException("Rasse nicht gefunden"));
 
@@ -93,7 +93,7 @@ public class ListingService {
         listing.setImage(dto.getImage());
         listing.setOwner(owner);
         listing.setPetType(petType);
-        listing.setBreed(breed); // NEU
+        listing.setBreed(breed);
         listing.setCustomBreed(dto.getCustomBreed());
         listing.setTraits(dto.getTraits());
 
@@ -144,7 +144,7 @@ public class ListingService {
         );
     }
 
-    // NEU: Hilfsmethode für das Rassen-Mapping
+    
     private BreedResponseDTO convertBreedToDto(Breed breed) {
         if (breed == null) return null;
         return new BreedResponseDTO(
