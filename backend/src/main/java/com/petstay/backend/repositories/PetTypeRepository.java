@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface PetTypeRepository extends JpaRepository<PetType, Integer> {
+    boolean existsByType(String type);
 }

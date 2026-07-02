@@ -5,7 +5,6 @@ export default function Footer() {
             <p>
             © 2026 PetStay – Tiersitting & Urlaubsbetreuung
             </p>
-
             <div>
                 <a href="/impressum"> Impressum |</a>
                 <a href="/datenschutz"> Datenschutz |</a>

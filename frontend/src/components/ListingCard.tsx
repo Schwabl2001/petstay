@@ -1,41 +1,53 @@
-import type { Listing } from '../types/Index'
+interface ListingCardProps {
+  listing: {
+    listingId: number;
+    startDate: string;
+    endDate: string;
+    location: string;
+    image?: string;
+    petType?: {
+      type: string;
+    };
 
-interface Props {
-  listing: Listing
+    characterTags?: string[];
+  };
 }
 
-export default function ListingCard({ listing }: Props) {
+export default function ListingCard({ listing }: ListingCardProps) {
   return (
     <div className="card card-hover listing-card">
 
       <div className="listing-card__image">
+        {listing.image ? <img src={listing.image} alt="Tier" /> : "🐾"}
         🐾
       </div>
 
       <div className="listing-card__body">
 
         <h3>
-          {listing.tierart} - {listing.rasse}
+          {listing.petType?.type || "Tierart unbekannt"}
         </h3>
 
         <p className="text-muted">
-          Ort: {listing.ort}
+          Ort: {listing.location || "Kein Ort angegeben"}
         </p>
 
         <p className="text-muted">
           {listing.startDate} - {listing.endDate}
         </p>
 
-        <div className="flex gap-sm" style={{ flexWrap: 'wrap' }}>
-          {listing.charakterTags.map((tag) => (
-            <span key={tag} className="badge badge-accent">
-              {tag}
-            </span>
-          ))}
-        </div>
+                {listing.characterTags && listing.characterTags.length > 0 && (
+          <div className="flex gap-sm" style={{ flexWrap: 'wrap' }}>
+            {listing.characterTags.map((tag) => (
+              <span key={tag} className="badge badge-accent">
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
 
       </div>
 
     </div>
-  )
+  );
 }

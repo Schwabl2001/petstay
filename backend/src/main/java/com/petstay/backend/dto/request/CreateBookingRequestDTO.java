@@ -14,10 +14,10 @@ import java.util.List;
 @Setter
 
 public class CreateBookingRequestDTO {
-
-    private int listingId;
     private int requesterId;
+    private int listingId;
     private LocalDate startDate;
     private LocalDate endDate;
-    private String message;
+    private LocalDateTime timestamp;
+    private String status;
 }

@@ -13,7 +13,6 @@ import Impressum from './pages/Impressum'
 import Datenschutz from './pages/Datenschutz'
 import Kontakt from './pages/Kontakt'
 
-
 export default function App() {
 
   const [loggedIn, setLoggedIn] = useState(false);
