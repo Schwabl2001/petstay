@@ -38,7 +38,7 @@ export default function CreateListing({ currentUser }: Props)  {
 
     async function handleSubmit(e: React.FormEvent<HTMLFormElement>){
         e.preventDefault();
-        setError("");
+         console.log("currentUser.id:", currentUser?.id);
 
         if (!currentUser) {
             setError("Kein User eingeloggt.");
