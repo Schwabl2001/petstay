@@ -4,12 +4,15 @@ import com.petstay.backend.dto.request.CreateListingDTO;
 import com.petstay.backend.dto.response.ListingResponseDTO;
 import com.petstay.backend.dto.response.PetTypeResponseDTO;
 import com.petstay.backend.dto.response.UserResponseDTO;
+import com.petstay.backend.dto.response.BreedResponseDTO; // NEU
 import com.petstay.backend.entity.Listing;
 import com.petstay.backend.entity.PetType;
 import com.petstay.backend.entity.User;
+import com.petstay.backend.entity.Breed; // NEU
 import com.petstay.backend.repositories.ListingRepository;
 import com.petstay.backend.repositories.PetTypeRepository;
 import com.petstay.backend.repositories.UserCrudRepository;
+import com.petstay.backend.repositories.BreedRepository; // NEU
 import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -22,6 +25,7 @@ public class ListingService {
     private final ListingRepository listingRepository;
     private final UserCrudRepository userRepository;
     private final PetTypeRepository petTypeRepository;
+    private final BreedRepository breedRepository; // NEU
 
     public ListingResponseDTO createListing(CreateListingDTO dto) {
         User owner = userRepository.findById(dto.getOwnerId())
@@ -30,16 +34,23 @@ public class ListingService {
         PetType petType = petTypeRepository.findById(dto.getPetTypeId())
                 .orElseThrow(() -> new EntityNotFoundException("PetType nicht gefunden"));
 
+
+        Breed breed = breedRepository.findById(dto.getBreedId())
+                .orElseThrow(() -> new EntityNotFoundException("Rasse nicht gefunden"));
+
         Listing listing = Listing.builder()
                 .startDate(dto.getStartDate())
                 .endDate(dto.getEndDate())
                 .createdDate(dto.getCreatedDate())
                 .location(dto.getLocation())
-                .isActive(dto.isActive())
-                .isClosed(dto.isClosed())
+                .active(dto.isActive())
+                .closed(dto.isClosed())
                 .image(dto.getImage())
                 .owner(owner)
                 .petType(petType)
+                .breed(breed)
+                .customBreed(dto.getCustomBreed()) //Freitext, falls "Sonstige" gewählt wurde
+                .traits(dto.getTraits())
                 .build();
 
         return convertListingToDto(listingRepository.save(listing));
@@ -69,6 +80,10 @@ public class ListingService {
         PetType petType = petTypeRepository.findById(dto.getPetTypeId())
                 .orElseThrow(() -> new EntityNotFoundException("PetType nicht gefunden"));
 
+        // NEU: Neue Rasse validieren
+        Breed breed = breedRepository.findById(dto.getBreedId())
+                .orElseThrow(() -> new EntityNotFoundException("Rasse nicht gefunden"));
+
         listing.setStartDate(dto.getStartDate());
         listing.setEndDate(dto.getEndDate());
         listing.setCreatedDate(dto.getCreatedDate());
@@ -78,14 +93,17 @@ public class ListingService {
         listing.setImage(dto.getImage());
         listing.setOwner(owner);
         listing.setPetType(petType);
+        listing.setBreed(breed); // NEU
+        listing.setCustomBreed(dto.getCustomBreed());
+        listing.setTraits(dto.getTraits());
 
         return convertListingToDto(listingRepository.save(listing));
     }
 
     public void deleteListing(int listingId) {
-        listingRepository.findById(listingId)
-                .orElseThrow(() -> new EntityNotFoundException("Listing nicht gefunden"));
-
+        if (!listingRepository.existsById(listingId)) {
+            throw new EntityNotFoundException("Listing nicht gefunden");
+        }
         listingRepository.deleteById(listingId);
     }
 
@@ -101,7 +119,9 @@ public class ListingService {
                 listing.getImage(),
                 convertUserToDto(listing.getOwner()),
                 convertPetTypeToDto(listing.getPetType()),
-                listing.getCustomBreed()
+                convertBreedToDto(listing.getBreed()),
+                listing.getCustomBreed(),
+                listing.getTraits()
         );
     }
 
@@ -121,6 +141,15 @@ public class ListingService {
         return new PetTypeResponseDTO(
                 petType.getPetTypeId(),
                 petType.getType()
+        );
+    }
+
+    // NEU: Hilfsmethode für das Rassen-Mapping
+    private BreedResponseDTO convertBreedToDto(Breed breed) {
+        if (breed == null) return null;
+        return new BreedResponseDTO(
+                breed.getBreedId(),
+                breed.getName()
         );
     }
 }

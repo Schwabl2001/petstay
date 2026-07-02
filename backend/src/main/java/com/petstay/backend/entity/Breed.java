@@ -18,9 +18,9 @@ public class Breed {
     @Column(nullable = false)
     private String name;
 
-    //PetType -> Breed
-    @ManyToOne
-    @JoinColumn(name = "pet_type_id")
+    // PetType -> Breed
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "pet_type_id", nullable = false)
     private PetType petType;
 
 }
