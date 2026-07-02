@@ -13,8 +13,13 @@ services:
         SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/petstay_database
         SPRING_DATASOURCE_USERNAME: petstay_admin
         SPRING_DATASOURCE_PASSWORD: petstay
+        MINIO_URL: http://minio:9000
+        MINIO_ACCESS_KEY: petstay_admin
+        MINIO_SECRET_KEY: petstay_secret
+        MINIO_BUCKET: petstay-images
       depends_on: # backend start erst nach Datenbank
         - postgres
+        - minio
 
 
   postgres:
@@ -31,6 +36,24 @@ services:
     volumes:
       - petstay_pgdata:/var/lib/postgresql/data # Daten bleiben gespeichert, auch wenn Container stoppt
 
+
+
+  minio: #https://www.baeldung.com/minio
+    image: minio/minio
+    container_name: petstay_minio
+    restart: always
+    ports:
+      - "9000:9000"   # API
+      - "9001:9001"   # Web-Oberfläche (Browser)
+    environment:
+      MINIO_ROOT_USER: petstay_admin
+      MINIO_ROOT_PASSWORD: petstay_secret
+    command: server /data --console-address ":9001"
+    volumes:
+      - petstay_minio_data:/data
+
 volumes:
   petstay_pgdata:
     name: petstay_pgdata
+  petstay_minio_data:
+    name: petstay_minio_data
