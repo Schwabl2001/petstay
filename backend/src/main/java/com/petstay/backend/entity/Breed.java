@@ -11,6 +11,7 @@ import lombok.*;
 @Builder
 @Table(name = "breeds")
 public class Breed {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int breedId;
@@ -22,5 +23,4 @@ public class Breed {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "pet_type_id", nullable = false)
     private PetType petType;
-
 }
