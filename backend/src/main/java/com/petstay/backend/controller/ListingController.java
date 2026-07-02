@@ -12,36 +12,34 @@ import java.util.List;
 
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("api/listing")
+@RequestMapping("/api/listings")
 public class ListingController {
 
     private final ListingService listingService;
 
-
     @PostMapping
-    public ResponseEntity<ListingResponseDTO> createListing(@RequestBody CreateListingDTO createListingDTO) {
-        return new ResponseEntity<>(listingService.createListing(createListingDTO), HttpStatus.CREATED);
+    public ResponseEntity<ListingResponseDTO> createListing(@RequestBody CreateListingDTO dto) {
+        return new ResponseEntity<>(listingService.createListing(dto), HttpStatus.CREATED);
     }
 
-    @GetMapping("{listingId}")
+    @GetMapping("/{listingId}")
     public ResponseEntity<ListingResponseDTO> getListing(@PathVariable int listingId) {
-        return new ResponseEntity<>(listingService.getListing(listingId), HttpStatus.OK);
+        return ResponseEntity.ok(listingService.getListing(listingId));
     }
 
     @GetMapping
     public ResponseEntity<List<ListingResponseDTO>> getAllListings() {
-        return new ResponseEntity<>(listingService.getAllListings(), HttpStatus.OK);
+        return ResponseEntity.ok(listingService.getAllListings());
     }
 
-    @PutMapping("{listingId}")
-    public ResponseEntity<ListingResponseDTO> updateListing(@PathVariable int listingId, @RequestBody CreateListingDTO createListingDTO) {
-        return new ResponseEntity<>(listingService.updateListing(listingId, createListingDTO), HttpStatus.OK);
+    @PutMapping("/{listingId}")
+    public ResponseEntity<ListingResponseDTO> updateListing(@PathVariable int listingId, @RequestBody CreateListingDTO dto) {
+        return ResponseEntity.ok(listingService.updateListing(listingId, dto));
     }
 
-    @DeleteMapping("{listingId}")
+    @DeleteMapping("/{listingId}")
     public ResponseEntity<String> deleteListing(@PathVariable int listingId) {
         listingService.deleteListing(listingId);
         return ResponseEntity.ok("Listing erfolgreich gelöscht");
     }
 }
-

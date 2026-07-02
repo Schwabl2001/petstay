@@ -1,6 +1,7 @@
 package com.petstay.backend.service;
 
 import com.petstay.backend.dto.request.CreateUserDTO;
+import com.petstay.backend.dto.request.UpdateUserDTO;
 import com.petstay.backend.dto.response.UserResponseDTO;
 import com.petstay.backend.dto.securityDTO.AuthDTO;
 import com.petstay.backend.dto.securityDTO.LoginDTO;
@@ -144,5 +145,17 @@ public class UserService {
                 user.getProfilePicture(),
                 user.getUserRole()
         );
+    }
+
+    public UserResponseDTO updateUserProfile(int userId, UpdateUserDTO dto) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundException("User nicht gefunden"));
+
+        user.setFirstName(dto.getFirstName());
+        user.setLastName(dto.getLastName());
+        user.setUsername(dto.getUsername());
+        user.setProfilePicture(dto.getProfilePicture());
+
+        return convertUserToDto(userRepository.save(user));
     }
 }
