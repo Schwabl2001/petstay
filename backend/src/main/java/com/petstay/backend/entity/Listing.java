@@ -18,6 +18,7 @@ public class Listing {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int listingId;
 
+    private String petName;
     private LocalDate startDate;
     private LocalDate endDate;
     private LocalDate createdDate;

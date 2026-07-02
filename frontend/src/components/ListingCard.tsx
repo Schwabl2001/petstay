@@ -15,28 +15,30 @@ export default function ListingCard({ listing }: Props) {
       <div className="listing-card__body">
 
         <h3>
-          {listing.petType.type} - {listing.breed}
+          {listing.petName}
+          {listing.petType.type}
         </h3>
+
+        <img
+  src="https://placedog.net/400/200"
+  alt="Platzhalterbild"
+  style={{ width: "300px", height: "200px", objectFit: "cover", borderRadius: "8px" }}
+/>
 
         <p className="text-muted">
           Ort: {listing.location}
         </p>
 
         <p className="text-muted">
-          {listing.startDate} - {listing.endDate}
+          Von: {listing.startDate} 
+          <p></p>
+          Bis: {listing.endDate}
         </p>
 
          <p className="text-muted">
-          Von: {listing.owner.username}
+          Anzeige geschalten von: {listing.owner.username}
         </p>
 
-        <div className="flex gap-sm" style={{ flexWrap: 'wrap' }}>
-          {listing.charakterTags.map((tag) => (
-            <span key={tag} className="badge badge-accent">
-              {tag}
-            </span>
-          ))}
-        </div>
 
       </div>
 

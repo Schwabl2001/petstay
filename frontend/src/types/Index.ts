@@ -11,14 +11,15 @@ export interface User {
 
 export interface Listing {
     listingId: number;
+    petName: string;
     startDate: string;
     endDate: string;
     location: string;
-    breed: string;
+    //breed: string;
     isActive: boolean;
     isClosed: boolean;
     image: string | null;
-    charakterTags: string[]
+    //charakterTags: string[]
     owner: {
         userId: number;
         username: string;

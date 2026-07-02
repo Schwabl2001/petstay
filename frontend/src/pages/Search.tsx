@@ -47,9 +47,9 @@ export default function Search() {
   function handleFilter() {
     const gefiltert = ergebnisse.filter((listing) => {
       const passtTierart = tierart === "" || listing.petType.type === tierart;
-      const passtRasse = rasse === "" || listing.breed.toLowerCase().includes(rasse.toLowerCase());
+      //const passtRasse = rasse === "" || listing.breed.toLowerCase().includes(rasse.toLowerCase());
       const passtOrt = ort === "" || listing.location.toLowerCase().includes(ort.toLowerCase());
-      return passtTierart && passtRasse && passtOrt;
+      //return passtTierart && passtRasse && passtOrt;
     });
     setErgebnisse(gefiltert);
   }
