@@ -12,7 +12,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Table(name = "listings") // Schützt vor Konflikten, da "listing" oft ein SQL-Keyword ist
+@Table(name = "listings") 
 public class Listing {
 
     @Id
