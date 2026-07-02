@@ -61,7 +61,6 @@ export default function Login({ setLoggedIn, setCurrentUser }: Props) {
         }
     }
 
-
     return (
         <div className="page container">
             <div className="auth-card card">

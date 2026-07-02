@@ -133,7 +133,6 @@ export default function Register({ setLoggedIn, setCurrentUser }: Props) {
                 <p className="text-center text-muted" style={{ marginTop: "1rem" }}>
                     Schon registriert? <Link to="/login">Login</Link>
                 </p>
-
             </div>
         </div>
     );

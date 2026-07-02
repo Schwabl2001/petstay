@@ -5,7 +5,6 @@ import logo from "../assets/logo-klein_transparent.png";
 interface User {
   role: string,
 }
-
 interface Props {
   loggedIn: boolean;
   currentUser: User | null;

@@ -2,7 +2,6 @@ import type { UserRole } from "../types/Index";
 
 export const BASE_URL = "http://localhost:8080/api";
 
-
 export async function getData<T>(path: string): Promise<T> {
   const token = localStorage.getItem("token");
 

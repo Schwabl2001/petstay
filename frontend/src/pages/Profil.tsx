@@ -39,7 +39,6 @@ export default function Profile({ currentUser, setCurrentUser }: Props) {
     //   body: formData
     // });
   }
-
   async function saveProfile(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!draft) return;
