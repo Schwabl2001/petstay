@@ -10,16 +10,24 @@ export interface User {
 }
 
 export interface Listing {
-    id: string
-    ownerId: string
-    tierart: string
-    rasse: string
+    listingId: number;
+    startDate: string;
+    endDate: string;
+    location: string;
+    breed: string;
+    isActive: boolean;
+    isClosed: boolean;
+    image: string | null;
     charakterTags: string[]
-    startDate: string
-    endDate: string
-    ort: string
-    imageUrl?: string
-    status: "OPEN" | "MATCHED"
+    owner: {
+        userId: number;
+        username: string;
+        email: string;
+    };
+    petType: {
+        petTypeId: number;
+        type: string;
+    };
 }
 
 export interface Booking {
@@ -39,3 +47,4 @@ export interface ChatMessage {
     read: boolean
     timestamp: string
 }
+

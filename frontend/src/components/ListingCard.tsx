@@ -15,15 +15,19 @@ export default function ListingCard({ listing }: Props) {
       <div className="listing-card__body">
 
         <h3>
-          {listing.tierart} - {listing.rasse}
+          {listing.petType.type} - {listing.breed}
         </h3>
 
         <p className="text-muted">
-          Ort: {listing.ort}
+          Ort: {listing.location}
         </p>
 
         <p className="text-muted">
           {listing.startDate} - {listing.endDate}
+        </p>
+
+         <p className="text-muted">
+          Von: {listing.owner.username}
         </p>
 
         <div className="flex gap-sm" style={{ flexWrap: 'wrap' }}>

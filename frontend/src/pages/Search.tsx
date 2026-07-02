@@ -1,17 +1,29 @@
 import { useState, useEffect } from "react";
-import { mockListings } from "../data/mockListings";
+//import { mockListings } from "../data/mockListings";
 import { mockBreeds } from "../data/mockBreeds";
 import { fetchBreeds } from "../services/api";
 import ListingCard from "../components/ListingCard";
+import type { Listing } from "../types/Index";
 
 export default function Search() {
 
   const [tierart, setTierart] = useState("");
   const [rasse, setRasse] = useState("");
   const [ort, setOrt] = useState("");
-  const [ergebnisse, setErgebnisse] = useState(mockListings);
+  const [ergebnisse, setErgebnisse] = useState<Listing[]> ([]); //Liste von Liste. Startwert leere Liste.
   const [verfuegbareRassen, setVerfuegbareRassen] = useState<string[]>([]);
 
+  // 1. Listings vom Backend laden (bei Start)
+  useEffect(() => {
+    fetch("http://localhost:8080/api/listing", {
+      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+    })
+      .then(res => res.json())
+      .then(data => setErgebnisse(data))
+      .catch(err => console.error("Listings konnten nicht geladen werden", err));
+  }, []);
+
+  //Rassen laden
   useEffect(() => {
     if (tierart === "") {
       setVerfuegbareRassen([]);
@@ -33,10 +45,10 @@ export default function Search() {
   }, [tierart]);
 
   function handleFilter() {
-    const gefiltert = mockListings.filter((listing) => {
-      const passtTierart = tierart === "" || listing.tierart === tierart;
-      const passtRasse = rasse === "" || listing.rasse.toLowerCase().includes(rasse.toLowerCase());
-      const passtOrt = ort === "" || listing.ort.toLowerCase().includes(ort.toLowerCase());
+    const gefiltert = ergebnisse.filter((listing) => {
+      const passtTierart = tierart === "" || listing.petType.type === tierart;
+      const passtRasse = rasse === "" || listing.breed.toLowerCase().includes(rasse.toLowerCase());
+      const passtOrt = ort === "" || listing.location.toLowerCase().includes(ort.toLowerCase());
       return passtTierart && passtRasse && passtOrt;
     });
     setErgebnisse(gefiltert);
@@ -106,7 +118,7 @@ export default function Search() {
 
       <div className="grid grid-2">
         {ergebnisse.map((listing) => (
-          <ListingCard key={listing.id} listing={listing} />
+          <ListingCard key={listing.listingId} listing={listing} />
         ))}
       </div>
 
