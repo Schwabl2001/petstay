@@ -30,7 +30,7 @@ public class Listing {
     private String customBreed;
 
     //BookingRequest ↔ Listing
-    @ManyToMany(mappedBy = "listing")
+    @OneToMany(mappedBy = "listing")
     private List<BookingRequest> bookingRequests;
 
     //User → Listing

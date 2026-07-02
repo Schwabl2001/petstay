@@ -1,33 +1,42 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { fetchAllUsers, deleteUserById } from "../services/api";
 import type { User } from "../types/Index";
-
-const initialUsers: User[] = [
-    { id: "u1", name: "Ilse Baumgartner", email: "i.baumi@gmx.at", role: "Tierbesitzer", status: "ACTIVE" },
-    { id: "u2", name: "Miriam Göstl", email: "göstlinger@hotmail.com", role: "Tiersitter", status: "ACTIVE" },
-    { id: "u3", name: "Max Mustermann", email: "max@example.com", role: "Tierbesitzer", status: "ACTIVE" },
-];
 
 export default function AdminPanel() {
 
-    const [users, setUsers] = useState<User[]>(initialUsers);
+    const [users, setUsers] = useState<User[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
-    function handleBlock(id: string) {
-        setUsers(users.map(u =>
-            u.id === id ? { ...u, status: "BLOCKED" } : u
-        ));
-    }
+    useEffect(() => {
+        ladeUser();
+    }, []);
 
-    function handleUnblock(id: string) {
-        setUsers(users.map(u =>
-            u.id === id ? { ...u, status: "ACTIVE" } : u
-        ));
-    }
-
-    function handleDelete(id: string) {
-        if (window.confirm("User wirklich löschen?")) {
-            setUsers(users.filter(u => u.id !== id));
+    async function ladeUser() {
+        setLoading(true);
+        setError("");
+        try {
+            const daten = await fetchAllUsers();
+            setUsers(daten);
+        } catch (err) {
+            setError("User konnten nicht geladen werden!");
+        } finally {
+            setLoading(false);
         }
     }
+
+    async function handleLoeschen(id: string) {
+        if (!window.confirm("User wirklich löschen?")) return;
+        try {
+            await deleteUserById(id);
+            setUsers(users.filter(u => u.id !== id));
+        } catch (err) {
+            alert("Löschen fehlgeschlagen.");
+        }
+    }
+
+    if (loading) return <p className="page container text-muted">Lädt...</p>;
+    if (error) return <p className="page container" style={{ color: "var(--color-danger)" }}>{error}</p>;
 
     return (
         <div className="page container">
@@ -49,39 +58,15 @@ export default function AdminPanel() {
                             <p className="text-muted" style={{ margin: 0, fontSize: "0.9rem" }}>
                                 {user.email} · {user.role}
                             </p>
-                            <span className="badge" style={{
-                                background: user.status === "BLOCKED" ? "var(--color-danger)" : "var(--color-success)",
-                                color: "white",
-                                marginTop: "0.25rem"
-                            }}>
-                                {user.status === "BLOCKED" ? "Gesperrt" : "Aktiv"}
-                            </span>
                         </div>
 
-                        <div style={{ display: "flex", gap: "0.5rem" }}>
-                            {user.status === "ACTIVE" ? (
-                                <button
-                                    className="btn btn-outline"
-                                    onClick={() => handleBlock(user.id)}
-                                >
-                                    Sperren
-                                </button>
-                            ) : (
-                                <button
-                                    className="btn btn-primary"
-                                    onClick={() => handleUnblock(user.id)}
-                                >
-                                    Entsperren
-                                </button>
-                            )}
-                            <button
-                                className="btn"
-                                style={{ background: "var(--color-danger)", color: "white" }}
-                                onClick={() => handleDelete(user.id)}
-                            >
-                                Löschen
-                            </button>
-                        </div>
+                        <button
+                            className="btn"
+                            style={{ background: "var(--color-danger)", color: "white" }}
+                            onClick={() => handleLoeschen(user.id)}
+                        >
+                            Löschen
+                        </button>
                     </div>
                 ))}
             </div>
