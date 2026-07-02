@@ -4,11 +4,12 @@ import type { User } from "../types/Index";
 
 interface Props {
     setLoggedIn: (value: boolean) => void;
-    setCurrentUser: (user: User) => void;
+    setCurrentUser: (user: User ) => void;
 }
 
 export default function Register({ setLoggedIn, setCurrentUser }: Props) {
 
+    const [role, setRole] = useState("OWNER");
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -16,17 +17,18 @@ export default function Register({ setLoggedIn, setCurrentUser }: Props) {
 
     function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        localStorage.setItem("userName", name)
 
         setCurrentUser({
             id: "u1",
             name: name,
             email: email,
-            role: "Tierbesitzer",
+            role: role as User["role"],
             status: "ACTIVE"
         });
         setLoggedIn(true);
         navigate("/home");
+
+        alert("Registrierung erfolgreich als " + (role === "OWNER" ? "Tierbesitzer" : "Tierbetreuer"));
     }
 
     return (
@@ -34,9 +36,28 @@ export default function Register({ setLoggedIn, setCurrentUser }: Props) {
             <div className="auth-card card">
 
                 <h1 className="text-center">Konto erstellen</h1>
+
                 <p className="text-muted text-center">
                     Werde Teil der PetStay-Community
                 </p>
+
+                <div className="role-switch">
+                    <button
+                        type="button"
+                        className={`role-switch__option ${role === "OWNER" ? "role-switch__option--active" : ""}`}
+                        onClick={() => setRole("OWNER")}
+                    >
+                        Tierbesitzer
+                    </button>
+
+                    <button
+                        type="button"
+                        className={`role-switch__option ${role === "SITTER" ? "role-switch__option--active" : ""}`}
+                        onClick={() => setRole("SITTER")}
+                    >
+                        Tierbetreuer
+                    </button>
+                </div>
 
                 <form onSubmit={handleSubmit}>
 
@@ -76,7 +97,7 @@ export default function Register({ setLoggedIn, setCurrentUser }: Props) {
                     </div>
 
                     <button type="submit" className="btn btn-primary btn-block">
-                        Registrieren
+                        Registrieren als {role === "OWNER" ? "Tierbesitzer" : "Tierbetreuer"}
                     </button>
 
                 </form>

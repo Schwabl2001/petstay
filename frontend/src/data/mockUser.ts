@@ -4,6 +4,6 @@ export const mockUser: User = {
   id: 'u1',
   name: 'Max Mustermann',
   email: 'mustermann@example.com',
-  role: 'Tierbesitzer',
+  role: 'OWNER',
   status: 'ACTIVE'
 }

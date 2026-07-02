@@ -1,20 +1,14 @@
 import { Navigate } from "react-router-dom";
-import type { User } from "../types/Index";
 
 interface Props {
-  loggedIn: boolean;
-  currentUser?: User | null;
-  requireAdmin?: boolean;
   children: React.ReactNode;
+  loggedIn: boolean;
 }
 
-export default function ProtectedRoute({ loggedIn, currentUser, requireAdmin=false, children }: Props) {
+export default function ProtectedRoute({ children, loggedIn }: Props) {
 
   if (!loggedIn) {
-    return <Navigate to="/login" replace/>;
-  }
-  if (requireAdmin && currentUser?.role !== "ADMIN") {
-    return <Navigate to="/home" replace />;
+    return <Navigate to="/login" />;
   }
 
   return <>{children}</>;

@@ -2,134 +2,243 @@
   box-sizing:border-box;
 }
 
-html, body, #root{
-  margin: 0;
-  padding: 0;
-  width: 100vw;
-  min-height: 100vh;
-}
 
 body{
 
-  font-family: Arial, Helvetica, sans-serif;
+  margin:0;
+
+  font-family:
+  Arial, Helvetica, sans-serif;
+
   background:#f8f6f1;
+
   color:#123b44;
 
 }
 
+
+
 .app{
+
   min-height:100vh;
+
   display:flex;
+
   flex-direction:column;
-  width: 100%;
-  align-items: stretch;
+
 }
+
+
+
 
 /* HEADER */
 
 .header{
+
   background:white;
+
   padding:15px;
+
   display:flex;
+
   flex-direction:column;
+
   align-items:center;
+
   gap:20px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+
+  box-shadow:
+  0 2px 8px rgba(0,0,0,0.08);
+
 }
 
-.home__logo{
-  width:20px;
+
+
+.logo{
+
+  width:220px;
+
 }
+
+
 
 nav{
+
   display:flex;
+
   gap:20px;
 
 }
 
+
 nav a{
+
   text-decoration:none;
+
   color:#006879;
+
   font-weight:bold;
+
 }
+
+
+
 
 /* HERO */
 
+
 .hero{
+
   padding:40px 20px;
+
   text-align:center;
+
   background:
-  linear-gradient(135deg,#006879, #0b8a92);
+
+  linear-gradient(
+    135deg,
+    #006879,
+    #0b8a92
+  );
+
   color:white;
+
 }
+
+
 
 .hero h1{
+
   font-size:42px;
+
   margin-bottom:10px;
+
 }
 
+
+
 .hero button{
+
   margin-top:20px;
+
   padding:12px 30px;
+
   border:none;
+
   border-radius:30px;
+
   background:#f5b24b;
+
   color:white;
+
   font-size:18px;
+
 }
+
+
 
 /* CARDS */
 
+
 .cards{
+
   padding:25px;
+
   display:flex;
+
   flex-direction:column;
+
   gap:20px;
+
 }
 
+
+
 .card{
+
   background:white;
+
   padding:25px;
+
   border-radius:20px;
-  box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+
+
+  box-shadow:
+
+  0 5px 15px rgba(0,0,0,0.08);
+
+
 }
+
+
 
 /* FOOTER */
 
+
 footer{
+
   margin-top:auto;
-  width: 100%;
+
   background:#123b44;
+
   color:white;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+
+  text-align:center;
+
   padding:20px;
+
 }
+
+
+
 
 /* DESKTOP */
 
+
 @media(min-width:768px){
+
+
 .header{
+
   flex-direction:row;
+
   justify-content:space-between;
+
   padding:20px 60px;
+
 }
+
 
 .logo{
+
  width:260px;
+
 }
+
+
 
 .hero{
+
  padding:90px;
+
 }
+
+
 
 .cards{
+
  flex-direction:row;
+
  justify-content:center;
+
 }
 
+
 .card{
+
  width:300px;
+
 }
+
+
 }

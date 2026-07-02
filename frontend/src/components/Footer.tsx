@@ -7,9 +7,9 @@ export default function Footer() {
             </p>
 
             <div>
-                <a href="/impressum"> Impressum |</a>
-                <a href="/datenschutz"> Datenschutz |</a>
-                <a href="/kontakt"> Kontakt </a>
+                <a href="#">Impressum</a>
+                <a href="#">Datenschutz</a>
+                <a href="#">Kontakt</a>
             </div>
         </footer>
     );

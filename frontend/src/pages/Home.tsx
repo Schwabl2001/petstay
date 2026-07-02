@@ -1,15 +1,11 @@
 import { Link } from "react-router-dom";
-import logo from "../assets/Logo_transparent.png";
-import "./Home.css";
 
 export default function Home() {
   return (
-
     <div className="page">
 
       <section className="hero container">
-
-        <img src={logo} alt="logo-pic" className="home__logo"/>
+        <h1>Tiersitting & Urlaubsbetreuung</h1>
         <h2>Der perfekte Sitter für dein Haustier</h2>
 
         <p className="text-muted">

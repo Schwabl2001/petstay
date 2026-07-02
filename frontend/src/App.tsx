@@ -6,27 +6,17 @@ import Search from './pages/Search'
 import Profile from './pages/Profil'
 import Login from './pages/Login'
 import Register from './pages/Registry'
-import AdminPanel from './pages/AdminPanel'
 import ProtectedRoute from './components/ProtectedRoute'
 import type { User } from './types/Index'
-import Impressum from './pages/Impressum'
-import Datenschutz from './pages/Datenschutz'
-import Kontakt from './pages/Kontakt'
-
 
 export default function App() {
 
   const [loggedIn, setLoggedIn] = useState(false);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
 
-  const handleLogout = () => {
-    setLoggedIn(false);
-    setCurrentUser(null);
-  }
-
   return (
     <Routes>
-      <Route path="/" element={<Layout loggedIn={loggedIn} currentUser={currentUser} onLogout={handleLogout} />}>
+      <Route path="/" element={<Layout loggedIn={loggedIn} />}>
         <Route index element={loggedIn ? <Navigate to="/home" /> : <Login setLoggedIn={setLoggedIn} setCurrentUser={setCurrentUser} />} />        <Route path="login" element={<Login setLoggedIn={setLoggedIn} setCurrentUser={setCurrentUser}/>} />
         <Route path="register" element={<Register setLoggedIn={setLoggedIn} setCurrentUser={setCurrentUser} />} />
 
@@ -47,16 +37,6 @@ export default function App() {
             <Profile currentUser={currentUser} setCurrentUser={setCurrentUser}/>
           </ProtectedRoute>
         } />
-
-        <Route path="admin" element={
-          <ProtectedRoute loggedIn={loggedIn} currentUser={currentUser} requireAdmin={true}>
-            <AdminPanel />
-          </ProtectedRoute>
-        } />
-
-        <Route path="impressum" element={<Impressum />} />
-        <Route path="datenschutz" element={<Datenschutz />} /> 
-        <Route path="kontakt" element={<Kontakt/>} />
 
       </Route>
     </Routes>
