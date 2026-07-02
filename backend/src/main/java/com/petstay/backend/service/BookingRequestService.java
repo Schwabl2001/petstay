@@ -1,14 +1,8 @@
 package com.petstay.backend.service;
 
 import com.petstay.backend.dto.request.CreateBookingRequestDTO;
-import com.petstay.backend.dto.response.BookingResponseDTO;
-import com.petstay.backend.dto.response.ListingResponseDTO;
-import com.petstay.backend.dto.response.PetTypeResponseDTO;
-import com.petstay.backend.dto.response.UserResponseDTO;
-import com.petstay.backend.entity.BookingRequest;
-import com.petstay.backend.entity.Listing;
-import com.petstay.backend.entity.PetType;
-import com.petstay.backend.entity.User;
+import com.petstay.backend.dto.response.*;
+import com.petstay.backend.entity.*;
 import com.petstay.backend.enums.BookingStatus;
 import com.petstay.backend.repositories.BookingRequestRepository;
 import com.petstay.backend.repositories.ListingRepository;
@@ -123,7 +117,10 @@ public class BookingRequestService {
                 listing.getImage(),
                 convertUserToDto(listing.getOwner()),
                 convertPetTypeToDto(listing.getPetType()),
-                listing.getCustomBreed()
+                convertBreedToDto(listing.getBreed()),
+                listing.getCustomBreed(),
+                listing.getTraits()
+
         );
     }
 
@@ -163,5 +160,13 @@ public class BookingRequestService {
         return bookingRequestRepository.findByListing_Owner_UserId(ownerId).stream()
                 .map(this::convertBookingRequestToDto)
                 .toList();
+    }
+
+    private BreedResponseDTO convertBreedToDto(Breed breed) {
+        if (breed == null) return null;
+        return new BreedResponseDTO(
+                breed.getBreedId(),
+                breed.getName()
+        );
     }
 }
