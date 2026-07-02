@@ -26,6 +26,9 @@ public class Listing {
     private boolean isClosed;
     private String image;
 
+    @Column(length = 255)
+    private String customBreed;
+
     //BookingRequest ↔ Listing
     @ManyToMany(mappedBy = "listing")
     private List<BookingRequest> bookingRequests;
