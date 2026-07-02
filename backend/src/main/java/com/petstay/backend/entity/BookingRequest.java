@@ -21,12 +21,11 @@ public class BookingRequest {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int bookingRequestId;
 
-    // 1. Wer fragt an? (Zusammengefasst aus requester und sender)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "requester_id", nullable = false)
     private User requester;
 
-    // 2. Welches Inserat wird angefragt?
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "listing_id", nullable = false)
     private Listing listing;

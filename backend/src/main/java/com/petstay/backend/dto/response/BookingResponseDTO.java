@@ -19,11 +19,10 @@ import java.util.List;
 public class BookingResponseDTO {
 
     private int bookingRequestId;
-    private int listingId;
-    private int requesterId;
-    private String requesterName; // Für Frontend
     private LocalDate startDate;
     private LocalDate endDate;
-    private BookingStatus status;
     private LocalDateTime timestamp;
+    private BookingStatus bookingStatus;
+    private UserResponseDTO requester;
+    private ListingResponseDTO listing;
 }
