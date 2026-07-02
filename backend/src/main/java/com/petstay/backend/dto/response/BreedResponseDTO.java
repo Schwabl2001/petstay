@@ -1,17 +1,13 @@
 package com.petstay.backend.dto.response;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
 @Setter
-
 public class BreedResponseDTO {
-
-    private int breedId;
+    private int breedID;
     private String name;
 }

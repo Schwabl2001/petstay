@@ -9,11 +9,13 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@Table(name = "breeds")
 public class Breed {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int breedId;
 
+    @Column(nullable = false)
     private String name;
 
     //PetType -> Breed

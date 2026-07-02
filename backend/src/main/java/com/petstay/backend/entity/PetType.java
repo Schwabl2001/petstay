@@ -11,12 +11,14 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@Table(name = "pet_types")
 public class PetType {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int petTypeId;
 
+    @Column(nullable = false, unique = true)
     private String type;
 
     //Listing → PetType
