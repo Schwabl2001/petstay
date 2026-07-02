@@ -40,6 +40,9 @@ export default function Login({ setLoggedIn, setCurrentUser }: Props) {
              setCurrentUser({
                 id: String(authDTO.userId),
                 name: authDTO.username,
+                username: authDTO.username,
+                firstName: authDTO.firstName || "",
+                lastName: authDTO.lastName || "",
                 email: authDTO.email,
                 role: authDTO.userRole,
                 status: "ACTIVE",

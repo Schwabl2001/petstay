@@ -43,6 +43,9 @@ export default function NavBar({ loggedIn, currentUser, onLogout }: Props) {
 
       {loggedIn && (
         <nav className={open ? "navbar__nav menu-open" : "navbar__nav"}>
+          <NavLink to="/anzeige" className="navbar__link">
+            Anzeige aufgeben
+          </NavLink>
           <NavLink to="/suche" className="navbar__link">
             Suche
           </NavLink>
