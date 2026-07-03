@@ -106,7 +106,8 @@ public class ListingService {
                 listing.isClosed(),
                 listing.getImage(),
                 convertUserToDto(listing.getOwner()),
-                convertPetTypeToDto(listing.getPetType())
+                convertPetTypeToDto(listing.getPetType()),
+                listing.getCustomBreed()
         );
     }
 

@@ -26,5 +26,4 @@ public class ListingResponseDTO {
     private String image;
     private UserResponseDTO owner;
     private PetTypeResponseDTO petType;
-
 }
