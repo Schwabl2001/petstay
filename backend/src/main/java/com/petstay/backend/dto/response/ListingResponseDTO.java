@@ -15,6 +15,8 @@ import java.time.LocalDate;
 public class ListingResponseDTO {
 
     private int listingId;
+    private String petName;
+    private String petDescription;
     private LocalDate startDate;
     private LocalDate endDate;
     private LocalDate createDate;
@@ -24,4 +26,5 @@ public class ListingResponseDTO {
     private String image;
     private UserResponseDTO owner;
     private PetTypeResponseDTO petType;
+
 }

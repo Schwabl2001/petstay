@@ -31,6 +31,8 @@ public class ListingService {
                 .orElseThrow(() -> new EntityNotFoundException("PetType nicht gefunden"));
 
         Listing listing = Listing.builder()
+                .petName(dto.getPetName())
+                .petDescription(dto.getPetDescription())
                 .startDate(dto.getStartDate())
                 .endDate(dto.getEndDate())
                 .createdDate(dto.getCreatedDate())
@@ -69,6 +71,8 @@ public class ListingService {
         PetType petType = petTypeRepository.findById(dto.getPetTypeId())
                 .orElseThrow(() -> new EntityNotFoundException("PetType nicht gefunden"));
 
+        listing.setPetName(dto.getPetName());
+        listing.setPetDescription(dto.getPetDescription());
         listing.setStartDate(dto.getStartDate());
         listing.setEndDate(dto.getEndDate());
         listing.setCreatedDate(dto.getCreatedDate());
@@ -92,6 +96,8 @@ public class ListingService {
     private ListingResponseDTO convertListingToDto(Listing listing) {
         return new ListingResponseDTO(
                 listing.getListingId(),
+                listing.getPetName(),
+                listing.getPetDescription(),
                 listing.getStartDate(),
                 listing.getEndDate(),
                 listing.getCreatedDate(),

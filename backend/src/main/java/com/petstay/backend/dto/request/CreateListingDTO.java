@@ -12,6 +12,8 @@ import java.time.LocalDate;
 
 public class CreateListingDTO {
 
+    private String petName;
+    private String petDescription;
     private LocalDate startDate;
     private LocalDate endDate;
     private LocalDate createdDate;

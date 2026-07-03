@@ -19,6 +19,8 @@ export default function CreateListing({ currentUser }: Props)  {
     const [location, setLocation] = useState("");
     const [error, setError] = useState("");
     const [success, setSuccess] = useState(false);
+    const [petName, setPetName] = useState("");
+    const [petDescription, setPetDescription] = useState("");
 
 
  // PetTypes Backend
@@ -62,6 +64,8 @@ export default function CreateListing({ currentUser }: Props)  {
                     image: null,
                     ownerId: Number(currentUser.id),
                     petTypeId,
+                    petName,
+                    petDescription,
                 }),
             });
 
@@ -104,74 +108,83 @@ export default function CreateListing({ currentUser }: Props)  {
 
             <form onSubmit={handleSubmit} className="card">
 
-                <div className="field">
-                    <label>
-                        Tierart
-                    </label>
-                     <select 
-                        className="input"
-                        value={petTypeId}
-                        onChange={(e) => setPetTypeId(Number(e.target.value))}
-                        required
-                    >
-                        {petTypes.map(pt => (
-                            <option key={pt.petTypeId} value={pt.petTypeId}>
-                                {pt.type}
-                            </option>
-                        ))}
-                    </select>          
-                </div>
+                  <div className="field">
+        <label>Tiername</label>
+        <input
+            className="input"
+            placeholder="z.B. Bello"
+            value={petName}
+            onChange={(e) => setPetName(e.target.value)}
+            required
+        />
+    </div>
 
-                <div className="field">
-                    <label>
-                        Zeitraum von
-                    </label>
-                    <input 
-                        type="date"
-                        className="input"
-                        value={startDate}
-                        onChange={(e) =>
-                            setStartDate(e.target.value)}
-                        required
-                />            
-                </div>
-                
-                <div className="field">
-                    <label>
-                        Zeitraum bis
-                    </label>
-                    <input 
-                        type="date"
-                        className="input"
-                        value={endDate}
-                        onChange={(e) =>
-                            setEndDate(e.target.value)}
-                        required
-                />            
-                </div>
-                
-                
-                <div className="field">
-                    <label>
-                        Ort
-                    </label>
-                    <input 
-                        type="text"
-                        className="input"
-                        placeholder="Wien, Donaustadt"
-                        value={location}
-                        onChange={(e) =>
-                            setLocation(e.target.value)}
-                        required
-                />                
-                </div>
+    <div className="field">
+        <label>Tierart</label>
+        <select
+            className="input"
+            value={petTypeId}
+            onChange={(e) => setPetTypeId(Number(e.target.value))}
+            required
+        >
+            {petTypes.map(pt => (
+                <option key={pt.petTypeId} value={pt.petTypeId}>
+                    {pt.type}
+                </option>
+            ))}
+        </select>
+    </div>
 
-                {error && <p className="text-error">{error}</p>}
+    <div className="field">
+        <label>Beschreibung</label>
+        <textarea
+            className="input"
+            placeholder="z.B. verspielt, kinderlieb..."
+            value={petDescription}
+            onChange={(e) => setPetDescription(e.target.value)}
+        />
+    </div>
 
-                <button type="submit" className="btn btn-primary btn-block">
-                    Anzeige veröffentlichen
-                </button>
-            </form>
+    <div className="field">
+        <label>Zeitraum von</label>
+        <input
+            type="date"
+            className="input"
+            value={startDate}
+            onChange={(e) => setStartDate(e.target.value)}
+            required
+        />
+    </div>
+
+    <div className="field">
+        <label>Zeitraum bis</label>
+        <input
+            type="date"
+            className="input"
+            value={endDate}
+            onChange={(e) => setEndDate(e.target.value)}
+            required
+        />
+    </div>
+
+    <div className="field">
+        <label>Ort</label>
+        <input
+            type="text"
+            className="input"
+            placeholder="Wien, Donaustadt"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            required
+        />
+    </div>
+
+    {error && <p className="text-error">{error}</p>}
+
+    <button type="submit" className="btn btn-primary btn-block">
+        Anzeige veröffentlichen
+    </button>
+</form>
         </div>
     );
 }

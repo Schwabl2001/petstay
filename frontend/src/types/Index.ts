@@ -19,7 +19,7 @@ export interface Listing {
     isActive: boolean;
     isClosed: boolean;
     image: string | null;
-    //charakterTags: string[]
+    petDescription: string;
     owner: {
         userId: number;
         username: string;

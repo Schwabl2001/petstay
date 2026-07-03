@@ -19,6 +19,7 @@ public class Listing {
     private int listingId;
 
     private String petName;
+    private String petDescription;
     private LocalDate startDate;
     private LocalDate endDate;
     private LocalDate createdDate;

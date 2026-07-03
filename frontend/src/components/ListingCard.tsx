@@ -16,6 +16,7 @@ export default function ListingCard({ listing }: Props) {
 
         <h3>
           {listing.petName}
+          <p className="text-muted">{listing.petDescription}</p>
           {listing.petType.type}
         </h3>
 
