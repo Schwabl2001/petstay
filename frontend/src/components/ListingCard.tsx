@@ -1,53 +1,48 @@
-interface ListingCardProps {
-  listing: {
-    listingId: number;
-    startDate: string;
-    endDate: string;
-    location: string;
-    image?: string;
-    petType?: {
-      type: string;
-    };
+import type { Listing } from '../types/Index'
 
-    characterTags?: string[];
-  };
+interface Props {
+  listing: Listing
 }
 
-export default function ListingCard({ listing }: ListingCardProps) {
+export default function ListingCard({ listing }: Props) {
   return (
     <div className="card card-hover listing-card">
 
       <div className="listing-card__image">
-        {listing.image ? <img src={listing.image} alt="Tier" /> : "🐾"}
         🐾
       </div>
 
       <div className="listing-card__body">
 
         <h3>
-          {listing.petType?.type || "Tierart unbekannt"}
+          {listing.petName}
+          <p className="text-muted">{listing.traits}</p>
+          {listing.petType.type}
         </h3>
 
+        <img
+  src="https://placedog.net/400/200"
+  alt="Platzhalterbild"
+  style={{ width: "300px", height: "200px", objectFit: "cover", borderRadius: "8px" }}
+/>
+
         <p className="text-muted">
-          Ort: {listing.location || "Kein Ort angegeben"}
+          Ort: {listing.location}
         </p>
 
         <p className="text-muted">
-          {listing.startDate} - {listing.endDate}
+          Von: {listing.startDate}
+          <p></p>
+          Bis: {listing.endDate}
         </p>
 
-                {listing.characterTags && listing.characterTags.length > 0 && (
-          <div className="flex gap-sm" style={{ flexWrap: 'wrap' }}>
-            {listing.characterTags.map((tag) => (
-              <span key={tag} className="badge badge-accent">
-                {tag}
-              </span>
-            ))}
-          </div>
-        )}
+         <p className="text-muted">
+          Anzeige geschalten von: {listing.owner.username}
+        </p>
+
 
       </div>
 
     </div>
-  );
+  )
 }
