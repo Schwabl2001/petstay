@@ -15,7 +15,7 @@ export default function Search() {
 
   // 1. Listings vom Backend laden (bei Start)
   useEffect(() => {
-    fetch("http://localhost:8080/api/listing", {
+    fetch("http://localhost:8080/api/listings", {
       headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
     })
       .then(res => res.json())

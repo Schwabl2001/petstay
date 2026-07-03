@@ -19,10 +19,10 @@ export interface Listing {
     endDate: string;
     location: string;
     //breed: string;
-    isActive: boolean;
-    isClosed: boolean;
+    active: boolean;
+    closed: boolean;
     image: string | null;
-    petDescription: string;
+    traits: string;
     owner: {
         userId: number;
         username: string;

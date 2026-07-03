@@ -65,6 +65,6 @@ public class Listing {
     private List<String> traits;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "breed_id", nullable = false)
+    @JoinColumn(name = "breed_id", nullable = true)
     private Breed breed;
 }

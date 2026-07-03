@@ -19,8 +19,8 @@ public class CreateListingDTO {
     private LocalDate endDate;
     private LocalDate createdDate;
     private String location;
-    private boolean isActive;
-    private boolean isClosed;
+    private boolean active;
+    private boolean closed;
     private String image;
 
     private int ownerId;

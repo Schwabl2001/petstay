@@ -20,7 +20,7 @@ export default function CreateListing({ currentUser }: Props)  {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState(false);
     const [petName, setPetName] = useState("");
-    const [petDescription, setPetDescription] = useState("");
+    const [traits, setTraits] = useState("");
 
 
  // PetTypes Backend
@@ -48,7 +48,7 @@ export default function CreateListing({ currentUser }: Props)  {
         }
 
         try {
-            const response = await fetch("http://localhost:8080/api/listing", {
+            const response = await fetch("http://localhost:8080/api/listings", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -59,13 +59,13 @@ export default function CreateListing({ currentUser }: Props)  {
                     endDate,
                     createdDate: new Date().toISOString().split("T")[0], // heutiges Datum
                     location,
-                    isActive: true,
-                    isClosed: false,
+                    active: true,
+                    closed: false,
                     image: null,
                     ownerId: Number(currentUser.id),
                     petTypeId,
                     petName,
-                    petDescription,
+                    traits,
                 }),
             });
 
@@ -140,8 +140,8 @@ export default function CreateListing({ currentUser }: Props)  {
         <textarea
             className="input"
             placeholder="z.B. verspielt, kinderlieb..."
-            value={petDescription}
-            onChange={(e) => setPetDescription(e.target.value)}
+            value={traits}
+            onChange={(e) => setTraits(e.target.value)}
         />
     </div>
 
