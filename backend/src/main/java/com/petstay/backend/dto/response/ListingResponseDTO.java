@@ -16,6 +16,7 @@ import java.util.List;
 public class ListingResponseDTO {
 
     private int listingId;
+    private String petName;
     private LocalDate startDate;
     private LocalDate endDate;
     private LocalDate createDate;

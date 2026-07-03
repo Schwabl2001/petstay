@@ -20,6 +20,9 @@ public class Listing {
     private int listingId;
 
     @Column(nullable = false)
+    private String petName;
+
+    @Column(nullable = false)
     private LocalDate startDate;
 
     @Column(nullable = false)
@@ -63,6 +66,6 @@ public class Listing {
     private List<String> traits;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "breed_id", nullable = false)
+    @JoinColumn(name = "breed_id", nullable = true)
     private Breed breed;
 }

@@ -39,6 +39,7 @@ public class ListingService {
                 .orElseThrow(() -> new EntityNotFoundException("Rasse nicht gefunden"));
 
         Listing listing = Listing.builder()
+                .petName(dto.getPetName())
                 .startDate(dto.getStartDate())
                 .endDate(dto.getEndDate())
                 .createdDate(dto.getCreatedDate())
@@ -110,6 +111,7 @@ public class ListingService {
     private ListingResponseDTO convertListingToDto(Listing listing) {
         return new ListingResponseDTO(
                 listing.getListingId(),
+                listing.getPetName(),
                 listing.getStartDate(),
                 listing.getEndDate(),
                 listing.getCreatedDate(),

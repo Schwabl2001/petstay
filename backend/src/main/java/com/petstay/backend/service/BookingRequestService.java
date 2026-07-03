@@ -12,7 +12,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-
+/*
 @AllArgsConstructor
 @Service
 public class BookingRequestService {
@@ -112,8 +112,8 @@ public class BookingRequestService {
                 listing.getEndDate(),
                 listing.getCreatedDate(),
                 listing.getLocation(),
-                listing.isActive(),
-                listing.isClosed(),
+                listing.active(),
+                listing.closed(),
                 listing.getImage(),
                 convertUserToDto(listing.getOwner()),
                 convertPetTypeToDto(listing.getPetType()),
@@ -170,3 +170,4 @@ public class BookingRequestService {
         );
     }
 }
+*/
