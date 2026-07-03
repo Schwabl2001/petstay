@@ -12,6 +12,7 @@ import type { User } from './types/Index'
 import Impressum from './pages/Impressum'
 import Datenschutz from './pages/Datenschutz'
 import Kontakt from './pages/Kontakt'
+import CreateListing from './pages/CreateListing'
 
 
 export default function App() {
@@ -27,7 +28,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Layout loggedIn={loggedIn} currentUser={currentUser} onLogout={handleLogout} />}>
-        <Route index element={loggedIn ? <Navigate to="/home" /> : <Login setLoggedIn={setLoggedIn} setCurrentUser={setCurrentUser} />} />        <Route path="login" element={<Login setLoggedIn={setLoggedIn} setCurrentUser={setCurrentUser}/>} />
+        <Route index element={loggedIn ? <Navigate to="/home" /> : <Login setLoggedIn={setLoggedIn} setCurrentUser={setCurrentUser} />} />        <Route path="login" element={<Login setLoggedIn={setLoggedIn} setCurrentUser={setCurrentUser} />} />
         <Route path="register" element={<Register setLoggedIn={setLoggedIn} setCurrentUser={setCurrentUser} />} />
 
         <Route path="home" element={
@@ -44,7 +45,7 @@ export default function App() {
 
         <Route path="profil" element={
           <ProtectedRoute loggedIn={loggedIn}>
-            <Profile currentUser={currentUser} setCurrentUser={setCurrentUser}/>
+            <Profile currentUser={currentUser} setCurrentUser={setCurrentUser} />
           </ProtectedRoute>
         } />
 
@@ -54,9 +55,15 @@ export default function App() {
           </ProtectedRoute>
         } />
 
+        <Route path="listing" element={
+          <ProtectedRoute loggedIn={loggedIn}>
+            <CreateListing currentUser={currentUser} />
+          </ProtectedRoute>
+        } />
+
         <Route path="impressum" element={<Impressum />} />
-        <Route path="datenschutz" element={<Datenschutz />} /> 
-        <Route path="kontakt" element={<Kontakt/>} />
+        <Route path="datenschutz" element={<Datenschutz />} />
+        <Route path="kontakt" element={<Kontakt />} />
 
       </Route>
     </Routes>

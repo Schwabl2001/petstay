@@ -9,10 +9,10 @@ import com.petstay.backend.entity.Listing;
 import com.petstay.backend.entity.PetType;
 import com.petstay.backend.entity.User;
 import com.petstay.backend.entity.Breed;
+import com.petstay.backend.repositories.BreedRepository;
 import com.petstay.backend.repositories.ListingRepository;
 import com.petstay.backend.repositories.PetTypeRepository;
 import com.petstay.backend.repositories.UserCrudRepository;
-import com.petstay.backend.repositories.BreedRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -39,6 +39,7 @@ public class ListingService {
                 .orElseThrow(() -> new EntityNotFoundException("Rasse nicht gefunden"));
 
         Listing listing = Listing.builder()
+                .petName(dto.getPetName())
                 .startDate(dto.getStartDate())
                 .endDate(dto.getEndDate())
                 .createdDate(dto.getCreatedDate())
@@ -80,10 +81,11 @@ public class ListingService {
         PetType petType = petTypeRepository.findById(dto.getPetTypeId())
                 .orElseThrow(() -> new EntityNotFoundException("PetType nicht gefunden"));
 
-        
+
         Breed breed = breedRepository.findById(dto.getBreedId())
                 .orElseThrow(() -> new EntityNotFoundException("Rasse nicht gefunden"));
 
+        listing.setPetName(dto.getPetName());
         listing.setStartDate(dto.getStartDate());
         listing.setEndDate(dto.getEndDate());
         listing.setCreatedDate(dto.getCreatedDate());
@@ -110,6 +112,7 @@ public class ListingService {
     private ListingResponseDTO convertListingToDto(Listing listing) {
         return new ListingResponseDTO(
                 listing.getListingId(),
+                listing.getPetName(),
                 listing.getStartDate(),
                 listing.getEndDate(),
                 listing.getCreatedDate(),
@@ -144,7 +147,7 @@ public class ListingService {
         );
     }
 
-    
+
     private BreedResponseDTO convertBreedToDto(Breed breed) {
         if (breed == null) return null;
         return new BreedResponseDTO(
