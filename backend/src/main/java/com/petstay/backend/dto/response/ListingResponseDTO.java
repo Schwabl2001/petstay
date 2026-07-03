@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @NoArgsConstructor
 @AllArgsConstructor
@@ -16,14 +17,18 @@ public class ListingResponseDTO {
 
     private int listingId;
     private String petName;
-    private String petDescription;
     private LocalDate startDate;
     private LocalDate endDate;
     private LocalDate createDate;
     private String location;
-    private boolean isActive;
-    private boolean isClosed;
+    private boolean active;
+    private boolean closed;
     private String image;
     private UserResponseDTO owner;
     private PetTypeResponseDTO petType;
+    private BreedResponseDTO breed;
+    private String customBreed;
+    private List<String> traits;
+
+
 }

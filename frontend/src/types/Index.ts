@@ -1,11 +1,14 @@
-export type UserRole="Tierbesitzer" | "Tiersitter" | "ADMIN"
+export type UserRole = "USER" | "ADMIN"
 
 export interface User {
     id: string
     name: string
+    username: string
+    firstName: string
+    lastName: string
     email: string
     role: UserRole
-    profilelmageUrl?: string
+    profileImageUrl?: string
     status?: "ACTIVE" | "BLOCKED"
 }
 

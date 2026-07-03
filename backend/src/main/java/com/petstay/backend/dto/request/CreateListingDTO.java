@@ -3,6 +3,7 @@ package com.petstay.backend.dto.request;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Builder
 @NoArgsConstructor
@@ -26,4 +27,8 @@ public class CreateListingDTO {
     private int petTypeId;
 
     private String customBreed;
+
+    private List<String> traits;
+
+    private int breedId;
 }

@@ -38,7 +38,10 @@ export default function Register({ setLoggedIn, setCurrentUser }: Props) {
 
         setCurrentUser({
             id: String(authDTO.userId),
-            name: `${firstName} ${lastName}`,
+            name: authDTO.username,
+            username: authDTO.username,
+            firstName: firstName,
+            lastName: lastName,
             email: authDTO.email,
             role: authDTO.userRole,
             status: "ACTIVE",
