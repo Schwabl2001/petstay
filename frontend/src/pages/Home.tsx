@@ -17,15 +17,18 @@ export default function Home() {
           Sicher, einfach und unkompliziert
         </p>
 
+{/*
         <div className="hero__actions">
           <Link to="/suche" className="btn btn-primary">
             Sitter finden
           </Link>
-
-          <Link to="/anzeige-aufgeben" className="btn btn-outline">
+           </div>
+*/}
+          <Link to="/listing" className="btn btn-outline">
             Anzeige aufgeben
           </Link>
-        </div>
+       
+        
       </section>
 
       <section className="container section">

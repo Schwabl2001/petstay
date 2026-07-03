@@ -12,7 +12,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Table(name = "listings") 
+@Table(name = "listings")
 public class Listing {
 
     @Id
@@ -21,7 +21,6 @@ public class Listing {
 
     @Column(nullable = false)
     private String petName;
-
     @Column(nullable = false)
     private LocalDate startDate;
 

@@ -1,4 +1,4 @@
-import type { Listing } from "../types/Index";
+/*import type { Listing } from "../types/Index";
 
 export const mockListings: Listing[] = [
   {
@@ -35,3 +35,5 @@ export const mockListings: Listing[] = [
     status: 'OPEN'
   }
 ]
+
+*/
