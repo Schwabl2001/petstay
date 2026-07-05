@@ -8,11 +8,12 @@ import java.util.List;
 
 @Getter
 @Setter
-@NoArgsConstructor // WICHTIG: Zwingend nötig für JSON-Parsing!
+@NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class CreateListingDTO {
 
+    private String petName;
     private int ownerId;
     private int petTypeId;
     private int breedId;
