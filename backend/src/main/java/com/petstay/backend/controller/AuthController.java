@@ -34,7 +34,7 @@ public class AuthController {
             // 1. Spring Security prüft hier Username/E-Mail und das Passwort im Hintergrund gegen die DB
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
-                            loginDTO.getUsername(),
+                            loginDTO.getEmail(),
                             loginDTO.getPassword()
                     )
             );

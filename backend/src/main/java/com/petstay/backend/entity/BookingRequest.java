@@ -45,6 +45,8 @@ public class BookingRequest {
 
     // 4. BookingRequest → Message
     // Auskommentiert lassen, bis die Message-Klasse existiert
+
+
     /*
     @OneToMany(mappedBy = "bookingRequest", cascade = CascadeType.ALL)
     private List<Message> messages;

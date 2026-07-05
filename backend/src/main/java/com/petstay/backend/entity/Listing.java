@@ -67,4 +67,5 @@ public class Listing {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "breed_id", nullable = true)
     private Breed breed;
+
 }
