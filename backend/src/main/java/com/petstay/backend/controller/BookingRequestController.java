@@ -1,5 +1,5 @@
 package com.petstay.backend.controller;
-
+/*
 import com.petstay.backend.dto.request.CreateBookingRequestDTO;
 import com.petstay.backend.dto.response.BookingResponseDTO;
 import com.petstay.backend.service.BookingRequestService;
@@ -72,3 +72,4 @@ public class BookingRequestController {
 
 
 }
+*/

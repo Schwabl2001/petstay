@@ -12,13 +12,15 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Table(name = "listings") 
+@Table(name = "listings")
 public class Listing {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int listingId;
 
+    @Column(nullable = false)
+    private String petName;
     @Column(nullable = false)
     private LocalDate startDate;
 
@@ -63,7 +65,7 @@ public class Listing {
     private List<String> traits;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "breed_id", nullable = false)
+    @JoinColumn(name = "breed_id", nullable = true)
     private Breed breed;
 
 }

@@ -49,7 +49,10 @@ public class UserService {
 
         return AuthDTO.builder()
                 .token(token)
+                .userId(user.getUserId())
                 .username(user.getUsername())
+                .email(user.getEmail())
+                .userRole(user.getUserRole())
                 .build();
     }
 

@@ -88,8 +88,8 @@ interface BackendListingResponse{
   endDate: string;
   createDate: string;
   location: string;
-  isActive: boolean;
-  isClosed: boolean;
+  active: boolean;
+  closed: boolean;
   image: string | null;
   owner:{
     userId: number;
