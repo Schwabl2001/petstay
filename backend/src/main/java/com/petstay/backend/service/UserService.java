@@ -19,30 +19,26 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor // Generiert den Konstruktor für alle 'final' Felder (Dependency Injection)
+@RequiredArgsConstructor
 public class UserService {
 
     private final UserCrudRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService; // Wird benötigt, um bei der Registrierung direkt einen Token auszustellen
 
-    // ==========================================
-    // 1. AUTHENTIFIZIERUNG & REGISTRIERUNG
-    // ==========================================
+
 
     public AuthDTO register(RegisterDTO dto) {
-        // 1. Prüfen, ob Username oder E-Mail schon existieren
         if (userRepository.findByUsernameOrEmail(dto.getUsername(), dto.getEmail()).isPresent()) {
             throw new UserAlreadyExistsException("Username oder E-Mail ist bereits vergeben!");
         }
 
-        // 2. User-Objekt bauen und Passwort verschlüsseln
         User user = User.builder()
                 .username(dto.getUsername())
                 .email(dto.getEmail())
                 .password(passwordEncoder.encode(dto.getPassword()))
-                .firstName(dto.getFirstName()) // Falls im RegisterDTO vorhanden, sonst weglassen
-                .lastName(dto.getLastName())   // Falls im RegisterDTO vorhanden, sonst weglassen
+                .firstName(dto.getFirstName())
+                .lastName(dto.getLastName())
                 .userRole(UserRole.USER)
                 .enabled(true)
                 .build();
@@ -58,7 +54,7 @@ public class UserService {
     }
 
     public User getUserByUsernameOrEmail(LoginDTO loginDTO) {
-        return userRepository.findByUsernameOrEmail(loginDTO.getUsername(), loginDTO.getUsername())
+        return userRepository.findByUsernameOrEmail(loginDTO.getEmail(), loginDTO.getEmail())
                 .orElseThrow(() -> new UsernameNotFoundException("Kein entsprechender User in der Datenbank gefunden!"));
     }
 
@@ -77,6 +73,7 @@ public class UserService {
         userRepository.save(user);
         return convertUserToDto(user);
     }
+
 
     public UserResponseDTO getUser(int userId) {
         User user = userRepository.findById(userId)
@@ -101,7 +98,6 @@ public class UserService {
         user.setEmail(createUserDTO.getEmail());
         user.setUsername(createUserDTO.getUsername());
 
-        // Wichtig: Nur wenn das Passwort geändert wurde, sollte es neu gehasht werden!
         if (createUserDTO.getPassword() != null && !createUserDTO.getPassword().isEmpty()) {
             user.setPassword(passwordEncoder.encode(createUserDTO.getPassword()));
         }
@@ -148,14 +144,14 @@ public class UserService {
     }
 
     public UserResponseDTO updateUserProfile(int userId, UpdateUserDTO dto) {
-        User user = userRepository.findById(userId)
+        User existingUser = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("User nicht gefunden"));
 
-        user.setFirstName(dto.getFirstName());
-        user.setLastName(dto.getLastName());
-        user.setUsername(dto.getUsername());
-        user.setProfilePicture(dto.getProfilePicture());
+        existingUser.setFirstName(dto.getFirstName());
+        existingUser.setLastName(dto.getLastName());
+        existingUser.setUsername(dto.getUsername());
+        existingUser.setProfilePicture(dto.getProfilePicture());
 
-        return convertUserToDto(userRepository.save(user));
+        return convertUserToDto(userRepository.save(existingUser));
     }
 }

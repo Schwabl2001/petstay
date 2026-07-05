@@ -44,22 +44,22 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private boolean enabled;
 
-    /* * HINWEIS: Kommentiere diese Relationen erst wieder ein,
-     * wenn du die Klassen BookingRequest, Review und Listing
-     * ebenfalls (neu) erstellt hast, sonst kompiliert es nicht!
-     *
-     // @OneToMany(mappedBy = "sender")
-     // private List<BookingRequest> sentRequests;
+//    HINWEIS: Kommentiere diese Relationen erst wieder ein,
+//     * wenn du die Klassen BookingRequest, Review und Listing
+//     * ebenfalls (neu) erstellt hast, sonst kompiliert es nicht!
 
-     // @OneToMany(mappedBy = "author")
-     // private List<Review> writtenReviews;
+    @OneToMany(mappedBy = "requester")
+    private List<BookingRequest> sentRequests;
 
-     // @OneToMany(mappedBy = "recipient")
-     // private List<Review> receivedReviews;
+     @OneToMany(mappedBy = "author")
+     private List<Review> writtenReviews;
 
-     // @OneToMany(mappedBy = "owner")
-     // private List<Listing> listings;
-     */
+     @OneToMany(mappedBy = "recipient")
+     private List<Review> receivedReviews;
+
+     @OneToMany(mappedBy = "owner")
+     private List<Listing> listings;
+
 
     // --- UserDetails Methoden für Spring Security ---
 

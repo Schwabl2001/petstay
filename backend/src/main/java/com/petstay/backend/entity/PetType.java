@@ -26,6 +26,6 @@ public class PetType {
     private List<Listing> listings;
 
     //PetType -> Breed
-    @OneToMany(mappedBy = "petType")
+    @OneToMany(mappedBy = "petType", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Breed> breeds;
 }

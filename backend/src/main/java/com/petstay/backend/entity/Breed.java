@@ -9,7 +9,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Table(name = "breeds")
+@Table(name = "breed")
 public class Breed {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
