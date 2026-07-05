@@ -1,34 +1,39 @@
 package com.petstay.backend.dto.request;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.*;
 
 import java.time.LocalDate;
 import java.util.List;
 
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
 @Getter
 @Setter
-
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class CreateListingDTO {
 
     private String petName;
-    private String petDescription;
-    private LocalDate startDate;
-    private LocalDate endDate;
-    private LocalDate createdDate;
-    private String location;
-    private boolean active;
-    private boolean closed;
-    private String image;
-
     private int ownerId;
     private int petTypeId;
-
-    private String customBreed;
-
-    private List<String> traits;
-
     private int breedId;
+
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate startDate;
+
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate endDate;
+
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate createdDate;
+
+    private String location;
+
+
+    private boolean active;
+    private boolean closed;
+
+    private String image;
+    private String customBreed;
+    private List<String> traits;
 }

@@ -8,6 +8,6 @@ import lombok.*;
 @Getter
 @Setter
 public class LoginDTO {
-    private String username;
+    private String email;
     private String password;
 }
