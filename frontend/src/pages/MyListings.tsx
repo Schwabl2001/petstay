@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import type { User, Listing } from "../types/Index";
+import ListingForm, { type ListingFormData } from "../components/ListingForm";
 
 interface Props {
     currentUser: User | null;
@@ -9,35 +10,18 @@ export default function MyListings({ currentUser }: Props) {
 
     const [listings, setListings] = useState<Listing[]>([]);
     const [editingListing, setEditingListing] = useState<Listing | null>(null);
-    const [petName, setPetName] = useState("");
-    const [location, setLocation] = useState("");
-    const [startDate, setStartDate] = useState("");
-    const [endDate, setEndDate] = useState("");
-    const [traits, setTraits] = useState("");
-    
 
     useEffect(() => {
         if (!currentUser) return;
-
         fetch(`http://localhost:8080/api/listings/user/${currentUser.id}`, {
             headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
         })
             .then(res => res.json())
             .then(data => setListings(data))
-            .catch(err => console.error("Fehler beim Laden der Anzeigen", err));
+            .catch(err => console.error("Fehler beim Laden", err));
     }, [currentUser]);
 
-  function handleEdit(listing: Listing) {
-        setEditingListing(listing);
-        setPetName(listing.petName);
-        setLocation(listing.location);
-        setStartDate(String(listing.startDate));
-        setEndDate(String(listing.endDate));
-        setTraits(listing.traits ? listing.traits.join(", ") : "");
-    }
-
- async function handleUpdate(e: React.FormEvent<HTMLFormElement>) {
-        e.preventDefault();
+    async function handleUpdate(data: ListingFormData) {
         if (!editingListing || !currentUser) return;
 
         const response = await fetch(`http://localhost:8080/api/listings/${editingListing.listingId}`, {
@@ -47,17 +31,13 @@ export default function MyListings({ currentUser }: Props) {
                 Authorization: `Bearer ${localStorage.getItem("token")}`,
             },
             body: JSON.stringify({
-                petName,
-                location,
-                startDate,
-                endDate,
-                //createdDate: editingListing.createDate,
+                ...data, //alle Felder von export interface ListingFormData auf einmal kopiert 
+                createdDate: new Date().toISOString().split("T")[0],
                 active: true,
                 closed: false,
                 image: null,
                 ownerId: Number(currentUser.id),
-                petTypeId: editingListing.petType.petTypeId,
-                traits: traits ? traits.split(",").map(t => t.trim()) : [],
+                traits: data.traits ? data.traits.split(",").map(t => t.trim()) : [],
             }),
         });
 
@@ -86,46 +66,21 @@ export default function MyListings({ currentUser }: Props) {
                 <div key={listing.listingId} className="card" style={{ marginBottom: "1rem" }}>
 
                     {editingListing?.listingId === listing.listingId ? (
-
-                        // Edit Formular
-                        <form onSubmit={handleUpdate}>
-                            <div className="field">
-                                <label>Tiername</label>
-                                <input className="input" value={petName}
-                                    onChange={(e) => setPetName(e.target.value)} required />
-                            </div>
-
-                            
-                            <div className="field">
-                                <label>Ort</label>
-                                <input className="input" value={location}
-                                    onChange={(e) => setLocation(e.target.value)} required />
-                            </div>
-                            <div className="field">
-                                <label>Von</label>
-                                <input type="date" className="input" value={startDate}
-                                    onChange={(e) => setStartDate(e.target.value)} required />
-                            </div>
-                            <div className="field">
-                                <label>Bis</label>
-                                <input type="date" className="input" value={endDate}
-                                    onChange={(e) => setEndDate(e.target.value)} required />
-                            </div>
-                            <div className="field">
-                                <label>Beschreibung</label>
-                                <textarea className="input" value={traits}
-                                    onChange={(e) => setTraits(e.target.value)} />
-                            </div>
-                            <div className="flex gap-sm" style={{ marginTop: "1rem" }}>
-                                <button type="submit" className="btn btn-primary">Speichern</button>
-                                <button type="button" className="btn btn-outline"
-                                    onClick={() => setEditingListing(null)}>Abbrechen</button>
-                            </div>
-                        </form>
-
+                        <ListingForm
+                            onSubmit={handleUpdate}
+                            submitLabel="Speichern"
+                            onCancel={() => setEditingListing(null)}
+                            initialData={{
+                                petName: listing.petName,
+                                petTypeId: listing.petType.petTypeId,
+                                breedId: listing.breed?.breedId ?? null,
+                                traits: listing.traits ? listing.traits.join(", ") : "",
+                                startDate: String(listing.startDate),
+                                endDate: String(listing.endDate),
+                                location: listing.location,
+                            }}
+                        />
                     ) : (
-
-                        // Anzeige anzeigen
                         <>
                             <h3>{listing.petName}</h3>
                             <p className="text-muted">{listing.petType?.type}</p>
@@ -141,7 +96,7 @@ export default function MyListings({ currentUser }: Props) {
                             )}
                             <div className="flex gap-sm" style={{ marginTop: "1rem" }}>
                                 <button className="btn btn-outline"
-                                    onClick={() => handleEdit(listing)}>Bearbeiten</button>
+                                    onClick={() => setEditingListing(listing)}>Bearbeiten</button>
                                 <button className="btn btn-primary"
                                     onClick={() => handleDelete(listing.listingId)}>Löschen</button>
                             </div>

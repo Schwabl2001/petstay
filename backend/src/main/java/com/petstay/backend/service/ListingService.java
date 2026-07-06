@@ -123,7 +123,7 @@ public class ListingService {
                 .toList();
     }
 
-    
+
     private ListingResponseDTO convertListingToDto(Listing listing) {
         return new ListingResponseDTO(
                 listing.getListingId(),
