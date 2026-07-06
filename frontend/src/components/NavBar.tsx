@@ -9,7 +9,7 @@ interface User {
 interface Props {
   loggedIn: boolean;
   currentUser: User | null;
-  onLogout:() => void;
+  onLogout: () => void;
 }
 
 export default function NavBar({ loggedIn, currentUser, onLogout }: Props) {
@@ -26,7 +26,7 @@ export default function NavBar({ loggedIn, currentUser, onLogout }: Props) {
   return (
     <header className="navbar">
       <NavLink to="/home" className="navbar__link">
-            <img src={logo} alt="Logo" className="navbar__logo"/>
+        <img src={logo} alt="Logo" className="navbar__logo" />
       </NavLink>
 
       {loggedIn && currentUser?.role === "ADMIN" && (
@@ -43,6 +43,12 @@ export default function NavBar({ loggedIn, currentUser, onLogout }: Props) {
 
       {loggedIn && (
         <nav className={open ? "navbar__nav menu-open" : "navbar__nav"}>
+          <NavLink to="/message" className="navbar__link">
+            Nachrichten
+          </NavLink>
+          <NavLink to="/myListings" className="navbar__link">
+            Eigene Anzeigen
+          </NavLink>
           <NavLink to="/suche" className="navbar__link">
             Suche
           </NavLink>
@@ -53,7 +59,7 @@ export default function NavBar({ loggedIn, currentUser, onLogout }: Props) {
             Abmelden
           </button>
         </nav>
-        )}
+      )}
     </header>
   );
 }

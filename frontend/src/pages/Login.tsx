@@ -57,7 +57,7 @@ export default function Login({ setLoggedIn, setCurrentUser }: Props) {
 
                } catch (err) {
             console.error(err);
-            setError("E-Mail/Username oder Passwort falsch.");
+            setError("E-Mail oder Passwort falsch.");
         }
     }
 
@@ -71,7 +71,7 @@ export default function Login({ setLoggedIn, setCurrentUser }: Props) {
                 <form onSubmit={handleSubmit}>
                     
                     <div className="field">
-                        <label>E-Mail oder Username</label>
+                        <label>E-Mail</label>
                         <input
                             className="input"
                             type="email"
