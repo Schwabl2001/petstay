@@ -44,7 +44,8 @@ export default function ListingCard({ listing }: Props) {
 
         <p className="text-muted">
           Von: {listing.startDate}
-          <p></p>
+          </p>
+          <p>
           Bis: {listing.endDate}
         </p>
 

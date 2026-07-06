@@ -115,6 +115,15 @@ public class ListingService {
         listingRepository.deleteById(listingId);
     }
 
+
+    public List<ListingResponseDTO> geListingByUser(int userId) {
+        return listingRepository.findByOwner_UserId(userId)
+                .stream()
+                .map(this::convertListingToDto)
+                .toList();
+    }
+
+    
     private ListingResponseDTO convertListingToDto(Listing listing) {
         return new ListingResponseDTO(
                 listing.getListingId(),
