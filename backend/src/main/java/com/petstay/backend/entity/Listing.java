@@ -39,10 +39,13 @@ public class Listing {
     @Column(nullable = false)
     private boolean closed;
 
+    @Column(name = "image_url")
     private String image;
 
     @Column(length = 255)
     private String customBreed;
+
+
 
     // BookingRequest ↔ Listing
     @OneToMany(mappedBy = "listing", cascade = CascadeType.REMOVE, fetch = FetchType.LAZY)

@@ -35,6 +35,7 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private String password;
 
+    @Column(name = "profile_picture", nullable = true)
     private String profilePicture;
 
     @Enumerated(value = EnumType.STRING)
@@ -44,9 +45,6 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private boolean enabled;
 
-//    HINWEIS: Kommentiere diese Relationen erst wieder ein,
-//     * wenn du die Klassen BookingRequest, Review und Listing
-//     * ebenfalls (neu) erstellt hast, sonst kompiliert es nicht!
 
     @OneToMany(mappedBy = "requester")
     private List<BookingRequest> sentRequests;
@@ -61,7 +59,7 @@ public class User implements UserDetails {
      private List<Listing> listings;
 
 
-    // --- UserDetails Methoden für Spring Security ---
+    // --- Für Spring Security ---
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
