@@ -18,11 +18,10 @@ export interface Listing {
     startDate: string;
     endDate: string;
     location: string;
-    //breed: string;
     active: boolean;
     closed: boolean;
     image: string | null;
-    traits: string;
+    traits: string[];
     owner: {
         userId: number;
         username: string;
@@ -31,6 +30,10 @@ export interface Listing {
     petType: {
         petTypeId: number;
         type: string;
+    };
+    breed?: {
+        breedId: number;
+        name: string;
     };
 }
 

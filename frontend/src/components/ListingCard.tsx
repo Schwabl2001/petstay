@@ -20,6 +20,18 @@ export default function ListingCard({ listing }: Props) {
           {listing.petType.type}
         </h3>
 
+      {listing.breed && (
+    <p className="text-muted">Rasse: {listing.breed.name}</p>
+)}
+
+{listing.traits && listing.traits.length > 0 && (
+    <div className="flex gap-sm" style={{ flexWrap: "wrap" }}>
+        {listing.traits.map((tag) => (
+            <span key={tag} className="badge badge-accent">{tag}</span>
+        ))}
+    </div>
+)}
+
         <img
   src="https://placedog.net/400/200"
   alt="Platzhalterbild"
