@@ -16,7 +16,7 @@ public class CreateListingDTO {
     private String petName;
     private int ownerId;
     private int petTypeId;
-    private int breedId;
+    private Integer breedId;
 
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate startDate;

@@ -32,6 +32,12 @@ public class ListingController {
         return ResponseEntity.ok(listingService.getAllListings());
     }
 
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<ListingResponseDTO>> getListingByUser(@PathVariable int userId) {
+        return ResponseEntity.ok(listingService.geListingByUser(userId));
+
+    }
+
     @PutMapping("/{listingId}")
     public ResponseEntity<ListingResponseDTO> updateListing(@PathVariable int listingId, @RequestBody CreateListingDTO dto) {
         return ResponseEntity.ok(listingService.updateListing(listingId, dto));

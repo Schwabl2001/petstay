@@ -35,8 +35,11 @@ public class ListingService {
                 .orElseThrow(() -> new EntityNotFoundException("PetType nicht gefunden"));
 
 
-        Breed breed = breedRepository.findById(dto.getBreedId())
-                .orElseThrow(() -> new EntityNotFoundException("Rasse nicht gefunden"));
+        Breed breed = null;
+        if (dto.getBreedId() != null && dto.getBreedId() > 0) {
+            breed = breedRepository.findById(dto.getBreedId())
+                    .orElseThrow(() -> new EntityNotFoundException("Rasse nicht gefunden"));
+        }
 
         Listing listing = Listing.builder()
                 .petName(dto.getPetName())
@@ -82,8 +85,11 @@ public class ListingService {
                 .orElseThrow(() -> new EntityNotFoundException("PetType nicht gefunden"));
 
 
-        Breed breed = breedRepository.findById(dto.getBreedId())
-                .orElseThrow(() -> new EntityNotFoundException("Rasse nicht gefunden"));
+        Breed breed = null;
+        if (dto.getBreedId() != null && dto.getBreedId() > 0) {
+            breed = breedRepository.findById(dto.getBreedId())
+                    .orElseThrow(() -> new EntityNotFoundException("Rasse nicht gefunden"));
+        }
 
         listing.setPetName(dto.getPetName());
         listing.setStartDate(dto.getStartDate());
@@ -108,6 +114,15 @@ public class ListingService {
         }
         listingRepository.deleteById(listingId);
     }
+
+
+    public List<ListingResponseDTO> geListingByUser(int userId) {
+        return listingRepository.findByOwner_UserId(userId)
+                .stream()
+                .map(this::convertListingToDto)
+                .toList();
+    }
+
 
     private ListingResponseDTO convertListingToDto(Listing listing) {
         return new ListingResponseDTO(

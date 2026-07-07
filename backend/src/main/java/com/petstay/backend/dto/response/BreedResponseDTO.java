@@ -8,6 +8,6 @@ import lombok.*;
 @Getter
 @Setter
 public class BreedResponseDTO {
-    private int breedID;
+    private int breedId;
     private String name;
 }
