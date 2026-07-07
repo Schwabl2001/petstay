@@ -1,3 +1,5 @@
+
+/*
 import type { User } from "../types/Index";
 
 export const mockUser: User = {
@@ -7,3 +9,4 @@ export const mockUser: User = {
   role: 'Tierbesitzer',
   status: 'ACTIVE'
 }
+  */

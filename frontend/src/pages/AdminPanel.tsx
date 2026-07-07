@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { fetchAllUsers, deleteUserById } from "../services/api";
 import type { User } from "../types/Index";
+import type { UserRole } from "../types/Index";
 
 export default function AdminPanel() {
 
@@ -16,10 +16,24 @@ export default function AdminPanel() {
         setLoading(true);
         setError("");
         try {
-            const daten = await fetchAllUsers();
-            setUsers(daten);
-        } catch (err) {
-            setError("User konnten nicht geladen werden!");
+            const response = await fetch("http://localhost:8080/api/user", {
+                headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+            });
+            if (!response.ok) throw new Error("Fehler");
+            const daten = await response.json();
+            const mapped: User[] = daten.map((u: any) => ({
+                id: String(u.userId),
+                name: `${u.firstName} ${u.lastName}`,
+                username: u.username,
+                firstName: u.firstName,
+                lastName: u.lastName,
+                email: u.email,
+                role: u.userRole as UserRole,
+                status: "ACTIVE" as const
+            }));
+            setUsers(mapped);
+        } catch {
+            setError("User konnten nicht geladen werden. Läuft das Backend?");
         } finally {
             setLoading(false);
         }
@@ -28,9 +42,13 @@ export default function AdminPanel() {
     async function handleLoeschen(id: string) {
         if (!window.confirm("User wirklich löschen?")) return;
         try {
-            await deleteUserById(id);
+            const response = await fetch(`http://localhost:8080/api/user/${id}`, {
+                method: "DELETE",
+                headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+            });
+            if (!response.ok) throw new Error("Fehler");
             setUsers(users.filter(u => u.id !== id));
-        } catch (err) {
+        } catch {
             alert("Löschen fehlgeschlagen.");
         }
     }
@@ -40,7 +58,6 @@ export default function AdminPanel() {
 
     return (
         <div className="page container">
-
             <h1>Admin Panel</h1>
             <p className="text-muted">Benutzerverwaltung</p>
 
@@ -54,9 +71,11 @@ export default function AdminPanel() {
                         borderBottom: "1px solid var(--color-border)"
                     }}>
                         <div>
-                            <p style={{ margin: 0, fontWeight: 600 }}>{user.name}</p>
+                            <p style={{ margin: 0, fontWeight: 600 }}>
+                                {user.firstName} {user.lastName}
+                            </p>
                             <p className="text-muted" style={{ margin: 0, fontSize: "0.9rem" }}>
-                                {user.email} · {user.role}
+                                @{user.username} · {user.role}
                             </p>
                         </div>
 
@@ -70,7 +89,6 @@ export default function AdminPanel() {
                     </div>
                 ))}
             </div>
-
         </div>
     );
 }

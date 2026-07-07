@@ -13,7 +13,7 @@ import Impressum from './pages/Impressum'
 import Datenschutz from './pages/Datenschutz'
 import Kontakt from './pages/Kontakt'
 import CreateListing from './pages/CreateListing'
-//import Messages from './pages/Messages'
+import Messages from './pages/Messages'
 import MyListings from './pages/MyListings'
 
 
@@ -38,13 +38,13 @@ export default function App() {
             <Home />
           </ProtectedRoute>
         } />
-{/*
+
         <Route path="message" element={
           <ProtectedRoute loggedIn={loggedIn}>
             <Messages currentUser={currentUser} />
           </ProtectedRoute>
         } />
-*/}
+
 
          <Route path="myListings" element={
           <ProtectedRoute loggedIn={loggedIn}>

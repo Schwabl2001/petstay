@@ -21,12 +21,25 @@ export default function Profile({ currentUser, setCurrentUser }: Props) {
     const datei = e.target.files?.[0];
     if (!datei) return;
 
-    // Bild lokal als Vorschau anzeigen (Base64)
     const reader = new FileReader();
     reader.onload = () => {
-      const base64 = reader.result as string;
-      setBildVorschau(base64);
-      setProfilBildUrl(base64);
+        const img = new Image();
+        img.onload = () => {
+            const canvas = document.createElement("canvas");
+            canvas.width = 36;
+            canvas.height = 36;
+            const ctx = canvas.getContext("2d");
+
+            const size = Math.min(img.width, img.height);
+            const x = (img.width - size) / 2;
+            const y = (img.height - size) / 2;
+            ctx?.drawImage(img, x, y, size, size, 0, 0, 36, 36);
+
+            const verkleinertesBild = canvas.toDataURL("image/jpeg", 0.9);
+            setBildVorschau(verkleinertesBild);
+            setProfilBildUrl(verkleinertesBild);
+        };
+        img.src = reader.result as string;
     };
     reader.readAsDataURL(datei);
 
@@ -74,11 +87,11 @@ export default function Profile({ currentUser, setCurrentUser }: Props) {
           </div>
 
           <h2 style={{ margin: "0.5rem 0 0.1rem" }}>
-            {currentUser.firstName} {currentUser.lastName}
+            {currentUser.username}
           </h2>
 
           <p className="text-muted" style={{ margin: "0 0 0.25rem" }}>
-            {currentUser.username}
+            {currentUser.firstName} {currentUser.lastName}
           </p>
 
           <button
