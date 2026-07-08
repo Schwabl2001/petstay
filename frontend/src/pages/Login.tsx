@@ -22,7 +22,7 @@ export default function Login({ setLoggedIn, setCurrentUser }: Props) {
             const response = await fetch("http://localhost:8080/api/auth/login", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ username: userEmail, password }),
+                body: JSON.stringify({ email: userEmail, password }),
             });
 
              if (!response.ok) {
@@ -32,6 +32,9 @@ export default function Login({ setLoggedIn, setCurrentUser }: Props) {
 
                  const authDTO = await response.json();
             // authDTO: { token, userId, username, email, userRole }
+
+            console.log("authDTO:", authDTO);
+            
 
 
             localStorage.setItem("token", authDTO.token);

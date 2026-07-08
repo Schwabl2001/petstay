@@ -15,6 +15,8 @@ import Kontakt from './pages/Kontakt'
 import CreateListing from './pages/CreateListing'
 //import Messages from './pages/Messages'
 import MyListings from './pages/MyListings'
+import ReceivedBookings from './pages/ReceivedBooking'
+import SentBookings from './pages/BookingRequest'
 
 
 export default function App() {
@@ -38,7 +40,7 @@ export default function App() {
             <Home />
           </ProtectedRoute>
         } />
-{/*
+        {/*
         <Route path="message" element={
           <ProtectedRoute loggedIn={loggedIn}>
             <Messages currentUser={currentUser} />
@@ -46,7 +48,13 @@ export default function App() {
         } />
 */}
 
-         <Route path="myListings" element={
+        <Route path="sent-bookings" element={
+          <ProtectedRoute loggedIn={loggedIn}>
+            <SentBookings currentUser={currentUser} />
+          </ProtectedRoute>
+        } />
+
+        <Route path="myListings" element={
           <ProtectedRoute loggedIn={loggedIn}>
             <MyListings currentUser={currentUser} />
           </ProtectedRoute>
@@ -54,7 +62,13 @@ export default function App() {
 
         <Route path="suche" element={
           <ProtectedRoute loggedIn={loggedIn}>
-            <Search />
+            <Search currentUser={currentUser} />
+          </ProtectedRoute>
+        } />
+
+        <Route path="received-bookings" element={
+          <ProtectedRoute loggedIn={loggedIn}>
+            <ReceivedBookings currentUser={currentUser} />
           </ProtectedRoute>
         } />
 
