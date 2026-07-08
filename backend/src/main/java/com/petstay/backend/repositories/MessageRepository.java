@@ -13,4 +13,8 @@ public interface MessageRepository extends JpaRepository<Message, Integer> {
 
     @Query("SELECT m FROM Message m WHERE (m.senderId = :user1 AND m.recipientId = :user2) OR (m.senderId = :user2 AND m.recipientId = :user1) ORDER BY m.timestamp ASC")
     List<Message> findChatHistory(@Param("user1") int user1, @Param("user2") int user2);
+
+    List<Message> findByBookingRequest_BookingRequestIdOrderByTimestampAsc(int bookingRequestId);
+
+    List<Message> findByBookingRequest_BookingRequestIdAndRecipientIdAndReadStatusFalse(int bookingRequestId, int recipientId);
 }
