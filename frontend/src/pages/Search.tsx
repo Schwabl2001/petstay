@@ -1,17 +1,22 @@
 import { useState, useEffect } from "react";
-//import { mockListings } from "../data/mockListings";
-import { mockBreeds } from "../data/mockBreeds";
-import { fetchBreeds } from "../services/api";
+import { fetchBreedsByPetType } from "../services/api";
 import ListingCard from "../components/ListingCard";
-import type { Listing } from "../types/Index";
+import type { Listing, User } from "../types/Index";
 
-export default function Search() {
+interface Props {
+  currentUser: User | null;
+}
+
+
+export default function Search({ currentUser }: Props) {
 
   const [tierart, setTierart] = useState("");
+  const [petTypes, setPetTypes] = useState<{ petTypeId: number, type: string }[]>([]);
   const [rasse, setRasse] = useState("");
   const [ort, setOrt] = useState("");
-  const [ergebnisse, setErgebnisse] = useState<Listing[]> ([]); //Liste von Liste. Startwert leere Liste.
-  const [verfuegbareRassen, setVerfuegbareRassen] = useState<string[]>([]);
+  const [ergebnisse, setErgebnisse] = useState<Listing[]>([]); //Liste von Liste. Startwert leere Liste.
+  const [alleListings, setAlleListings] = useState<Listing[]>([]);
+  const [verfuegbareRassen, setVerfuegbareRassen] = useState<{ breedId: number, name: string }[]>([]);
 
   // 1. Listings vom Backend laden (bei Start)
   useEffect(() => {
@@ -19,39 +24,84 @@ export default function Search() {
       headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
     })
       .then(res => res.json())
-      .then(data => setErgebnisse(data))
+      .then(data => {
+        setErgebnisse(data);
+        setAlleListings(data);
+      })
       .catch(err => console.error("Listings konnten nicht geladen werden", err));
   }, []);
 
-  //Rassen laden
+  //Tierarten aus Backend holen
+  useEffect(() => {
+    fetch("http://localhost:8080/api/pettype", {
+      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+    })
+      .then(res => res.json())
+      .then(data => setPetTypes(data))
+      .catch(err => console.error("Tierarten konnten nicht geladen werden", err));
+  }, []);
+
+  //Rassen laden, wenn Tierart sich ändert.
   useEffect(() => {
     if (tierart === "") {
       setVerfuegbareRassen([]);
       return;
     }
 
-    async function ladeRassen() {
-      const rassenVomBackend = await fetchBreeds(tierart);
-
-      if (rassenVomBackend.length > 0) {
-        setVerfuegbareRassen(rassenVomBackend);
-      } else {
-        setVerfuegbareRassen(mockBreeds[tierart] || []);
-      }
+    // petTypeId aus den Listings herausfinden
+    const listing = alleListings.find(l => l.petType.type === tierart);
+    if (listing) {
+      fetchBreedsByPetType(listing.petType.petTypeId)
+        .then(data => setVerfuegbareRassen(data));
     }
-
-    ladeRassen();
     setRasse("");
-  }, [tierart]);
+  }, [tierart, alleListings]);
 
-  function handleFilter() {
-    const gefiltert = ergebnisse.filter((listing) => {
-      const passtTierart = tierart === "" || listing.petType.type === tierart;
-      //const passtRasse = rasse === "" || listing.breed.toLowerCase().includes(rasse.toLowerCase());
-      const passtOrt = ort === "" || listing.location.toLowerCase().includes(ort.toLowerCase());
-      //return passtTierart && passtRasse && passtOrt;
-    });
-    setErgebnisse(gefiltert);
+
+  async function handleFilter() {
+    const params = new URLSearchParams();
+    if (tierart !== "") {
+        const pt = petTypes.find(p => p.type === tierart);
+        if (pt) params.append("petTypeId", String(pt.petTypeId));
+    }
+    if (rasse !== "") {
+        const b = verfuegbareRassen.find(r => r.name === rasse);
+        if (b) params.append("breedId", String(b.breedId));
+    }
+    if (ort !== "") params.append("location", ort);
+
+    fetch(`http://localhost:8080/api/listings/filter?${params.toString()}`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+    })
+        .then(res => res.json())
+        .then(data => setErgebnisse(data))
+        .catch(err => console.error("Filter Fehler", err));
+}
+
+
+  async function handleBook(listingId: number) {
+    if (!currentUser) return;
+
+    try {
+      await fetch("http://localhost:8080/api/bookings", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+        body: JSON.stringify({
+          requesterId: Number(currentUser.id),
+          listingId: listingId,
+          startDate: new Date().toISOString().split("T")[0],
+          endDate: new Date().toISOString().split("T")[0],
+          timestamp: new Date().toISOString(),
+        }),
+      });
+      alert("Buchungsanfrage erfolgreich gesendet!");
+    } catch (err) {
+      console.error(err);
+      alert("Fehler beim Senden der Anfrage.");
+    }
   }
 
   return (
@@ -70,13 +120,9 @@ export default function Search() {
             value={tierart}
             onChange={(e) => setTierart(e.target.value)}
           >
-            <option value="">Alle</option>
-            <option value="Hund">Hund</option>
-            <option value="Katze">Katze</option>
-            <option value="Kanninchen">Kanninchen</option>
-            <option value="Meerschweinchen">Meerschweinchen</option>
-            <option value="Vogel">Vogel</option>
-            <option value="Fisch">Fisch</option>
+            {petTypes.map(pt => (
+              <option key={pt.petTypeId} value={pt.type}>{pt.type}</option>
+            ))}
           </select>
         </div>
 
@@ -92,7 +138,9 @@ export default function Search() {
               {tierart === "" ? "Erst Tierart wählen" : "Alle Rassen"}
             </option>
             {verfuegbareRassen.map((r) => (
-              <option key={r} value={r}>{r}</option>
+              <option key={r.breedId} value={r.name}>
+                {r.name}
+              </option>
             ))}
           </select>
         </div>
@@ -118,7 +166,12 @@ export default function Search() {
 
       <div className="grid grid-2">
         {ergebnisse.map((listing) => (
-          <ListingCard key={listing.listingId} listing={listing} />
+          <ListingCard
+            key={listing.listingId}
+            listing={listing}
+            currentUser={currentUser}
+            onBook={handleBook}
+          />
         ))}
       </div>
 

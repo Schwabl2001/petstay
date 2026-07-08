@@ -170,4 +170,12 @@ public class ListingService {
                 breed.getName()
         );
     }
+
+    public List<ListingResponseDTO> filterListings(Integer petTypeId, Integer breedId, String location) {
+        return listingRepository.filterListings(petTypeId, breedId, location)
+                .stream()
+                .map(this::convertListingToDto)
+                .toList();
+    }
+
 }
