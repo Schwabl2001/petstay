@@ -48,4 +48,13 @@ public class ListingController {
         listingService.deleteListing(listingId);
         return ResponseEntity.ok("Listing erfolgreich gelöscht");
     }
+
+    @GetMapping("/filter")
+    public ResponseEntity<List<ListingResponseDTO>> filterListings(
+            @RequestParam(required = false) Integer petTypeId,
+            @RequestParam(required = false) Integer breedId,
+            @RequestParam(required = false) String location) {
+        return ResponseEntity.ok(listingService.filterListings(petTypeId, breedId, location));
+    }
+
 }
