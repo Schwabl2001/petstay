@@ -24,6 +24,32 @@ export interface Booking {
     comment?: string
 }
 
+export interface BookingRequest {
+    bookingRequestId: number;
+    startDate: string;
+    endDate: string;
+    timestamp: string;
+    bookingStatus: string;
+    requester: {
+        userId: number;
+        firstName: string;
+        lastName: string;
+        username: string;
+        email: string;
+    };
+    listing: {
+        listingId: number;
+        petName: string;
+        location: string;
+        petType: {
+            type: string;
+        };
+        owner: {
+            username: string;
+        };
+    };
+}
+
 export interface ChatMessage {
     id: string
     fromUserId: string

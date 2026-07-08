@@ -35,9 +35,14 @@ export default function Home() {
         <h2 className="text-center">So funktioniert PetStay</h2>
 
         <div className="grid grid-3">
-          <div className="card card-hover">
+{/*          <div className="card card-hover">
             <h3>Smart-Match</h3>
             <p className="text-muted">Wir zeigen dir passende Sitter für dein Tier</p>
+          </div>
+          */}
+          <div className="card card-hover">
+            <h3>Anzeige aufgeben</h3>
+            <p className="text-muted">Erstelle eine Anzeige für dein Haustier und finde den passenden Sitter.</p>
           </div>
 
           <div className="card card-hover">
@@ -54,7 +59,6 @@ export default function Home() {
 
       <section className="container section text-center">
         <h2>Aktuelle Anzeigen</h2>
-        <p className="text-muted">Bald kommen echte Daten aus dem Backend.</p>
 
         <Link to="/suche" className="btn btn-accent">
           Alle Anzeigen ansehen

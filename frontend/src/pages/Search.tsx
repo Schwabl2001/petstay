@@ -16,7 +16,6 @@ export default function Search({ currentUser }: Props) {
   const [rasse, setRasse] = useState("");
   const [ort, setOrt] = useState("");
   const [ergebnisse, setErgebnisse] = useState<Listing[]>([]); //Liste von Liste. Startwert leere Liste.
-  const [alleListings, setAlleListings] = useState<Listing[]>([]);
   const [verfuegbareRassen, setVerfuegbareRassen] = useState<{ breedId: number, name: string }[]>([]);
 
   // 1. Listings vom Backend laden (bei Start)
@@ -25,10 +24,8 @@ export default function Search({ currentUser }: Props) {
       headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
     })
       .then(res => res.json())
-      .then(data => {
-        setErgebnisse(data);
-        setAlleListings(data);
-      })
+      .then(data => 
+        setErgebnisse(data))
       .catch(err => console.error("Listings konnten nicht geladen werden", err));
   }, []);
 
