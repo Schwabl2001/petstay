@@ -9,10 +9,11 @@ import com.petstay.backend.repositories.ListingRepository;
 import com.petstay.backend.repositories.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-/*
+
 @AllArgsConstructor
 @Service
 public class BookingRequestService {
@@ -20,6 +21,7 @@ public class BookingRequestService {
     private final BookingRequestRepository bookingRequestRepository;
     private final UserRepository userRepository;
     private final ListingRepository listingRepository;
+    private final SimpMessagingTemplate messagingTemplate;
 
     public BookingResponseDTO createBookingRequest(CreateBookingRequestDTO dto) {
 
@@ -39,6 +41,12 @@ public class BookingRequestService {
                 .build();
 
         BookingRequest bookingSaved = bookingRequestRepository.save(bookingRequest);
+
+        messagingTemplate.convertAndSendToUser(
+                String.valueOf(listing.getOwner().getUserId()),
+                "/notifications",
+                "Neue Buchungsanfrage von " + requester.getFirstName() + " für " + listing.getPetName()
+        );
         return convertBookingRequestToDto(bookingSaved);
     }
 
@@ -108,19 +116,19 @@ public class BookingRequestService {
     private ListingResponseDTO convertListingToDto(Listing listing) {
         return new ListingResponseDTO(
                 listing.getListingId(),
+                listing.getPetName(),
                 listing.getStartDate(),
                 listing.getEndDate(),
                 listing.getCreatedDate(),
                 listing.getLocation(),
-                listing.active(),
-                listing.closed(),
+                listing.isActive(),
+                listing.isClosed(),
                 listing.getImage(),
                 convertUserToDto(listing.getOwner()),
                 convertPetTypeToDto(listing.getPetType()),
                 convertBreedToDto(listing.getBreed()),
                 listing.getCustomBreed(),
                 listing.getTraits()
-
         );
     }
 
@@ -137,8 +145,19 @@ public class BookingRequestService {
                 .orElseThrow(() -> new EntityNotFoundException("Buchung nicht gefunden"));
 
         request.setStatus(BookingStatus.ACCEPTED);
-        return convertBookingRequestToDto(bookingRequestRepository.save(request));
+        BookingRequest saved = bookingRequestRepository.save(request);
+
+
+        // Benachrichtigung an Tierbesitzer
+        messagingTemplate.convertAndSendToUser(
+                String.valueOf(request.getRequester().getUserId()),
+                "/notifications",
+                "Deine Buchungsanfrage wurde angenommen!"
+        );
+
+        return convertBookingRequestToDto(saved);
     }
+
 
     //Buchung ablehnen
     public BookingResponseDTO rejectBooking(int bookingRequestId) {
@@ -146,7 +165,16 @@ public class BookingRequestService {
                 .orElseThrow(() -> new EntityNotFoundException("Buchung nicht gefunden"));
 
         request.setStatus(BookingStatus.REJECTED);
-        return convertBookingRequestToDto(bookingRequestRepository.save(request));
+        BookingRequest saved = bookingRequestRepository.save(request);
+
+        // Benachrichtigung an Tierbesitzer
+        messagingTemplate.convertAndSendToUser(
+                String.valueOf(request.getRequester().getUserId()),
+                "/notifications",
+                "Deine Buchungsanfrage wurde abgelehnt."
+        );
+
+        return convertBookingRequestToDto(saved);
     }
 
     public List<BookingResponseDTO> getRequestsMadeByUser(int userId) {
@@ -171,4 +199,3 @@ public class BookingRequestService {
     }
 }
 
-*/
