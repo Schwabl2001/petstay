@@ -27,8 +27,8 @@ export default function ListingCard({ listing, currentUser, onBook }: Props) {
         )}
 
         {listing.customBreed && (
-                    <p className="text-muted">Rasse: {listing.customBreed}</p>
-                )}
+          <p className="text-muted">Rasse: {listing.customBreed}</p>
+        )}
 
         {listing.traits && listing.traits.length > 0 && (
           <div className="flex gap-sm" style={{ flexWrap: "wrap" }}>
@@ -59,6 +59,15 @@ export default function ListingCard({ listing, currentUser, onBook }: Props) {
           Anzeige geschalten von: {listing.owner.username}
         </p>
 
+        {currentUser && listing.owner?.username !== currentUser.username && (
+          <button
+            className="btn btn-primary"
+            style={{ marginTop: "1rem" }}
+            onClick={() => onBook?.(listing.listingId)}
+          >
+            Anfragen
+          </button>
+        )}
 
       </div>
 

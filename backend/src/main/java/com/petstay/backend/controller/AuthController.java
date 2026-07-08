@@ -48,7 +48,10 @@ public class AuthController {
             // 4. AuthDTO befüllen und zurückgeben (Annahme: AuthDTO hat einen passenden Konstruktor oder Builder)
             AuthDTO authDTO = AuthDTO.builder()
                     .token(token)
+                    .userId(user.getUserId())
                     .username(user.getUsername())
+                    .email(user.getEmail())
+                    .userRole(user.getUserRole())
                     .build();
 
             return new ResponseEntity<>(authDTO, HttpStatus.OK);

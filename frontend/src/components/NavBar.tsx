@@ -43,6 +43,12 @@ export default function NavBar({ loggedIn, currentUser, onLogout }: Props) {
 
       {loggedIn && (
         <nav className={open ? "navbar__nav menu-open" : "navbar__nav"}>
+          <NavLink to="/sent-bookings" className="navbar__link">
+            Meine Anfragen
+          </NavLink>
+          <NavLink to="/received-bookings" className="navbar__link">
+            Erhaltene Anfragen
+          </NavLink>
           <NavLink to="/message" className="navbar__link">
             Nachrichten
           </NavLink>
