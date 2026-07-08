@@ -12,20 +12,20 @@ export async function getData<T>(path: string): Promise<T> {
       ...(token ? { "Authorization": `Bearer ${token}` } : {})
     }
   })
-  if (!response.ok){
+  if (!response.ok) {
     throw new Error(`API-Fehler: ${response.status} ${response.statusText}`)
   }
   return response.json()
 }
-  
+
 export async function postData<T>(path: string, body: unknown): Promise<T> {
-  
-  const response = await fetch(`${BASE_URL}${path}`,{
+
+  const response = await fetch(`${BASE_URL}${path}`, {
     method: "POST",
-    headers: {"Content-Type": "application/json"},
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body)
   })
-  if(!response.ok){
+  if (!response.ok) {
     throw new Error(`API-Fehler:${response.status}${response.statusText}`)
   }
   return response.json()
@@ -45,15 +45,15 @@ export async function deleteData(path: string): Promise<void> {
   }
 }
 
-export async function fetchBreeds(tierart: string): Promise<string[]> {
-  try {
-    const daten = await getData<{name: string}[]>(`/breed?tierart=${tierart}`)
-    return daten.map(b => b.name)
-  } catch {
-    return []
-  }
+export async function fetchBreedsByPetType(petTypeId: number): Promise<{breedId: number, name: string}[]> {
+    try {
+        return await getData<{breedId: number, name: string}[]>(`/breed/pettype/${petTypeId}`);
+    } catch {
+        return [];
+    }
 }
-interface BackendUserResonse{
+
+interface BackendUserResponse {
   userId: number;
   firstName: string;
   lastName: string;
@@ -63,8 +63,8 @@ interface BackendUserResonse{
   userRole: "USER" | "ADMIN"
 };
 
-export async function fetchAllUsers(){
-  const daten = await getData<BackendUserResonse[]>("/user");
+export async function fetchAllUsers() {
+  const daten = await getData<BackendUserResponse[]>("/user");
 
   return daten.map(u => ({
     id: String(u.userId),
@@ -78,12 +78,13 @@ export async function fetchAllUsers(){
   }))
 }
 
-export function deleteUserById(userId: string){
+export function deleteUserById(userId: string) {
   return deleteData(`/user/${userId}`)
 }
 
-interface BackendListingResponse{
+export interface BackendListingResponse {
   listingId: number;
+  petName: string;
   startDate: string;
   endDate: string;
   createDate: string;
@@ -91,17 +92,24 @@ interface BackendListingResponse{
   active: boolean;
   closed: boolean;
   image: string | null;
-  owner:{
+  customBreed: string | null;
+  traits: string[];
+  owner: {
     userId: number;
     firstName: string;
     lastName: string;
     email: string;
+    username: string;
     userRole: string;
   };
-  petType:{
+  petType: {
     petTypeId: number;
     type: string;
   };
+  breed: {
+    breedId: number;
+    name: string;
+  } | null;
 }
 
 export async function fetchAllListings(): Promise<BackendListingResponse[]> {

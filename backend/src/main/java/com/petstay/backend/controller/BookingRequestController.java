@@ -1,5 +1,5 @@
 package com.petstay.backend.controller;
-/*
+
 import com.petstay.backend.dto.request.CreateBookingRequestDTO;
 import com.petstay.backend.dto.response.BookingResponseDTO;
 import com.petstay.backend.service.BookingRequestService;
@@ -58,6 +58,7 @@ public class BookingRequestController {
             return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
         }
     }
+
     //Gestellte Anfragen
     @GetMapping("/sent/{userId}")
     public ResponseEntity<List<BookingResponseDTO>> getSentRequests(@PathVariable int userId) {
@@ -70,6 +71,4 @@ public class BookingRequestController {
         return ResponseEntity.ok(bookingRequestService.getRequestsReceivedByUser(ownerId));
     }
 
-
 }
-*/

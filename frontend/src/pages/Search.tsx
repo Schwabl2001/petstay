@@ -8,6 +8,7 @@ interface Props {
 }
 
 
+
 export default function Search({ currentUser }: Props) {
 
   const [tierart, setTierart] = useState("");
@@ -48,14 +49,14 @@ export default function Search({ currentUser }: Props) {
       return;
     }
 
-    // petTypeId aus den Listings herausfinden
-    const listing = alleListings.find(l => l.petType.type === tierart);
-    if (listing) {
-      fetchBreedsByPetType(listing.petType.petTypeId)
-        .then(data => setVerfuegbareRassen(data));
+    // petTypeId aus den PetTypes herausfinden
+  const pt = petTypes.find(p => p.type === tierart);
+    if (pt) {
+        fetchBreedsByPetType(pt.petTypeId)
+            .then(data => setVerfuegbareRassen(data));
     }
     setRasse("");
-  }, [tierart, alleListings]);
+}, [tierart, petTypes]); 
 
 
   async function handleFilter() {
