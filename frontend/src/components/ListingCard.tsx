@@ -1,10 +1,12 @@
-import type { Listing } from '../types/Index'
+import type { Listing, User } from '../types/Index'
 
 interface Props {
   listing: Listing
+  currentUser: User | null
+  onBook?: (listingId: number) => void
 }
 
-export default function ListingCard({ listing }: Props) {
+export default function ListingCard({ listing, currentUser, onBook }: Props) {
   return (
     <div className="card card-hover listing-card">
 
@@ -20,23 +22,27 @@ export default function ListingCard({ listing }: Props) {
           {listing.petType.type}
         </h3>
 
-      {listing.breed && (
-    <p className="text-muted">Rasse: {listing.breed.name}</p>
-)}
+        {listing.breed && (
+          <p className="text-muted">Rasse: {listing.breed.name}</p>
+        )}
 
-{listing.traits && listing.traits.length > 0 && (
-    <div className="flex gap-sm" style={{ flexWrap: "wrap" }}>
-        {listing.traits.map((tag) => (
-            <span key={tag} className="badge badge-accent">{tag}</span>
-        ))}
-    </div>
-)}
+        {listing.customBreed && (
+                    <p className="text-muted">Rasse: {listing.customBreed}</p>
+                )}
+
+        {listing.traits && listing.traits.length > 0 && (
+          <div className="flex gap-sm" style={{ flexWrap: "wrap" }}>
+            {listing.traits.map((tag) => (
+              <span key={tag} className="badge badge-accent">{tag}</span>
+            ))}
+          </div>
+        )}
 
         <img
-  src="https://placedog.net/400/200"
-  alt="Platzhalterbild"
-  style={{ width: "300px", height: "200px", objectFit: "cover", borderRadius: "8px" }}
-/>
+          src="https://placedog.net/400/200"
+          alt="Platzhalterbild"
+          style={{ width: "300px", height: "200px", objectFit: "cover", borderRadius: "8px" }}
+        />
 
         <p className="text-muted">
           Ort: {listing.location}
@@ -44,12 +50,12 @@ export default function ListingCard({ listing }: Props) {
 
         <p className="text-muted">
           Von: {listing.startDate}
-          </p>
-          <p>
+        </p>
+        <p>
           Bis: {listing.endDate}
         </p>
 
-         <p className="text-muted">
+        <p className="text-muted">
           Anzeige geschalten von: {listing.owner.username}
         </p>
 
