@@ -1,3 +1,6 @@
+import type { BackendListingResponse } from "../services/api";
+export type Listing = BackendListingResponse;
+
 export type UserRole = "USER" | "ADMIN"
 
 export interface User {
@@ -10,31 +13,6 @@ export interface User {
     role: UserRole
     profileImageUrl?: string
     status?: "ACTIVE" | "BLOCKED"
-}
-
-export interface Listing {
-    listingId: number;
-    petName: string;
-    startDate: string;
-    endDate: string;
-    location: string;
-    active: boolean;
-    closed: boolean;
-    image: string | null;
-    traits: string[];
-    owner: {
-        userId: number;
-        username: string;
-        email: string;
-    };
-    petType: {
-        petTypeId: number;
-        type: string;
-    };
-    breed?: {
-        breedId: number;
-        name: string;
-    };
 }
 
 export interface Booking {

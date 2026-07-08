@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
-//import { mockListings } from "../data/mockListings";
-import { mockBreeds } from "../data/mockBreeds";
-import { fetchBreeds } from "../services/api";
+import { fetchBreedsByPetType } from "../services/api";
 import ListingCard from "../components/ListingCard";
-import type { Listing } from "../types/Index";
+import type { Listing, User } from "../types/Index";
+
+interface Props {
+    currentUser: User | null;
+}
 
 export default function Search() {
 
@@ -31,7 +33,7 @@ export default function Search() {
     }
 
     async function ladeRassen() {
-      const rassenVomBackend = await fetchBreeds(tierart);
+      const rassenVomBackend = await fetchBreedsByPetType(Number(tierart));
 
       if (rassenVomBackend.length > 0) {
         setVerfuegbareRassen(rassenVomBackend);
@@ -125,3 +127,4 @@ export default function Search() {
     </div>
   );
 }
+  
