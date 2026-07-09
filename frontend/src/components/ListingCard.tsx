@@ -39,11 +39,13 @@ export default function ListingCard({ listing, currentUser, onBook, isBooked }: 
           </div>
         )}
 
-        <img
-          src="https://placedog.net/400/200"
-          alt="Platzhalterbild"
-          style={{ width: "300px", height: "200px", objectFit: "cover", borderRadius: "8px" }}
-        />
+        {listing.image && (
+          <img
+            src={listing.image}
+            alt={listing.petName}
+            style={{ width: "300px", height: "200px", objectFit: "cover", borderRadius: "8px" }}
+          />
+        )}
 
         <p className="text-muted">
           Ort: {listing.location}
