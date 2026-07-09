@@ -29,7 +29,7 @@ export default function CreateListing({ currentUser }: Props) {
                     createdDate: new Date().toISOString().split("T")[0],
                     active: true,
                     closed: false,
-                    image: null,
+                    image: data.image,
                     ownerId: Number(currentUser.id),
                     traits: data.traits ? data.traits.split(",").map(t => t.trim()) : [],
                 }),

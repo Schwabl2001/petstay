@@ -17,4 +17,6 @@ public interface BookingRequestRepository extends JpaRepository<BookingRequest, 
 
     @Query("SELECT b FROM BookingRequest b WHERE b.requester.userId = :userId OR b.listing.owner.userId = :userId ORDER BY b.bookingRequestId DESC")
     List<BookingRequest> findAllChatsForUser(@Param("userId") int userId);
+
+    boolean existsByRequester_UserIdAndListing_ListingId(int requesterId, int listingId);
 }

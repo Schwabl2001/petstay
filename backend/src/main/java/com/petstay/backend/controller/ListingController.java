@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RequiredArgsConstructor
@@ -53,8 +54,10 @@ public class ListingController {
     public ResponseEntity<List<ListingResponseDTO>> filterListings(
             @RequestParam(required = false) Integer petTypeId,
             @RequestParam(required = false) Integer breedId,
-            @RequestParam(required = false) String location) {
-        return ResponseEntity.ok(listingService.filterListings(petTypeId, breedId, location));
+            @RequestParam(required = false) String location,
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate) {
+        return ResponseEntity.ok(listingService.filterListings(petTypeId, breedId, location, startDate, endDate));
     }
 
 }
