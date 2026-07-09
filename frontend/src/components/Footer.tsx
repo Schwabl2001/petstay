@@ -1,16 +1,19 @@
 export default function Footer() {
+  return (
+    <footer className="footer">
+      <div className="footer__inner">
 
-    return(
-        <footer>
-            <p>
-            © 2026 PetStay – Tiersitting & Urlaubsbetreuung
-            </p>
+        <p>
+          © 2026 PetStay – Tiersitting & Urlaubsbetreuung
+        </p>
 
-            <div>
-                <a href="/impressum"> Impressum |</a>
-                <a href="/datenschutz"> Datenschutz |</a>
-                <a href="/kontakt"> Kontakt </a>
-            </div>
-        </footer>
-    );
+        <div className="footer__links">
+          <a href="/impressum">Impressum</a>
+          <a href="/datenschutz">Datenschutz</a>
+          <a href="/kontakt">Kontakt</a>
+        </div>
+
+      </div>
+    </footer>
+  );
 }
