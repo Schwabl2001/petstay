@@ -31,6 +31,12 @@ public class BookingRequestService {
         Listing listing = listingRepository.findById(dto.getListingId())
                 .orElseThrow(() -> new EntityNotFoundException("Listing nicht gefunden"));
 
+        boolean alreadyBooked = bookingRequestRepository
+                .existsByRequester_UserIdAndListing_ListingId(dto.getRequesterId(), dto.getListingId());
+        if (alreadyBooked) {
+            throw new RuntimeException("Du hast bereits eine Anfrage für diese Anzeige gestellt!");
+        }
+
         BookingRequest bookingRequest = BookingRequest.builder()
                 .startDate(dto.getStartDate())
                 .endDate(dto.getEndDate())
