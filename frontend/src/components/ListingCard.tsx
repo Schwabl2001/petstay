@@ -4,9 +4,10 @@ interface Props {
   listing: Listing
   currentUser: User | null
   onBook?: (listingId: number) => void
+  isBooked?: boolean
 }
 
-export default function ListingCard({ listing, currentUser, onBook }: Props) {
+export default function ListingCard({ listing, currentUser, onBook, isBooked }: Props) {
   return (
     <div className="card card-hover listing-card">
 
@@ -61,11 +62,12 @@ export default function ListingCard({ listing, currentUser, onBook }: Props) {
 
         {currentUser && listing.owner?.username !== currentUser.username && (
           <button
-            className="btn btn-primary"
+            className={isBooked ? "btn btn-outline" : "btn btn-primary"}
             style={{ marginTop: "1rem" }}
-            onClick={() => onBook?.(listing.listingId)}
+            onClick={() => !isBooked && onBook?.(listing.listingId)}
+            disabled={isBooked}
           >
-            Anfragen
+            {isBooked ? "Angefragt ✓" : "Anfragen"}
           </button>
         )}
 

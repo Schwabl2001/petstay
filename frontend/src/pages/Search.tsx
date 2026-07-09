@@ -17,6 +17,7 @@ export default function Search({ currentUser }: Props) {
   const [ort, setOrt] = useState("");
   const [ergebnisse, setErgebnisse] = useState<Listing[]>([]); //Liste von Liste. Startwert leere Liste.
   const [verfuegbareRassen, setVerfuegbareRassen] = useState<{ breedId: number, name: string }[]>([]);
+  const [bookedListings, setBookedListings] = useState<number[]>([]);
 
   // 1. Listings vom Backend laden (bei Start)
   useEffect(() => {
@@ -56,6 +57,33 @@ export default function Search({ currentUser }: Props) {
 }, [tierart, petTypes]); 
 
 
+async function handleBook(listingId: number) {
+    if (!currentUser) return;
+
+    try {
+        await fetch("http://localhost:8080/api/bookings", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+        body: JSON.stringify({
+          requesterId: Number(currentUser.id),
+          listingId: listingId,
+          startDate: new Date().toISOString().split("T")[0],
+          endDate: new Date().toISOString().split("T")[0],
+          timestamp: new Date().toISOString(),
+        }),
+      });
+      setBookedListings(prev => [...prev, listingId]); 
+      alert("Buchungsanfrage erfolgreich gesendet!");
+    } catch (err) {
+      console.error(err);
+      alert("Fehler beim Senden der Anfrage.");
+    }
+  }
+
+
   async function handleFilter() {
     const params = new URLSearchParams();
     if (tierart !== "") {
@@ -76,31 +104,6 @@ export default function Search({ currentUser }: Props) {
         .catch(err => console.error("Filter Fehler", err));
 }
 
-
-  async function handleBook(listingId: number) {
-    if (!currentUser) return;
-
-    try {
-      await fetch("http://localhost:8080/api/bookings", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-        body: JSON.stringify({
-          requesterId: Number(currentUser.id),
-          listingId: listingId,
-          startDate: new Date().toISOString().split("T")[0],
-          endDate: new Date().toISOString().split("T")[0],
-          timestamp: new Date().toISOString(),
-        }),
-      });
-      alert("Buchungsanfrage erfolgreich gesendet!");
-    } catch (err) {
-      console.error(err);
-      alert("Fehler beim Senden der Anfrage.");
-    }
-  }
 
   return (
     <div className="page container">
@@ -169,6 +172,7 @@ export default function Search({ currentUser }: Props) {
             listing={listing}
             currentUser={currentUser}
             onBook={handleBook}
+            isBooked={bookedListings.includes(listing.listingId)}
           />
         ))}
       </div>
