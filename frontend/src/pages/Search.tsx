@@ -18,6 +18,8 @@ export default function Search({ currentUser }: Props) {
   const [ergebnisse, setErgebnisse] = useState<Listing[]>([]); //Liste von Liste. Startwert leere Liste.
   const [verfuegbareRassen, setVerfuegbareRassen] = useState<{ breedId: number, name: string }[]>([]);
   const [bookedListings, setBookedListings] = useState<number[]>([]);
+  const [filterStartDate, setFilterStartDate] = useState("");
+  const [filterEndDate, setFilterEndDate] = useState("");
 
   // 1. Listings vom Backend laden (bei Start)
   useEffect(() => {
@@ -25,7 +27,7 @@ export default function Search({ currentUser }: Props) {
       headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
     })
       .then(res => res.json())
-      .then(data => 
+      .then(data =>
         setErgebnisse(data))
       .catch(err => console.error("Listings konnten nicht geladen werden", err));
   }, []);
@@ -48,20 +50,20 @@ export default function Search({ currentUser }: Props) {
     }
 
     // petTypeId aus den PetTypes herausfinden
-  const pt = petTypes.find(p => p.type === tierart);
+    const pt = petTypes.find(p => p.type === tierart);
     if (pt) {
-        fetchBreedsByPetType(pt.petTypeId)
-            .then(data => setVerfuegbareRassen(data));
+      fetchBreedsByPetType(pt.petTypeId)
+        .then(data => setVerfuegbareRassen(data));
     }
     setRasse("");
-}, [tierart, petTypes]); 
+  }, [tierart, petTypes]);
 
 
-async function handleBook(listingId: number) {
+  async function handleBook(listingId: number) {
     if (!currentUser) return;
 
     try {
-        await fetch("http://localhost:8080/api/bookings", {
+      await fetch("http://localhost:8080/api/bookings", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -75,7 +77,7 @@ async function handleBook(listingId: number) {
           timestamp: new Date().toISOString(),
         }),
       });
-      setBookedListings(prev => [...prev, listingId]); 
+      setBookedListings(prev => [...prev, listingId]);
       alert("Buchungsanfrage erfolgreich gesendet!");
     } catch (err) {
       console.error(err);
@@ -87,22 +89,24 @@ async function handleBook(listingId: number) {
   async function handleFilter() {
     const params = new URLSearchParams();
     if (tierart !== "") {
-        const pt = petTypes.find(p => p.type === tierart);
-        if (pt) params.append("petTypeId", String(pt.petTypeId));
+      const pt = petTypes.find(p => p.type === tierart);
+      if (pt) params.append("petTypeId", String(pt.petTypeId));
     }
     if (rasse !== "") {
-        const b = verfuegbareRassen.find(r => r.name === rasse);
-        if (b) params.append("breedId", String(b.breedId));
+      const b = verfuegbareRassen.find(r => r.name === rasse);
+      if (b) params.append("breedId", String(b.breedId));
     }
     if (ort !== "") params.append("location", ort);
+    if (filterStartDate !== "") params.append("startDate", filterStartDate);
+    if (filterEndDate !== "") params.append("endDate", filterEndDate);
 
     fetch(`http://localhost:8080/api/listings/filter?${params.toString()}`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
     })
-        .then(res => res.json())
-        .then(data => setErgebnisse(data))
-        .catch(err => console.error("Filter Fehler", err));
-}
+      .then(res => res.json())
+      .then(data => setErgebnisse(data))
+      .catch(err => console.error("Filter Fehler", err));
+  }
 
 
   return (
@@ -153,6 +157,26 @@ async function handleBook(listingId: number) {
             placeholder="Wien"
             value={ort}
             onChange={(e) => setOrt(e.target.value)}
+          />
+        </div>
+
+        <div className="field">
+          <label>Zeitraum von</label>
+          <input
+            type="date"
+            className="input"
+            value={filterStartDate}
+            onChange={(e) => setFilterStartDate(e.target.value)}
+          />
+        </div>
+
+        <div className="field">
+          <label>Zeitraum bis</label>
+          <input
+            type="date"
+            className="input"
+            value={filterEndDate}
+            onChange={(e) => setFilterEndDate(e.target.value)}
           />
         </div>
 

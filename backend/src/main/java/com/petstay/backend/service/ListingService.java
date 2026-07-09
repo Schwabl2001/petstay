@@ -180,8 +180,15 @@ public class ListingService {
         );
     }
 
-    public List<ListingResponseDTO> filterListings(Integer petTypeId, Integer breedId, String location) {
-        return listingRepository.filterListings(petTypeId, breedId, location)
+    public List<ListingResponseDTO> filterListings(Integer petTypeId, Integer breedId, String location, LocalDate startDate, LocalDate endDate) {
+        if (startDate != null && startDate.isBefore(LocalDate.now())) {
+            throw new RuntimeException("Startdatum darf nicht in der Vergangenheit liegen!");
+        }
+        if (startDate != null && endDate != null && endDate.isBefore(startDate)) {
+            throw new RuntimeException("Enddatum muss nach dem Startdatum liegen!");
+        }
+
+        return listingRepository.filterListings(petTypeId, breedId, location, startDate, endDate)
                 .stream()
                 .map(this::convertListingToDto)
                 .toList();
