@@ -115,12 +115,14 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
             <div className="field">
                 <label>Zeitraum von</label>
                 <input type="date" className="input" value={startDate}
+                    min={new Date().toISOString().split("T")[0]}
                     onChange={(e) => setStartDate(e.target.value)} required />
             </div>
 
             <div className="field">
                 <label>Zeitraum bis</label>
                 <input type="date" className="input" value={endDate}
+                    min={startDate || new Date().toISOString().split("T")[0]}
                     onChange={(e) => setEndDate(e.target.value)} required />
             </div>
 
