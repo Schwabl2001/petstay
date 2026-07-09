@@ -1,15 +1,21 @@
 package com.petstay.backend.service;
 
 import com.petstay.backend.dto.request.ChatInboxDTO;
+import com.petstay.backend.dto.response.MessageDTO;
 import com.petstay.backend.entity.BookingRequest;
+import com.petstay.backend.entity.Listing;
 import com.petstay.backend.entity.Message;
+import com.petstay.backend.entity.User;
 import com.petstay.backend.repositories.BookingRequestRepository;
 import com.petstay.backend.repositories.MessageRepository;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -34,31 +40,66 @@ public class MessageService {
         messageRepository.saveAll(unreadMessages);
     }
 
+    @Transactional(readOnly = true)
     public List<ChatInboxDTO> getUserInbox(int userId) {
         List<BookingRequest> bookings = bookingRequestRepository.findAllChatsForUser(userId);
         List<ChatInboxDTO> inboxList = new ArrayList<>();
 
         for (BookingRequest booking : bookings) {
-            List<Message> messages = messageRepository.findByBookingRequest_BookingRequestIdOrderByTimestampAsc(booking.getBookingRequestId());
+            List<Message> messages = messageRepository
+                    .findByBookingRequest_BookingRequestIdOrderByTimestampAsc(booking.getBookingRequestId());
 
             String lastText = "Noch keine Nachrichten";
+            LocalDateTime lastTimestamp = booking.getTimestamp();
             if (!messages.isEmpty()) {
-                lastText = messages.get(messages.size() - 1).getText();
+                Message last = messages.get(messages.size() - 1);
+                lastText = last.getText();
+                lastTimestamp = last.getTimestamp();
             }
-            int partnerId = (booking.getRequester().getUserId() == userId)
-                    ? booking.getListing().getOwner().getUserId()
-                    : booking.getRequester().getUserId();
 
-            String partnerName = "User #" + partnerId;
+            User requester = booking.getRequester();
+            User owner = booking.getListing().getOwner();
+            User partner = (requester.getUserId() == userId) ? owner : requester;
+            Listing listing = booking.getListing();
 
-            inboxList.add(new ChatInboxDTO(
-                    booking.getBookingRequestId(),
-                    partnerId,
-                    partnerName,
-                    lastText
-            ));
+            long unread = messageRepository
+                    .findByBookingRequest_BookingRequestIdAndRecipientIdAndReadStatusFalse(
+                            booking.getBookingRequestId(), userId).size();
+
+            inboxList.add(ChatInboxDTO.builder()
+                    .bookingRequestId(booking.getBookingRequestId())
+                    .bookingStatus(booking.getStatus().name())
+                    .partnerId(partner.getUserId())
+                    .partnerName(partner.getFirstName() + " " + partner.getLastName())
+                    .partnerAvatarUrl(partner.getProfilePicture())
+                    .listingId(listing.getListingId())
+                    .listingTitle(listing.getPetName())
+                    .listingImageUrl(listing.getImage())
+                    .listingActive(listing.isActive())
+                    .listingClosed(listing.isClosed())
+                    .lastMessage(lastText)
+                    .lastMessageTimestamp(lastTimestamp)
+                    .unreadCount(unread)
+                    .build());
         }
 
+        inboxList.sort((a, b) -> b.getLastMessageTimestamp().compareTo(a.getLastMessageTimestamp()));
         return inboxList;
+    }
+
+    public List<MessageDTO> getChatByBookingDTO(int bookingRequestId) {
+        return messageRepository
+                .findByBookingRequest_BookingRequestIdOrderByTimestampAsc(bookingRequestId)
+                .stream()
+                .map(m -> MessageDTO.builder()
+                        .messageId(m.getMessageId())
+                        .senderId(m.getSenderId())
+                        .recipientId(m.getRecipientId())
+                        .text(m.getText())
+                        .timestamp(m.getTimestamp())
+                        .readStatus(m.isReadStatus())
+                        .bookingRequestId(m.getBookingRequest().getBookingRequestId())
+                        .build())
+                .collect(Collectors.toList());
     }
 }

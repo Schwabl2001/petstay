@@ -49,7 +49,7 @@ export default function NavBar({ loggedIn, currentUser, onLogout }: Props) {
           <NavLink to="/received-bookings" className="navbar__link">
             Erhaltene Anfragen
           </NavLink>
-          <NavLink to="/message" className="navbar__link">
+          <NavLink to="/messages" className="navbar__link">
             Nachrichten
           </NavLink>
           <NavLink to="/myListings" className="navbar__link">
