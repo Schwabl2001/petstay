@@ -4,15 +4,6 @@ import SockJS from 'sockjs-client';
 import type { User } from '../types/Index';
 import styles from './messages.module.css';
 
-/* ============================================================
- * Types — spiegeln die Backend-DTOs
- * (ChatInboxDTO, MessageDTO in com.petstay.backend.dto.request)
- *
- * WICHTIG: Wenn ihr die DTOs anders benennt/strukturiert als in
- * unserer Absprache, hier anpassen — das Frontend erwartet exakt
- * diese Feldnamen im JSON.
- * ============================================================ */
-
 interface ChatInboxItem {
   bookingRequestId: number;
   bookingStatus: string;
@@ -25,7 +16,7 @@ interface ChatInboxItem {
   listingActive: boolean;
   listingClosed: boolean;
   lastMessage: string;
-  lastMessageTimestamp: string; // ISO-String (LocalDateTime)
+  lastMessageTimestamp: string; 
   unreadCount: number;
 }
 
@@ -40,23 +31,15 @@ interface ChatMessage {
 }
 
 interface MessagesProps {
-  /** Wie in MyListings.tsx: kompletter eingeloggter User, id wird intern verwendet. */
   currentUser: User | null;
-  /** Basis-URL der REST-API. Wie in MyListings.tsx absolut, kein CRA/Vite-Proxy vorausgesetzt. */
   apiBaseUrl?: string;
-  /** WebSocket-Endpoint, passend zu WebSocketConfig.registerStompEndpoints("/ws"). */
   wsUrl?: string;
 }
 
-/** Liest den JWT wie in MyListings.tsx aus localStorage und baut den Auth-Header. */
 function authHeaders(): HeadersInit {
   const token = localStorage.getItem('token');
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
-
-/* ============================================================
- * Hilfsfunktionen
- * ============================================================ */
 
 function getInitials(name: string): string {
   return name
@@ -85,10 +68,7 @@ function formatMessageTime(iso: string): string {
   return new Date(iso).toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' });
 }
 
-/**
- * Mappt BookingStatus (com.petstay.backend.enums.BookingStatus) auf
- * Anzeige-Text + Badge-Style.
- */
+
 function statusMeta(status: string): { label: string; className: string } {
   switch (status) {
     case 'PENDING':
@@ -106,16 +86,12 @@ function statusMeta(status: string): { label: string; className: string } {
   }
 }
 
-/* ============================================================
- * Hauptkomponente
- * ============================================================ */
-
+// Hauptkomponente
 export default function Messages({
   currentUser,
   apiBaseUrl = 'http://localhost:8080/api',
   wsUrl = 'http://localhost:8080/ws',
 }: MessagesProps) {
-  // Wie in MyListings.tsx: currentUser.id kann string oder number sein, daher Number(...).
   const userId = currentUser ? Number(currentUser.id) : null;
 
   const [conversations, setConversations] = useState<ChatInboxItem[] | null>(null);
@@ -211,11 +187,6 @@ export default function Messages({
 
     const client = new Client({
       webSocketFactory: () => new SockJS(wsUrl),
-      // ANNAHME: Falls euer WebSocket-Handshake per JWT abgesichert ist,
-      // braucht ihr serverseitig einen ChannelInterceptor, der diesen
-      // CONNECT-Header ausliest (Spring liest ihn nicht automatisch wie
-      // bei normalen HTTP-Requests). Falls /ws aktuell komplett offen ist
-      // (kein Interceptor), schadet der Header trotzdem nicht.
       connectHeaders: token ? { Authorization: `Bearer ${token}` } : {},
       reconnectDelay: 5000,
       onConnect: () => {
@@ -224,6 +195,14 @@ export default function Messages({
 
           if (incoming.bookingRequestId === selectedBookingRef.current) {
             setMessages((prev) => [...prev, incoming]);
+
+            if (userId != null) {
+              fetch(
+                `${apiBaseUrl}/messages/booking/${incoming.bookingRequestId}/read/${userId}`,
+                { method: 'PATCH', headers: authHeaders() }
+              ).catch(() => {
+              });
+            }
           }
 
           setConversations((prev) => {
@@ -258,13 +237,21 @@ export default function Messages({
     return () => {
       client.deactivate();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wsUrl, userId]);
 
-  /* ---------- Auto-Scroll ---------- */
   useEffect(() => {
     scrollAnchorRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  useEffect(() => {
+    const baseTitle = 'PetStay';
+    const totalUnread = conversations?.reduce((sum, c) => sum + c.unreadCount, 0) ?? 0;
+    document.title = totalUnread > 0 ? `(${totalUnread}) ${baseTitle}` : baseTitle;
+
+    return () => {
+      document.title = baseTitle;
+    };
+  }, [conversations]);
 
   /* ---------- Nachricht senden ---------- */
   const handleSend = () => {
@@ -273,15 +260,12 @@ export default function Messages({
 
     setSending(true);
 
-    // ANNAHME: ChatController.processMessage() erwartet eine Message-Entity;
-    // Jackson rekonstruiert die BookingRequest-Relation über die ID.
-    // Bitte gegen euren ChatController verifizieren!
     const payload = {
       senderId: userId,
       recipientId: selectedConversation.partnerId,
       text,
       readStatus: false,
-      bookingRequest: { bookingRequestId: selectedConversation.bookingRequestId },
+      bookingRequestId: selectedConversation.bookingRequestId,
     };
 
     stompClientRef.current.publish({
@@ -289,12 +273,11 @@ export default function Messages({
       body: JSON.stringify(payload),
     });
 
-    // Optimistisches Update: convertAndSendToUser() schickt NUR an den
-    // Empfänger — der Absender bekommt seine eigene Nachricht nicht zurück.
+    
     setMessages((prev) => [
       ...prev,
       {
-        messageId: -Date.now(), // temporäre ID bis zum nächsten Reload
+        messageId: -Date.now(),
         senderId: userId,
         recipientId: selectedConversation.partnerId,
         text,
@@ -322,10 +305,7 @@ export default function Messages({
     setMobileShowChat(true);
   };
 
-  /* ============================================================
-   * Rendering
-   * ============================================================ */
-
+  
   if (!currentUser) {
     return (
       <div className={styles.page}>
@@ -393,7 +373,13 @@ export default function Messages({
 
                   <div className={styles.conversationBody}>
                     <div className={styles.conversationTopRow}>
-                      <span className={styles.partnerName}>{c.partnerName}</span>
+                      <span
+                        className={`${styles.partnerName} ${
+                          c.unreadCount > 0 ? styles.textUnread : ''
+                        }`}
+                      >
+                        {c.partnerName}
+                      </span>
                       <span className={styles.timestamp}>
                         {formatRelativeTime(c.lastMessageTimestamp)}
                       </span>
@@ -410,7 +396,13 @@ export default function Messages({
                     </div>
 
                     <div className={styles.previewRow}>
-                      <span className={styles.previewText}>{c.lastMessage}</span>
+                      <span
+                        className={`${styles.previewText} ${
+                          c.unreadCount > 0 ? styles.textUnread : ''
+                        }`}
+                      >
+                        {c.lastMessage}
+                      </span>
                       {c.unreadCount > 0 && (
                         <span className={styles.unreadBadge}>{c.unreadCount}</span>
                       )}

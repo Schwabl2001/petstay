@@ -13,7 +13,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/auth")
-@RequiredArgsConstructor // Erstellt automatisch den Konstruktor für alle finalen Felder (Dependency Injection)
+@RequiredArgsConstructor
 public class AuthController {
 
     private final UserService userService;
@@ -31,7 +33,6 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginDTO loginDTO) {
         try {
-            // 1. Spring Security prüft hier Username/E-Mail und das Passwort im Hintergrund gegen die DB
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
                             loginDTO.getEmail(),
@@ -39,13 +40,8 @@ public class AuthController {
                     )
             );
 
-            // 2. Wenn kein Fehler geworfen wurde, war das Passwort richtig. Wir holen den User aus der DB.
             User user = userService.getUserByUsernameOrEmail(loginDTO);
-
-            // 3. Token generieren
             String token = tokenService.generateToken(user);
-
-            // 4. AuthDTO befüllen und zurückgeben (Annahme: AuthDTO hat einen passenden Konstruktor oder Builder)
             AuthDTO authDTO = AuthDTO.builder()
                     .token(token)
                     .userId(user.getUserId())
@@ -74,5 +70,21 @@ public class AuthController {
         } catch (Exception e) {
             return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
         }
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<?> me(@AuthenticationPrincipal User user) {
+        if (user == null) {
+            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+        }
+
+        AuthDTO authDTO = AuthDTO.builder()
+                .userId(user.getUserId())
+                .username(user.getUsername())
+                .email(user.getEmail())
+                .userRole(user.getUserRole())
+                .build();
+
+        return ResponseEntity.ok(authDTO);
     }
 }

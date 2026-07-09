@@ -1,10 +1,3 @@
-/* ============================================================
- * Petstay Chat — Design-Tokens
- * Bewusst kein "Marketplace-Cliché": statt Creme+Terracotta oder
- * Near-Black+Neon ein ruhiges, vertrauensbildendes Grün/Senf-Set,
- * das zum Tierbetreuungs-Kontext passt.
- * ============================================================ */
-
 .page {
   --color-bg: #f6f7f4;
   --color-surface: #ffffff;
@@ -23,14 +16,14 @@
   --color-declined-text: #93342a;
 
   display: flex;
-  height: 100%;
+  height: 640px; 
   overflow: hidden;
+  border-bottom: 1px solid var(--color-border);
   background: var(--color-bg);
   color: var(--color-text);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
-/* ---------- Lade- / Fehlerzustände ---------- */
 
 .loadingState {
   margin: auto;
@@ -47,7 +40,6 @@
   font-size: 0.85rem;
 }
 
-/* ---------- Empty State (keine Chats) ---------- */
 
 .emptyState {
   margin: auto;
@@ -74,7 +66,6 @@
   margin: 0;
 }
 
-/* ---------- Sidebar / Konversationsliste ---------- */
 
 .sidebar {
   width: 340px;
@@ -240,6 +231,11 @@
   text-overflow: ellipsis;
 }
 
+.textUnread {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
 .unreadBadge {
   background: var(--color-accent);
   color: var(--color-accent-contrast);
@@ -255,7 +251,6 @@
   flex-shrink: 0;
 }
 
-/* ---------- Chat-Fenster ---------- */
 
 .chatPane {
   flex: 1;
@@ -400,8 +395,7 @@
   outline-offset: 2px;
 }
 
-/* ---------- Responsive: Mobile ---------- */
-
+/* Mobile */
 @media (max-width: 768px) {
   .sidebar,
   .chatPane {

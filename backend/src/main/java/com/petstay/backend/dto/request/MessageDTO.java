@@ -1,4 +1,4 @@
-package com.petstay.backend.dto.response;
+package com.petstay.backend.dto.request;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

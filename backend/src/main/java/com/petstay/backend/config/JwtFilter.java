@@ -30,10 +30,9 @@ public class JwtFilter extends OncePerRequestFilter {
             @Nonnull HttpServletResponse response,
             @Nonnull FilterChain filterChain
     ) throws ServletException, IOException {
-        // ...
-
-        //Den H2-Console-Pfad und die Auth-Schnittstellen ignorieren, damit man sich einloggen kann
-        if (request.getServletPath().contains("/api/auth") || request.getServletPath().contains("/h2")) {
+        if (request.getServletPath().startsWith("/api/auth/login")
+                || request.getServletPath().startsWith("/api/auth/register")
+                || request.getServletPath().contains("/h2")) {
             filterChain.doFilter(request, response);
             return;
         }

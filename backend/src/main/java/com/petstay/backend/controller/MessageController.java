@@ -1,9 +1,7 @@
 package com.petstay.backend.controller;
 
 import com.petstay.backend.dto.request.ChatInboxDTO;
-import com.petstay.backend.dto.response.MessageDTO;
-import com.petstay.backend.entity.Message;
-import com.petstay.backend.repositories.MessageRepository;
+import com.petstay.backend.dto.request.MessageDTO;
 import com.petstay.backend.service.MessageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

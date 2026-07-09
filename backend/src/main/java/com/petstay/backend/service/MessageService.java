@@ -1,7 +1,7 @@
 package com.petstay.backend.service;
 
 import com.petstay.backend.dto.request.ChatInboxDTO;
-import com.petstay.backend.dto.response.MessageDTO;
+import com.petstay.backend.dto.request.MessageDTO;
 import com.petstay.backend.entity.BookingRequest;
 import com.petstay.backend.entity.Listing;
 import com.petstay.backend.entity.Message;

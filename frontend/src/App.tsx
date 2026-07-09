@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import Layout from './components/Layout'
 import Home from './pages/Home'
@@ -23,10 +23,55 @@ export default function App() {
 
   const [loggedIn, setLoggedIn] = useState(false);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  // Solange die initiale Token-Prüfung noch läuft, wird noch nichts geroutet —
+  // sonst würde ProtectedRoute kurz auf /login umleiten, bevor wir wissen,
+  // ob der Token in localStorage noch gültig ist.
+  const [authChecked, setAuthChecked] = useState(false);
+
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      setAuthChecked(true);
+      return;
+    }
+
+    fetch('http://localhost:8080/api/auth/me', {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error('Token ungültig oder abgelaufen');
+        return res.json();
+      })
+      .then((authDTO) => {
+        setCurrentUser({
+          id: String(authDTO.userId),
+          name: authDTO.username,
+          username: authDTO.username,
+          firstName: authDTO.firstName || '',
+          lastName: authDTO.lastName || '',
+          email: authDTO.email,
+          role: authDTO.userRole,
+          status: 'ACTIVE',
+        });
+        setLoggedIn(true);
+      })
+      .catch(() => {
+        // Token ist ungültig/abgelaufen -> aufräumen, User bleibt ausgeloggt
+        localStorage.removeItem('token');
+      })
+      .finally(() => setAuthChecked(true));
+  }, []);
 
   const handleLogout = () => {
+    localStorage.removeItem('token');
     setLoggedIn(false);
     setCurrentUser(null);
+  }
+
+  if (!authChecked) {
+    // Kurzer Ladezustand, damit die Login-Seite nicht kurz aufblitzt,
+    // während wir den Token noch prüfen.
+    return <div className="page container">Lädt …</div>;
   }
 
   return (
