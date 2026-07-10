@@ -154,7 +154,13 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
                 <input
                     type="file"
                     accept="image/*"
-                    onChange={(e) => setImageFile(e.target.files?.[0] || null)}
+                    onChange={(e) => {
+                        const file = e.target.files?.[0] || null;
+                        setImageFile(file);
+                        if (file) {
+                            setImageUrl(URL.createObjectURL(file));  // ← Vorschau Bild sofort
+                        }
+                    }}
                 />
                 {imageUrl && (
                     <img src={imageUrl} alt="Vorschau"
