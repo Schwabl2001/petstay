@@ -41,6 +41,8 @@ export interface BookingRequest {
         listingId: number;
         petName: string;
         location: string;
+        image: string | null;
+        traits: string[];
         petType: {
             type: string;
         };
