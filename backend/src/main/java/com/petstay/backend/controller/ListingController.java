@@ -1,6 +1,7 @@
 package com.petstay.backend.controller;
 
 import com.petstay.backend.dto.request.CreateListingDTO;
+import com.petstay.backend.dto.request.UpdateListingDTO;
 import com.petstay.backend.dto.response.ListingResponseDTO;
 import com.petstay.backend.service.ListingService;
 import lombok.RequiredArgsConstructor;
@@ -8,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RequiredArgsConstructor
@@ -39,7 +41,7 @@ public class ListingController {
     }
 
     @PutMapping("/{listingId}")
-    public ResponseEntity<ListingResponseDTO> updateListing(@PathVariable int listingId, @RequestBody CreateListingDTO dto) {
+    public ResponseEntity<ListingResponseDTO> updateListing(@PathVariable int listingId, @RequestBody UpdateListingDTO dto) {
         return ResponseEntity.ok(listingService.updateListing(listingId, dto));
     }
 
@@ -53,8 +55,10 @@ public class ListingController {
     public ResponseEntity<List<ListingResponseDTO>> filterListings(
             @RequestParam(required = false) Integer petTypeId,
             @RequestParam(required = false) Integer breedId,
-            @RequestParam(required = false) String location) {
-        return ResponseEntity.ok(listingService.filterListings(petTypeId, breedId, location));
+            @RequestParam(required = false) String location,
+            @RequestParam(required = false) LocalDate startDate,
+            @RequestParam(required = false) LocalDate endDate) {
+        return ResponseEntity.ok(listingService.filterListings(petTypeId, breedId, location, startDate, endDate));
     }
 
 }

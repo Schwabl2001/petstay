@@ -1,6 +1,7 @@
 package com.petstay.backend.service;
 
 import com.petstay.backend.dto.request.CreateListingDTO;
+import com.petstay.backend.dto.request.UpdateListingDTO;
 import com.petstay.backend.dto.response.ListingResponseDTO;
 import com.petstay.backend.dto.response.PetTypeResponseDTO;
 import com.petstay.backend.dto.response.UserResponseDTO;
@@ -16,6 +17,8 @@ import com.petstay.backend.repositories.UserCrudRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
 import java.util.List;
 
 @AllArgsConstructor
@@ -57,6 +60,13 @@ public class ListingService {
                 .traits(dto.getTraits())
                 .build();
 
+        if (dto.getStartDate().isBefore(LocalDate.now())) {
+            throw new RuntimeException("Startdatum darf nicht in der Vergangenheit liegen!");
+        }
+        if (dto.getEndDate().isBefore(dto.getStartDate())) {
+            throw new RuntimeException("Enddatum muss nach dem Startdatum liegen!");
+        }
+
         return convertListingToDto(listingRepository.save(listing));
     }
 
@@ -74,7 +84,7 @@ public class ListingService {
                 .toList();
     }
 
-    public ListingResponseDTO updateListing(int listingId, CreateListingDTO dto) {
+    public ListingResponseDTO updateListing(int listingId, UpdateListingDTO dto) {
         Listing listing = listingRepository.findById(listingId)
                 .orElseThrow(() -> new EntityNotFoundException("Listing nicht gefunden"));
 
@@ -171,8 +181,15 @@ public class ListingService {
         );
     }
 
-    public List<ListingResponseDTO> filterListings(Integer petTypeId, Integer breedId, String location) {
-        return listingRepository.filterListings(petTypeId, breedId, location)
+    public List<ListingResponseDTO> filterListings(Integer petTypeId, Integer breedId, String location, LocalDate startDate, LocalDate endDate) {
+        if (startDate != null && startDate.isBefore(LocalDate.now())) {
+            throw new RuntimeException("Startdatum darf nicht in der Vergangenheit liegen!");
+        }
+        if (startDate != null && endDate != null && endDate.isBefore(startDate)) {
+            throw new RuntimeException("Enddatum muss nach dem Startdatum liegen!");
+        }
+
+        return listingRepository.filterListings(petTypeId, breedId, location, startDate, endDate)
                 .stream()
                 .map(this::convertListingToDto)
                 .toList();

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import type { User } from "../types/Index";
 import ListingForm, { type ListingFormData } from "../components/ListingForm";
 
@@ -10,6 +11,7 @@ export default function CreateListing({ currentUser }: Props) {
 
     const [error, setError] = useState("");
     const [success, setSuccess] = useState(false);
+    const navigate = useNavigate();
 
     async function handleSubmit(data: ListingFormData) {
         if (!currentUser) {
@@ -29,7 +31,7 @@ export default function CreateListing({ currentUser }: Props) {
                     createdDate: new Date().toISOString().split("T")[0],
                     active: true,
                     closed: false,
-                    image: null,
+                    image: data.image,
                     ownerId: Number(currentUser.id),
                     traits: data.traits ? data.traits.split(",").map(t => t.trim()) : [],
                 }),
@@ -41,6 +43,9 @@ export default function CreateListing({ currentUser }: Props) {
             }
 
             setSuccess(true);
+            setTimeout(() => {
+                navigate("/myListings");
+            }, 2000);
 
         } catch (err) {
             console.error(err);
@@ -53,6 +58,7 @@ export default function CreateListing({ currentUser }: Props) {
             <div className="page container">
                 <div className="card">
                     <h2>Anzeige erfolgreich erstellt!</h2>
+                    <p className="text-muted">Du wirst gleich weitergeleitet zu deinen Anzeigen.</p>
                 </div>
             </div>
         );

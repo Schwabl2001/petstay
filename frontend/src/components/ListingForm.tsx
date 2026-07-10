@@ -14,10 +14,12 @@ export interface ListingFormData {
     petName: string;
     petTypeId: number;
     breedId: number | null;
+    customBreed: string;
     traits: string;
     startDate: string;
     endDate: string;
     location: string;
+    image: string;
 }
 
 interface Props {
@@ -38,6 +40,9 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
     const [startDate, setStartDate] = useState(initialData?.startDate ?? "");
     const [endDate, setEndDate] = useState(initialData?.endDate ?? "");
     const [location, setLocation] = useState(initialData?.location ?? "");
+    const [imageFile, setImageFile] = useState<File | null>(null);
+    const [imageUrl, setImageUrl] = useState(initialData?.image ?? "");
+    const [customBreed, setCustomBreed] = useState(initialData?.customBreed ?? "");
 
     // PetTypes laden
     useEffect(() => {
@@ -68,10 +73,30 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
             .catch(err => console.error("Rassen konnten nicht geladen werden", err));
     }, [petTypeId]);
 
-    function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+
+    async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        onSubmit({ petName, petTypeId, breedId, traits, startDate, endDate, location });
+        let finalImageUrl = imageUrl;
+        if (imageFile) {
+            finalImageUrl = await uploadImage(imageFile);
+            setImageUrl(finalImageUrl);
+        }
+        onSubmit({ petName, petTypeId, breedId, customBreed, traits, startDate, endDate, location, image: finalImageUrl });
     }
+
+
+    async function uploadImage(file: File): Promise<string> {
+        const formData = new FormData();
+        formData.append("file", file);
+        const response = await fetch("http://localhost:8080/api/files/upload", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+            body: formData
+        });
+        return response.text();
+    }
+
+
 
     return (
         <form onSubmit={handleSubmit} className="card">
@@ -106,6 +131,18 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
                 </select>
             </div>
 
+            {breedId === null && (
+                <div className="field">
+                    <label>Eigene Rasse</label>
+                    <input
+                        className="input"
+                        placeholder="z.B. Labradoodle"
+                        value={customBreed}
+                        onChange={(e) => setCustomBreed(e.target.value)}
+                    />
+                </div>
+            )}
+
             <div className="field">
                 <label>Beschreibung</label>
                 <textarea className="input" placeholder="z.B. verspielt, kinderlieb..."
@@ -113,14 +150,35 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
             </div>
 
             <div className="field">
+                <label>Bild</label>
+                <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                        const file = e.target.files?.[0] || null;
+                        setImageFile(file);
+                        if (file) {
+                            setImageUrl(URL.createObjectURL(file));  // ← Vorschau Bild sofort
+                        }
+                    }}
+                />
+                {imageUrl && (
+                    <img src={imageUrl} alt="Vorschau"
+                        style={{ width: "200px", marginTop: "0.5rem", borderRadius: "8px" }} />
+                )}
+            </div>
+
+            <div className="field">
                 <label>Zeitraum von</label>
                 <input type="date" className="input" value={startDate}
+                    min={new Date().toISOString().split("T")[0]}
                     onChange={(e) => setStartDate(e.target.value)} required />
             </div>
 
             <div className="field">
                 <label>Zeitraum bis</label>
                 <input type="date" className="input" value={endDate}
+                    min={startDate || new Date().toISOString().split("T")[0]}
                     onChange={(e) => setEndDate(e.target.value)} required />
             </div>
 

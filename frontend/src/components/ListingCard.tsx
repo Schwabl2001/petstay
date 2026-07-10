@@ -4,9 +4,10 @@ interface Props {
   listing: Listing
   currentUser: User | null
   onBook?: (listingId: number) => void
+  isBooked?: boolean
 }
 
-export default function ListingCard({ listing, currentUser, onBook }: Props) {
+export default function ListingCard({ listing, currentUser, onBook, isBooked }: Props) {
   return (
     <div className="card card-hover listing-card">
 
@@ -18,9 +19,10 @@ export default function ListingCard({ listing, currentUser, onBook }: Props) {
 
         <h3>
           {listing.petName}
-          <p className="text-muted">{listing.traits}</p>
-          {listing.petType.type}
         </h3>
+        <p className="text-muted">
+          Tierart: {listing.petType.type}</p>
+
 
         {listing.breed && (
           <p className="text-muted">Rasse: {listing.breed.name}</p>
@@ -38,11 +40,13 @@ export default function ListingCard({ listing, currentUser, onBook }: Props) {
           </div>
         )}
 
-        <img
-          src="https://placedog.net/400/200"
-          alt="Platzhalterbild"
-          style={{ width: "300px", height: "200px", objectFit: "cover", borderRadius: "8px" }}
-        />
+        {listing.image && (
+          <img
+            src={listing.image}
+            alt={listing.petName}
+            style={{ width: "300px", height: "200px", objectFit: "cover", borderRadius: "8px" }}
+          />
+        )}
 
         <p className="text-muted">
           Ort: {listing.location}
@@ -51,7 +55,7 @@ export default function ListingCard({ listing, currentUser, onBook }: Props) {
         <p className="text-muted">
           Von: {listing.startDate}
         </p>
-        <p>
+        <p className="text-muted">
           Bis: {listing.endDate}
         </p>
 
@@ -61,11 +65,12 @@ export default function ListingCard({ listing, currentUser, onBook }: Props) {
 
         {currentUser && listing.owner?.username !== currentUser.username && (
           <button
-            className="btn btn-primary"
+            className={isBooked ? "btn btn-outline" : "btn btn-primary"}
             style={{ marginTop: "1rem" }}
-            onClick={() => onBook?.(listing.listingId)}
+            onClick={() => !isBooked && onBook?.(listing.listingId)}
+            disabled={isBooked}
           >
-            Anfragen
+            {isBooked ? "Angefragt ✓" : "Anfragen"}
           </button>
         )}
 
