@@ -2,7 +2,8 @@ import { Outlet } from 'react-router-dom'
 import NavBar from './NavBar'
 import Footer from './Footer'
 import './layout.css'
-import type { User } from '../types/Index';
+import type { User } from '../types/Index'
+import logo from '../assets/logo-klein_transparent.png'
 
 interface Props {
   loggedIn: boolean;
@@ -13,10 +14,21 @@ interface Props {
 export default function Layout({ loggedIn, currentUser, onLogout }: Props) {
   return (
     <div className="app-shell">
-      <NavBar loggedIn={loggedIn} currentUser={currentUser} onLogout={onLogout}/>
+      <div
+        className="background-logo"
+        style={{ backgroundImage: `url(${logo})` }}
+      />
+
+      <NavBar 
+        loggedIn={loggedIn} 
+        currentUser={currentUser} 
+        onLogout={onLogout}
+      />
+
       <main className="app-main">
         <Outlet />
       </main>
+
       <Footer />
     </div>
   )

@@ -274,3 +274,13 @@ textarea.input {
 .gap-md {
   gap: 1rem;
 }
+
+.profile-card__actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.profile-card__actions button {
+  flex: 1;
+}

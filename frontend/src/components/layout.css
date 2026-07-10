@@ -12,6 +12,21 @@
   flex: 1;
 }
 
+.background-logo {
+  position: fixed;
+  width: 3000px;
+  height: 3000px;
+  top: 70%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  opacity: 0.035;
+  pointer-events: none;
+  z-index: -1;
+}
+
 .navbar {
   background: var(--color-surface);
   padding: 0 20px;
