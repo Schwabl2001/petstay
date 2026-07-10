@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import type { User, Listing } from "../types/Index";
 import ListingForm, { type ListingFormData } from "../components/ListingForm";
+import ListingCard from "../components/ListingCard";
 
 interface Props {
     currentUser: User | null;
@@ -63,7 +64,7 @@ export default function MyListings({ currentUser }: Props) {
             )}
 
             {listings.map(listing => (
-                <div key={listing.listingId} className="card" style={{ marginBottom: "1rem" }}>
+                <div key={listing.listingId} style={{ marginBottom: "1rem" }}>
 
                     {editingListing?.listingId === listing.listingId ? (
                         <ListingForm
@@ -82,24 +83,16 @@ export default function MyListings({ currentUser }: Props) {
                         />
                     ) : (
                         <>
-                            <h3>{listing.petName}</h3>
-                            <p className="text-muted">{listing.petType?.type}</p>
-                            {listing.breed && <p className="text-muted">Rasse: {listing.breed.name}</p>}
-                            <p className="text-muted">Ort: {listing.location}</p>
-                            <p className="text-muted">Von: {listing.startDate} Bis: {listing.endDate}</p>
-                            {listing.traits && listing.traits.length > 0 && (
-                                <div className="flex gap-sm" style={{ flexWrap: "wrap" }}>
-                                    {listing.traits.map(tag => (
-                                        <span key={tag} className="badge badge-accent">{tag}</span>
-                                    ))}
-                                </div>
-                            )}
-                            <div className="flex gap-sm" style={{ marginTop: "1rem" }}>
-                                <button className="btn btn-outline"
-                                    onClick={() => setEditingListing(listing)}>Bearbeiten</button>
-                                <button className="btn btn-primary"
-                                    onClick={() => handleDelete(listing.listingId)}>Löschen</button>
-                            </div>
+                            <ListingCard
+            listing={listing}
+            currentUser={currentUser}
+        />
+        <div className="flex gap-sm" style={{ marginTop: "1rem" }}>
+            <button className="btn btn-outline"
+                onClick={() => setEditingListing(listing)}>Bearbeiten</button>
+            <button className="btn btn-primary"
+                onClick={() => handleDelete(listing.listingId)}>Löschen</button>
+        </div>
                         </>
                     )}
                 </div>
