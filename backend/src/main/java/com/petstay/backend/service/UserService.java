@@ -122,6 +122,24 @@ public class UserService {
         userRepository.delete(user);
     }
 
+    /** Admin: Rolle eines Users ändern (z.B. USER -> ADMIN). */
+    public UserResponseDTO changeUserRole(int userId, UserRole role) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundException("User nicht gefunden"));
+
+        user.setUserRole(role);
+        return convertUserToDto(userRepository.save(user));
+    }
+
+    /** Admin: User sperren (enabled=false) oder wieder aktivieren (enabled=true). */
+    public UserResponseDTO setUserEnabled(int userId, boolean enabled) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundException("User nicht gefunden"));
+
+        user.setEnabled(enabled);
+        return convertUserToDto(userRepository.save(user));
+    }
+
 
     public User convertDtoToUser(CreateUserDTO createUserDTO) {
         return User.builder()
@@ -142,7 +160,8 @@ public class UserService {
                 user.getEmail(),
                 user.getUsername(),
                 user.getProfilePicture(),
-                user.getUserRole()
+                user.getUserRole(),
+                user.isEnabled()
         );
     }
 

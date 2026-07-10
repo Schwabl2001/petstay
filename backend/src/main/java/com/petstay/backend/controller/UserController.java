@@ -1,6 +1,8 @@
 package com.petstay.backend.controller;
 
+import com.petstay.backend.dto.request.ChangeRoleDTO;
 import com.petstay.backend.dto.request.CreateUserDTO;
+import com.petstay.backend.dto.request.SetEnabledDTO;
 import com.petstay.backend.dto.request.UpdateUserDTO;
 import com.petstay.backend.dto.response.UserResponseDTO;
 import com.petstay.backend.service.UserService;
@@ -42,5 +44,17 @@ public class UserController {
     public ResponseEntity<String> deleteUser(@PathVariable int userId) {
         userService.deleteUser(userId);
         return ResponseEntity.ok("User erfolgreich gelöscht");
+    }
+
+    //Admin: Rolle eines Users ändern
+    @PatchMapping("/{userId}/role")
+    public ResponseEntity<UserResponseDTO> changeRole(@PathVariable int userId, @RequestBody ChangeRoleDTO dto) {
+        return ResponseEntity.ok(userService.changeUserRole(userId, dto.getRole()));
+    }
+
+    //Admin: User sperren/aktivieren
+    @PatchMapping("/{userId}/status")
+    public ResponseEntity<UserResponseDTO> setEnabled(@PathVariable int userId, @RequestBody SetEnabledDTO dto) {
+        return ResponseEntity.ok(userService.setUserEnabled(userId, dto.isEnabled()));
     }
 }
