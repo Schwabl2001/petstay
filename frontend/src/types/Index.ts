@@ -11,7 +11,7 @@ export interface User {
     lastName: string
     email: string
     role: UserRole
-    profileImageUrl?: string
+    profilePicture?: string;
     status?: "ACTIVE" | "BLOCKED"
 }
 

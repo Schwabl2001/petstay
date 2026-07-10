@@ -1,0 +1,52 @@
+.profile-card {
+  max-width: 500px;
+  margin: 2rem auto;
+  text-align: center;
+}
+
+.profile-card__avatar-large,
+.profile-card__avatar-edit {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  margin: 0 auto 1.5rem;
+  overflow: hidden;
+  background: var(--color-surface-alt);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+}
+
+.profile-card__avatar-large img,
+.profile-card__avatar-edit img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-edit-image {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.profile-card__actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.profile-card__actions button {
+  flex: 1;
+}
+
+.profile-username {
+  font-size: 2rem;
+  font-weight: 900;
+  font-family: var(--font-display);
+  color: var(--color-primary);
+  margin: 0.75rem 0 1.5rem;
+}

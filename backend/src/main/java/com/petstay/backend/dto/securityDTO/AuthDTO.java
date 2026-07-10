@@ -15,4 +15,8 @@ public class AuthDTO {
     private String username;
     private String email;
     private UserRole userRole;
+
+    private String firstName;
+    private String lastName;
+    private String profilePicture;
 }

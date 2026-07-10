@@ -3,21 +3,6 @@
   overflow: hidden;
 }
 
-.home-background-logo {
-  position: absolute;
-  width: 5000px;
-  height: 5000px;
-  top: 45%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background-image: url("../assets/logo-klein_transparent.png");
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-  opacity: 0.035;
-  pointer-events: none;
-}
-
 .hero,
 .section {
   position: relative;

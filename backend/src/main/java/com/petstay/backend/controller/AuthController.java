@@ -48,6 +48,9 @@ public class AuthController {
                     .username(user.getUsername())
                     .email(user.getEmail())
                     .userRole(user.getUserRole())
+                    .firstName(user.getFirstName())
+                    .lastName(user.getLastName())
+                    .profilePicture(user.getProfilePicture())
                     .build();
 
             return new ResponseEntity<>(authDTO, HttpStatus.OK);
@@ -83,6 +86,9 @@ public class AuthController {
                 .username(user.getUsername())
                 .email(user.getEmail())
                 .userRole(user.getUserRole())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
+                .profilePicture(user.getProfilePicture())
                 .build();
 
         return ResponseEntity.ok(authDTO);

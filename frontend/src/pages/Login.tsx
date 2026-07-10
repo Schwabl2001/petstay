@@ -49,6 +49,7 @@ export default function Login({ setLoggedIn, setCurrentUser }: Props) {
                 email: authDTO.email,
                 role: authDTO.userRole,
                 status: "ACTIVE",
+                profilePicture: authDTO.profilePicture || "",
             });
             setLoggedIn(true);
 
