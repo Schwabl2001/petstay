@@ -79,7 +79,7 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
         let finalImageUrl = imageUrl;
         if (imageFile) {
             finalImageUrl = await uploadImage(imageFile);
-            setImageUrl(finalImageUrl); 
+            setImageUrl(finalImageUrl);
         }
         onSubmit({ petName, petTypeId, breedId, customBreed, traits, startDate, endDate, location, image: finalImageUrl });
     }
@@ -131,15 +131,17 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
                 </select>
             </div>
 
-            <div className="field">
-                <label>Eigene Rasse</label>
-                <input
-                    className="input"
-                    placeholder="z.B. Labradoodle"
-                    value={customBreed}
-                    onChange={(e) => setCustomBreed(e.target.value)}  // ← setCustomBreed verwendet
-                />
-            </div>
+            {breedId === null && (
+                <div className="field">
+                    <label>Eigene Rasse</label>
+                    <input
+                        className="input"
+                        placeholder="z.B. Labradoodle"
+                        value={customBreed}
+                        onChange={(e) => setCustomBreed(e.target.value)}
+                    />
+                </div>
+            )}
 
             <div className="field">
                 <label>Beschreibung</label>
