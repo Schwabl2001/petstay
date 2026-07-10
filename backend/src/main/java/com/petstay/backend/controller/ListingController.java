@@ -1,6 +1,7 @@
 package com.petstay.backend.controller;
 
 import com.petstay.backend.dto.request.CreateListingDTO;
+import com.petstay.backend.dto.request.UpdateListingDTO;
 import com.petstay.backend.dto.response.ListingResponseDTO;
 import com.petstay.backend.service.ListingService;
 import lombok.RequiredArgsConstructor;
@@ -40,7 +41,7 @@ public class ListingController {
     }
 
     @PutMapping("/{listingId}")
-    public ResponseEntity<ListingResponseDTO> updateListing(@PathVariable int listingId, @RequestBody CreateListingDTO dto) {
+    public ResponseEntity<ListingResponseDTO> updateListing(@PathVariable int listingId, @RequestBody UpdateListingDTO dto) {
         return ResponseEntity.ok(listingService.updateListing(listingId, dto));
     }
 

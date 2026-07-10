@@ -36,7 +36,7 @@ export default function MyListings({ currentUser }: Props) {
                 createdDate: new Date().toISOString().split("T")[0],
                 active: true,
                 closed: false,
-                image: null,
+                //image: null,
                 ownerId: Number(currentUser.id),
                 traits: data.traits ? data.traits.split(",").map(t => t.trim()) : [],
             }),
@@ -79,6 +79,7 @@ export default function MyListings({ currentUser }: Props) {
                                 startDate: String(listing.startDate),
                                 endDate: String(listing.endDate),
                                 location: listing.location,
+                                image: listing.image ?? "",
                             }}
                         />
                     ) : (

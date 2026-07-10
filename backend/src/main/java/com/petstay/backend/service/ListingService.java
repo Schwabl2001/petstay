@@ -1,6 +1,7 @@
 package com.petstay.backend.service;
 
 import com.petstay.backend.dto.request.CreateListingDTO;
+import com.petstay.backend.dto.request.UpdateListingDTO;
 import com.petstay.backend.dto.response.ListingResponseDTO;
 import com.petstay.backend.dto.response.PetTypeResponseDTO;
 import com.petstay.backend.dto.response.UserResponseDTO;
@@ -83,7 +84,7 @@ public class ListingService {
                 .toList();
     }
 
-    public ListingResponseDTO updateListing(int listingId, CreateListingDTO dto) {
+    public ListingResponseDTO updateListing(int listingId, UpdateListingDTO dto) {
         Listing listing = listingRepository.findById(listingId)
                 .orElseThrow(() -> new EntityNotFoundException("Listing nicht gefunden"));
 
