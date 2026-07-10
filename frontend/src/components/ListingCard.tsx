@@ -19,9 +19,10 @@ export default function ListingCard({ listing, currentUser, onBook, isBooked }: 
 
         <h3>
           {listing.petName}
-          <p className="text-muted">{listing.traits}</p>
-          {listing.petType.type}
         </h3>
+        <p className="text-muted">
+          Tierart: {listing.petType.type}</p>
+
 
         {listing.breed && (
           <p className="text-muted">Rasse: {listing.breed.name}</p>
@@ -54,7 +55,7 @@ export default function ListingCard({ listing, currentUser, onBook, isBooked }: 
         <p className="text-muted">
           Von: {listing.startDate}
         </p>
-        <p>
+        <p className="text-muted">
           Bis: {listing.endDate}
         </p>
 
