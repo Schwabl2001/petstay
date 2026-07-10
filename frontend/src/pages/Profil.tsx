@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { User } from "../types/Index";
+import "./Profil.css";
 
 interface Props {
   currentUser: User | null;
@@ -10,123 +11,166 @@ export default function Profile({ currentUser, setCurrentUser }: Props) {
 
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<User | null>(currentUser);
-  const [profilBildUrl, setProfilBildUrl] = useState(currentUser?.profileImageUrl || "");
-  const [bildVorschau, setBildVorschau] = useState(currentUser?.profileImageUrl || "");
+  const [profilBildUrl, setProfilBildUrl] = useState(
+    currentUser?.profilePicture || ""
+  );
+  const [bildVorschau, setBildVorschau] = useState(
+    currentUser?.profilePicture || ""
+  );
 
   if (!currentUser) {
     return <p>Kein User eingeloggt.</p>;
   }
 
-  function handleBildAuswahl(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handleBildAuswahl(e: React.ChangeEvent<HTMLInputElement>) {
     const datei = e.target.files?.[0];
     if (!datei) return;
+    const lokaleVorschau = URL.createObjectURL(datei);
+    setBildVorschau(lokaleVorschau);
 
-    // Bild lokal als Vorschau anzeigen (Base64)
-    const reader = new FileReader();
-    reader.onload = () => {
-      const base64 = reader.result as string;
-      setBildVorschau(base64);
-      setProfilBildUrl(base64);
-    };
-    reader.readAsDataURL(datei);
+    try {
+      const formData = new FormData();
+      formData.append("file", datei);
 
-    // TODO: später Bild ans Backend hochladen
-    // const formData = new FormData();
-    // formData.append("image", datei);
-    // await fetch(`${BASE_URL}/user/${currentUser.id}/image`, {
-    //   method: "POST",
-    //   headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-    //   body: formData
-    // });
+      const response = await fetch(
+        "http://localhost:8080/api/files/upload",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+          body: formData,
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Upload fehlgeschlagen");
+      }
+
+      const imageUrl = await response.text();
+      setProfilBildUrl(imageUrl);
+    } catch (error) {
+      console.error(error);
+      alert("Bild konnte nicht hochgeladen werden.");
+    }
   }
 
-  async function saveProfile(e: React.FormEvent<HTMLFormElement>) {
+  async function saveProfile(e: React.FormEvent) {
     e.preventDefault();
-    if (!draft) return;
+
+    if (!currentUser || !draft) return;
+
+    const user = currentUser;
 
     const updatedUser = {
-      ...draft,
-      profileImageUrl: profilBildUrl || undefined
+        firstName: draft.firstName,
+        lastName: draft.lastName,
+        username: draft.username,
+        profilePicture: profilBildUrl,
     };
 
-    // TODO: PUT /api/user/{id} ans Backend senden
-    setCurrentUser(updatedUser);
-    setEditing(false);
-  }
+    try {
+        const response = await fetch(
+            `http://localhost:8080/api/users/${user.id}`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${localStorage.getItem("token")}`,
+                },
+                body: JSON.stringify(updatedUser),
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Profil speichern fehlgeschlagen");
+        }
+
+        const savedUser = await response.json();
+
+        setCurrentUser({
+            id: user.id,
+            name: user.name,
+            username: savedUser.username,
+            firstName: savedUser.firstName,
+            lastName: savedUser.lastName,
+            email: user.email,
+            role: user.role,
+            status: user.status,
+            profilePicture: savedUser.profilePicture
+        });
+
+        setEditing(false);
+
+    } catch (error) {
+        console.error(error);
+        alert("Profil konnte nicht gespeichert werden");
+    }
+}
 
   return (
-    <div className="page container">
-      <h1>Mein Profil</h1>
-
+    <div className="container section">
       {!editing ? (
         <div className="card profile-card">
-
-          <div className="profile-card__avatar">
-            {currentUser.profileImageUrl ? (
+          <div className="profile-card__avatar-large">
+            {currentUser.profilePicture ? (
               <img
-                src={currentUser.profileImageUrl}
-                alt="Profilbild"
-                style={{ width: "88px", height: "88px", borderRadius: "50%", objectFit: "cover" }}
+                src={currentUser.profilePicture}
+                alt="Profil"
               />
             ) : (
               "🐾"
             )}
+
           </div>
-
-          <h2 style={{ margin: "0.5rem 0 0.1rem" }}>
-            {currentUser.firstName} {currentUser.lastName}
-          </h2>
-
-          <p className="text-muted" style={{ margin: "0 0 0.25rem" }}>
+          <h2 className="profile-username">
             {currentUser.username}
+          </h2>
+          <p>
+            {currentUser.firstName} {currentUser.lastName}
           </p>
 
           <button
             className="btn btn-primary btn-block"
-            style={{ marginTop: "1.5rem" }}
-            onClick={() => { setDraft(currentUser); setEditing(true); }}
+            onClick={() => {
+              setDraft(currentUser);
+              setBildVorschau(
+                currentUser.profilePicture || ""
+              );
+              setProfilBildUrl(
+                currentUser.profilePicture || ""
+              );
+              setEditing(true);
+            }}
           >
             Profil bearbeiten
           </button>
         </div>
-
       ) : (
         <div className="card profile-card">
-          <form onSubmit={saveProfile} className="profile-card__edit">
-
-            {/* Profilbild Upload */}
-            <div className="field">
-              <label>Profilbild</label>
-
-              <div style={{ display: "flex", alignItems: "center", gap: "1rem", marginBottom: "0.5rem" }}>
-                <div style={{
-                  width: "64px", height: "64px", borderRadius: "50%",
-                  background: "var(--color-surface-alt)",
-                  overflow: "hidden", display: "flex", alignItems: "center",
-                  justifyContent: "center", fontSize: "1.5rem", flexShrink: 0
-                }}>
-                  {bildVorschau ? (
-                    <img src={bildVorschau} alt="Vorschau"
-                      style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                  ) : "🐾"}
-                </div>
-
-                <label style={{
-                  cursor: "pointer", padding: "0.5rem 1rem",
-                  background: "var(--color-surface-alt)",
-                  border: "1.5px solid var(--color-border)",
-                  borderRadius: "var(--radius-pill)", fontSize: "0.9rem",
-                  fontWeight: 600, color: "var(--color-primary)"
-                }}>
-                  Bild auswählen
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleBildAuswahl}
-                    style={{ display: "none" }}
+          <form onSubmit={saveProfile}>
+            <div className="profile-edit-image">
+              <div className="profile-card__avatar-edit">
+                {bildVorschau ? (
+                  <img
+                    src={bildVorschau}
+                    alt="Vorschau"
                   />
-                </label>
+                ) : (
+                  "🐾"
+                )}
               </div>
+
+              <label className="btn btn-outline">
+                Bild auswählen
+                <input
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={handleBildAuswahl}
+                />
+
+              </label>
             </div>
 
             <div className="field">
@@ -134,7 +178,9 @@ export default function Profile({ currentUser, setCurrentUser }: Props) {
               <input
                 className="input"
                 value={draft?.firstName || ""}
-                onChange={(e) => setDraft({ ...draft!, firstName: e.target.value })}
+                onChange={(e) =>
+                  setDraft({...draft!, firstName: e.target.value})
+                }
               />
             </div>
 
@@ -143,7 +189,9 @@ export default function Profile({ currentUser, setCurrentUser }: Props) {
               <input
                 className="input"
                 value={draft?.lastName || ""}
-                onChange={(e) => setDraft({ ...draft!, lastName: e.target.value })}
+                onChange={(e) =>
+                  setDraft({...draft!, lastName: e.target.value})
+                }
               />
             </div>
 
@@ -152,23 +200,28 @@ export default function Profile({ currentUser, setCurrentUser }: Props) {
               <input
                 className="input"
                 value={draft?.username || ""}
-                onChange={(e) => setDraft({ ...draft!, username: e.target.value })}
+                onChange={(e) =>
+                  setDraft({...draft!, username: e.target.value})
+                }
               />
             </div>
 
             <div className="profile-card__actions">
-              <button type="submit" className="btn btn-primary btn-block">
+              <button
+                type="submit"
+                className="btn btn-primary"
+              >
                 Speichern
               </button>
+
               <button
                 type="button"
-                className="btn btn-outline btn-block"
+                className="btn btn-outline"
                 onClick={() => setEditing(false)}
               >
                 Abbrechen
               </button>
             </div>
-
           </form>
         </div>
       )}

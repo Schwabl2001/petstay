@@ -4,7 +4,7 @@ import logo from "../assets/logo-klein_transparent.png";
 
 interface User {
   role: string;
-  profileImageUrl?: string;
+  profilePicture?: string;
   firstName?: string;
   username?: string;
 }
@@ -128,14 +128,14 @@ export default function NavBar({ loggedIn, currentUser, onLogout }: Props) {
                   className="navbar__dropdown-item"
                   onClick={() => setRequestsOpen(false)}
                 >
-                  Meine Anfragen
+                  Gesendete
                 </NavLink>
                 <NavLink
                   to="/received-bookings"
                   className="navbar__dropdown-item"
                   onClick={() => setRequestsOpen(false)}
                 >
-                  Erhaltene Anfragen
+                  Erhaltene
                 </NavLink>
               </div>
             )}
@@ -163,14 +163,14 @@ export default function NavBar({ loggedIn, currentUser, onLogout }: Props) {
                   className="navbar__dropdown-item"
                   onClick={() => setListingsOpen(false)}
                 >
-                  Anzeige aufgeben
+                  Aufgeben
                 </NavLink>
                 <NavLink
                   to="/myListings"
                   className="navbar__dropdown-item"
                   onClick={() => setListingsOpen(false)}
                 >
-                  Eigene Anzeigen
+                  Verwalten
                 </NavLink>
               </div>
 
@@ -220,9 +220,9 @@ export default function NavBar({ loggedIn, currentUser, onLogout }: Props) {
               }}
             >
 
-              {currentUser?.profileImageUrl ? (
+              {currentUser?.profilePicture ? (
                 <img
-                  src={currentUser.profileImageUrl}
+                  src={currentUser.profilePicture}
                   alt="Profil"
                   className="navbar__avatar-img"
                 />
