@@ -1,7 +1,6 @@
 package com.petstay.backend.service;
 
 import com.petstay.backend.dto.request.CreateListingDTO;
-import com.petstay.backend.dto.request.UpdateListingDTO;
 import com.petstay.backend.dto.response.ListingResponseDTO;
 import com.petstay.backend.dto.response.PetTypeResponseDTO;
 import com.petstay.backend.dto.response.UserResponseDTO;
@@ -85,7 +84,7 @@ public class ListingService {
                 .toList();
     }
 
-    public ListingResponseDTO updateListing(int listingId, UpdateListingDTO dto) {
+    public ListingResponseDTO updateListing(int listingId, CreateListingDTO dto) {
         Listing listing = listingRepository.findById(listingId)
                 .orElseThrow(() -> new EntityNotFoundException("Listing nicht gefunden"));
 
@@ -134,6 +133,18 @@ public class ListingService {
                 .toList();
     }
 
+    /** Admin: Listing schnell aktivieren/deaktivieren oder als abgeschlossen markieren,
+     *  ohne den kompletten Update-DTO mit allen Pflichtfeldern schicken zu müssen. */
+    public ListingResponseDTO setListingStatus(int listingId, boolean active, boolean closed) {
+        Listing listing = listingRepository.findById(listingId)
+                .orElseThrow(() -> new EntityNotFoundException("Listing nicht gefunden"));
+
+        listing.setActive(active);
+        listing.setClosed(closed);
+
+        return convertListingToDto(listingRepository.save(listing));
+    }
+
 
     private ListingResponseDTO convertListingToDto(Listing listing) {
         return new ListingResponseDTO(
@@ -162,7 +173,8 @@ public class ListingService {
                 user.getEmail(),
                 user.getUsername(),
                 user.getProfilePicture(),
-                user.getUserRole()
+                user.getUserRole(),
+                user.isEnabled()
         );
     }
 
