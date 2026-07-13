@@ -17,6 +17,7 @@ import Messages from './pages/Messages'
 import MyListings from './pages/MyListings'
 import ReceivedBookings from './pages/ReceivedBooking'
 import SentBookings from './pages/BookingRequest'
+import UserProfile from './pages/UserProfile'
 
 
 export default function App() {
@@ -118,6 +119,12 @@ export default function App() {
         <Route path="profil" element={
           <ProtectedRoute loggedIn={loggedIn}>
             <Profile currentUser={currentUser} setCurrentUser={setCurrentUser} />
+          </ProtectedRoute>
+        } />
+
+        <Route path="users/:userId" element={
+          <ProtectedRoute loggedIn={loggedIn}>
+            <UserProfile />
           </ProtectedRoute>
         } />
 

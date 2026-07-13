@@ -14,6 +14,7 @@ import com.petstay.backend.repositories.BreedRepository;
 import com.petstay.backend.repositories.ListingRepository;
 import com.petstay.backend.repositories.PetTypeRepository;
 import com.petstay.backend.repositories.UserCrudRepository;
+import com.petstay.backend.exceptions.InvalidDateRangeException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -61,10 +62,10 @@ public class ListingService {
                 .build();
 
         if (dto.getStartDate().isBefore(LocalDate.now())) {
-            throw new RuntimeException("Startdatum darf nicht in der Vergangenheit liegen!");
+            throw new InvalidDateRangeException("Startdatum darf nicht in der Vergangenheit liegen!");
         }
         if (dto.getEndDate().isBefore(dto.getStartDate())) {
-            throw new RuntimeException("Enddatum muss nach dem Startdatum liegen!");
+            throw new InvalidDateRangeException("Enddatum muss nach dem Startdatum liegen!");
         }
 
         return convertListingToDto(listingRepository.save(listing));
@@ -183,10 +184,10 @@ public class ListingService {
 
     public List<ListingResponseDTO> filterListings(Integer petTypeId, Integer breedId, String location, LocalDate startDate, LocalDate endDate) {
         if (startDate != null && startDate.isBefore(LocalDate.now())) {
-            throw new RuntimeException("Startdatum darf nicht in der Vergangenheit liegen!");
+            throw new InvalidDateRangeException("Startdatum darf nicht in der Vergangenheit liegen!");
         }
         if (startDate != null && endDate != null && endDate.isBefore(startDate)) {
-            throw new RuntimeException("Enddatum muss nach dem Startdatum liegen!");
+            throw new InvalidDateRangeException("Enddatum muss nach dem Startdatum liegen!");
         }
 
         return listingRepository.filterListings(petTypeId, breedId, location, startDate, endDate)

@@ -1,8 +1,6 @@
 import { useState, useEffect } from "react";
 import type { User, BookingRequest } from "../types/Index";
-
-
-
+import ReviewModal from "../components/ReviewModal";
 
 interface Props {
     currentUser: User | null;
@@ -10,10 +8,10 @@ interface Props {
 
 export default function ReceivedBookings({ currentUser }: Props) {
 
-    //console.log("currentUser:", currentUser);
-
     const [bookings, setBookings] = useState<BookingRequest[]>([]);
     const [error, setError] = useState("");
+    const [reviewTarget, setReviewTarget] = useState<BookingRequest | null>(null);
+    const [reviewedBookingIds, setReviewedBookingIds] = useState<number[]>([]);
 
     useEffect(() => {
         if (!currentUser) return;
@@ -58,6 +56,19 @@ export default function ReceivedBookings({ currentUser }: Props) {
         console.error(err);
         setError("Fehler beim Ablehnen der Anfrage.");  // ← hier
     }
+    }
+
+    // Betreuung gilt als abgeschlossen, wenn die Buchung angenommen wurde
+    // und das Enddatum in der Vergangenheit liegt
+    function isCompleted(booking: BookingRequest) {
+        return booking.bookingStatus === "ACCEPTED" && new Date(booking.endDate) < new Date();
+    }
+
+    function handleReviewSuccess() {
+        if (reviewTarget) {
+            setReviewedBookingIds(prev => [...prev, reviewTarget.bookingRequestId]);
+        }
+        setReviewTarget(null);
     }
 
     return (
@@ -108,10 +119,36 @@ export default function ReceivedBookings({ currentUser }: Props) {
                         <p style={{ color: "red", marginTop: "0.5rem" }}>❌ Abgelehnt</p>
                     )}
 
+                    {isCompleted(booking) && (
+                        reviewedBookingIds.includes(booking.bookingRequestId) ? (
+                            <p style={{ color: "var(--color-primary)", marginTop: "0.5rem" }}>
+                                ⭐ Danke für deine Bewertung!
+                            </p>
+                        ) : (
+                            <button
+                                className="btn btn-primary"
+                                style={{ marginTop: "0.75rem" }}
+                                onClick={() => setReviewTarget(booking)}
+                            >
+                                Bewertung abgeben
+                            </button>
+                        )
+                    )}
+
                 </div>
             ))}
 
             {error && <p className="text-error">{error}</p>}
+
+            {reviewTarget && currentUser && (
+                <ReviewModal
+                    authorId={Number(currentUser.id)}
+                    recipientId={reviewTarget.requester.userId}
+                    recipientName={`${reviewTarget.requester.firstName} ${reviewTarget.requester.lastName}`}
+                    onClose={() => setReviewTarget(null)}
+                    onSuccess={handleReviewSuccess}
+                />
+            )}
         </div>
     );
 }

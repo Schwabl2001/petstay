@@ -21,15 +21,14 @@ public class ReviewController {
 
 
     @PostMapping
-    public ResponseEntity<?> createReview(@RequestBody CreateReviewDTO dto) {
-        try {
-            ReviewResponseDTO response = reviewService.createReview(dto);
-            return new ResponseEntity<>(response, HttpStatus.CREATED);
-        } catch (EntityNotFoundException e) {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
-        } catch (Exception e) {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
-        }
+    public ResponseEntity<ReviewResponseDTO> createReview(@RequestBody CreateReviewDTO dto) {
+        ReviewResponseDTO response = reviewService.createReview(dto);
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
+    }
+
+    @GetMapping("/{reviewId}")
+    public ResponseEntity<ReviewResponseDTO> getReviewById(@PathVariable("reviewId") int reviewId) {
+        return ResponseEntity.ok(reviewService.getReviewById(reviewId));
     }
 
     @GetMapping("/user/{userId}")
