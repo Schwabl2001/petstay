@@ -71,4 +71,26 @@ public class BookingRequestController {
         return ResponseEntity.ok(bookingRequestService.getRequestsReceivedByUser(ownerId));
     }
 
+    //Admin: alle Buchungen
+    @GetMapping
+    public ResponseEntity<List<BookingResponseDTO>> getAllBookings() {
+        return ResponseEntity.ok(bookingRequestService.getAllBookingRequests());
+    }
+
+    //Admin: Buchung löschen
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteBooking(@PathVariable("id") int bookingRequestId) {
+        try {
+            bookingRequestService.deleteBookingRequest(bookingRequestId);
+            return ResponseEntity.ok("Buchung erfolgreich gelöscht");
+        } catch (EntityNotFoundException e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+        } catch (Exception e) {
+            return new ResponseEntity<>(
+                    "Buchung konnte nicht gelöscht werden: " + e.getMessage(),
+                    HttpStatus.BAD_REQUEST
+            );
+        }
+    }
+
 }
