@@ -47,7 +47,7 @@ public class AdminSeeder {
 
             userRepository.save(admin);
             System.out.println("[AdminSeeder] Admin-User angelegt: " + adminEmail
-                    + " / Username: " + adminUsername);
+                    + " || Passwort: 1234!");
         };
     }
 }
