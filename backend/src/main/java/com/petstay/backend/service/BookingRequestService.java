@@ -112,10 +112,11 @@ public class BookingRequestService {
                 user.getUserId(),
                 user.getFirstName(),
                 user.getLastName(),
-                user.getUsername(),
                 user.getEmail(),
+                user.getUsername(),
                 user.getProfilePicture(),
-                user.getUserRole()
+                user.getUserRole(),
+                user.isEnabled()
         );
     }
 
@@ -204,4 +205,3 @@ public class BookingRequestService {
         );
     }
 }
-

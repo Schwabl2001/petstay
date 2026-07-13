@@ -6,10 +6,13 @@ import com.petstay.backend.dto.request.SetEnabledDTO;
 import com.petstay.backend.dto.request.UpdateUserDTO;
 import com.petstay.backend.dto.response.UserResponseDTO;
 import com.petstay.backend.service.UserService;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -21,7 +24,7 @@ public class UserController {
     private final UserService userService;
 
     @PostMapping
-    public ResponseEntity<UserResponseDTO> createUser(@RequestBody CreateUserDTO createUserDTO) {
+    public ResponseEntity<UserResponseDTO> createUser(@Valid @RequestBody CreateUserDTO createUserDTO) {
         return new ResponseEntity<>(userService.createUser(createUserDTO), HttpStatus.CREATED);
     }
 
@@ -36,25 +39,48 @@ public class UserController {
     }
 
     @PutMapping("/{userId}")
-    public ResponseEntity<UserResponseDTO> updateUser(@PathVariable int userId, @RequestBody UpdateUserDTO updateUserDTO) {
+    public ResponseEntity<UserResponseDTO> updateUser(@PathVariable int userId, @Valid @RequestBody UpdateUserDTO updateUserDTO) {
         return ResponseEntity.ok(userService.updateUserProfile(userId, updateUserDTO));
     }
 
     @DeleteMapping("/{userId}")
     public ResponseEntity<String> deleteUser(@PathVariable int userId) {
-        userService.deleteUser(userId);
-        return ResponseEntity.ok("User erfolgreich gelöscht");
+        try {
+            userService.deleteUser(userId);
+            return ResponseEntity.ok("User erfolgreich gelöscht");
+        } catch (EntityNotFoundException e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+        } catch (DataIntegrityViolationException e) {
+            return new ResponseEntity<>(
+                    "User kann nicht gelöscht werden, da noch Listings, Buchungen oder Bewertungen mit ihm verknüpft sind. Nutze stattdessen 'Sperren'.",
+                    HttpStatus.CONFLICT
+            );
+        } catch (Exception e) {
+            return new ResponseEntity<>("User konnte nicht gelöscht werden: " + e.getMessage(), HttpStatus.BAD_REQUEST);
+        }
     }
 
-    //Admin: Rolle eines Users ändern
+    //Admin: Rolle eines Users ändern.
     @PatchMapping("/{userId}/role")
-    public ResponseEntity<UserResponseDTO> changeRole(@PathVariable int userId, @RequestBody ChangeRoleDTO dto) {
-        return ResponseEntity.ok(userService.changeUserRole(userId, dto.getRole()));
+    public ResponseEntity<?> changeRole(@PathVariable int userId, @RequestBody ChangeRoleDTO dto) {
+        try {
+            return ResponseEntity.ok(userService.changeUserRole(userId, dto.getRole()));
+        } catch (EntityNotFoundException e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+        } catch (Exception e) {
+            return new ResponseEntity<>("Rolle konnte nicht geändert werden: " + e.getMessage(), HttpStatus.BAD_REQUEST);
+        }
     }
 
-    //Admin: User sperren/aktivieren
+    //Admin: User sperren/aktivieren.
     @PatchMapping("/{userId}/status")
-    public ResponseEntity<UserResponseDTO> setEnabled(@PathVariable int userId, @RequestBody SetEnabledDTO dto) {
-        return ResponseEntity.ok(userService.setUserEnabled(userId, dto.isEnabled()));
+    public ResponseEntity<?> setEnabled(@PathVariable int userId, @RequestBody SetEnabledDTO dto) {
+        try {
+            return ResponseEntity.ok(userService.setUserEnabled(userId, dto.isEnabled()));
+        } catch (EntityNotFoundException e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+        } catch (Exception e) {
+            return new ResponseEntity<>("Status konnte nicht geändert werden: " + e.getMessage(), HttpStatus.BAD_REQUEST);
+        }
     }
 }

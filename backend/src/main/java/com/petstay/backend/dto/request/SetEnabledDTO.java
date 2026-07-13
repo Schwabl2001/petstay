@@ -9,6 +9,6 @@ import lombok.Setter;
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
-public class SetEnableDTO {
+public class SetEnabledDTO {
     private boolean enabled;
 }
