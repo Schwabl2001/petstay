@@ -7,6 +7,38 @@ interface Props {
     setCurrentUser: (user: User) => void;
 }
 
+type FieldErrors = Partial<Record<"username" | "firstName" | "lastName" | "email" | "password", string>>;
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Spiegelt exakt die Regeln aus RegisterDTO.java (Bean Validation) wider. */
+function validateField(field: keyof FieldErrors, value: string): string | undefined {
+    switch (field) {
+        case "username":
+            if (!value.trim()) return "Username darf nicht leer sein";
+            return undefined;
+        case "firstName":
+            if (!value.trim()) return "Vorname darf nicht leer sein";
+            return undefined;
+        case "lastName":
+            if (!value.trim()) return "Nachname darf nicht leer sein";
+            return undefined;
+        case "email":
+            if (!value.trim()) return "E-Mail darf nicht leer sein";
+            if (!EMAIL_REGEX.test(value)) return "Bitte eine gültige E-Mail-Adresse angeben";
+            return undefined;
+        case "password":
+            if (!value) return "Passwort darf nicht leer sein";
+            if (value.length < 8) return "Passwort muss mindestens 8 Zeichen lang sein";
+            if (!/[a-z]/.test(value) || !/[A-Z]/.test(value) || !/\d/.test(value)) {
+                return "Passwort muss mindestens einen Großbuchstaben, einen Kleinbuchstaben und eine Zahl enthalten";
+            }
+            return undefined;
+        default:
+            return undefined;
+    }
+}
+
 export default function Register({ setLoggedIn, setCurrentUser }: Props) {
 
     const [username, setUsername] = useState("");
@@ -14,48 +46,80 @@ export default function Register({ setLoggedIn, setCurrentUser }: Props) {
     const [lastName, setLastName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+    const [formError, setFormError] = useState("");
     const navigate = useNavigate();
 
+    const values: Record<keyof FieldErrors, string> = { username, firstName, lastName, email, password };
+
+    /** Einzelnes Feld validieren, sobald der User es verlässt (onBlur) — nicht schon bei jedem Tastendruck. */
+    const handleBlur = (field: keyof FieldErrors) => {
+        const message = validateField(field, values[field]);
+        setFieldErrors((prev) => ({ ...prev, [field]: message }));
+    };
 
     async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+        e.preventDefault();
+        setFormError("");
 
-    try {
-        const response = await fetch("http://localhost:8080/api/auth/register", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ username, firstName, lastName, email, password }),
+        // Vor dem Absenden alle Felder validieren, nicht nur die schon berührten.
+        const nextErrors: FieldErrors = {};
+        (Object.keys(values) as (keyof FieldErrors)[]).forEach((field) => {
+            const message = validateField(field, values[field]);
+            if (message) nextErrors[field] = message;
         });
+        setFieldErrors(nextErrors);
 
-        if (!response.ok) {
-            const message = await response.text();
-            throw new Error(message || "Registrierung fehlgeschlagen");
+        if (Object.keys(nextErrors).length > 0) {
+            return; // Erst gar nicht ans Backend schicken, wenn's clientseitig schon hakt.
         }
 
-        const authDTO = await response.json(); // authDTO: { token, userId, username, email, userRole }
+        try {
+            const response = await fetch("http://localhost:8080/api/auth/register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, firstName, lastName, email, password }),
+            });
 
-        localStorage.setItem("token", authDTO.token);
+            if (!response.ok) {
+                // Der ValidationExceptionHandler im Backend liefert bei 400 ein
+                // { feldname: meldung }-JSON — das versuchen wir zuerst zu lesen.
+                const contentType = response.headers.get("content-type") ?? "";
+                if (contentType.includes("application/json")) {
+                    const backendErrors = await response.json();
+                    if (backendErrors && typeof backendErrors === "object") {
+                        setFieldErrors(backendErrors);
+                        return;
+                    }
+                }
+                const message = await response.text();
+                throw new Error(message || "Registrierung fehlgeschlagen");
+            }
 
-        setCurrentUser({
-            id: String(authDTO.userId),
-            name: authDTO.username,
-            username: authDTO.username,
-            firstName: firstName,
-            lastName: lastName,
-            email: authDTO.email,
-            role: authDTO.userRole,
-            status: "ACTIVE",
-        });
-        setLoggedIn(true);
-        navigate("/home");
+            const authDTO = await response.json(); // authDTO: { token, userId, username, email, userRole }
 
-    } catch (error) {
-        console.error(error);
-        // hier z.B. Fehlermeldung im UI anzeigen
+            localStorage.setItem("token", authDTO.token);
+
+            setCurrentUser({
+                id: String(authDTO.userId),
+                name: authDTO.username,
+                username: authDTO.username,
+                firstName: firstName,
+                lastName: lastName,
+                email: authDTO.email,
+                role: authDTO.userRole,
+                status: "ACTIVE",
+            });
+            setLoggedIn(true);
+            navigate("/home");
+
+        } catch (err) {
+            console.error(err);
+            setFormError(err instanceof Error ? err.message : "Registrierung fehlgeschlagen.");
+        }
     }
-}
 
- 
+
     return (
         <div className="page container">
             <div className="auth-card card">
@@ -65,7 +129,9 @@ export default function Register({ setLoggedIn, setCurrentUser }: Props) {
                     Werde Teil der PetStay-Community
                 </p>
 
-                <form onSubmit={handleSubmit}>
+                {formError && <p className="text-error text-center">{formError}</p>}
+
+                <form onSubmit={handleSubmit} noValidate>
 
                     <div className="field">
                         <label>Username</label>
@@ -74,8 +140,9 @@ export default function Register({ setLoggedIn, setCurrentUser }: Props) {
                             placeholder="Benutzername"
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
-                            required
+                            onBlur={() => handleBlur("username")}
                         />
+                        {fieldErrors.username && <p className="field-error">{fieldErrors.username}</p>}
                     </div>
 
                      <div className="field">
@@ -85,8 +152,9 @@ export default function Register({ setLoggedIn, setCurrentUser }: Props) {
                             placeholder="Vorname"
                             value={firstName}
                             onChange={(e) => setFirstName(e.target.value)}
-                            required
+                            onBlur={() => handleBlur("firstName")}
                         />
+                        {fieldErrors.firstName && <p className="field-error">{fieldErrors.firstName}</p>}
                     </div>
 
                     <div className="field">
@@ -96,8 +164,9 @@ export default function Register({ setLoggedIn, setCurrentUser }: Props) {
                             placeholder="Nachname"
                             value={lastName}
                             onChange={(e) => setLastName(e.target.value)}
-                            required
+                            onBlur={() => handleBlur("lastName")}
                         />
+                        {fieldErrors.lastName && <p className="field-error">{fieldErrors.lastName}</p>}
                     </div>
 
                     <div className="field">
@@ -108,8 +177,9 @@ export default function Register({ setLoggedIn, setCurrentUser }: Props) {
                             placeholder="du@beispiel.com"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            required
+                            onBlur={() => handleBlur("email")}
                         />
+                        {fieldErrors.email && <p className="field-error">{fieldErrors.email}</p>}
                     </div>
 
                     <div className="field">
@@ -120,8 +190,15 @@ export default function Register({ setLoggedIn, setCurrentUser }: Props) {
                             placeholder="••••••••"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            required
+                            onBlur={() => handleBlur("password")}
                         />
+                        {fieldErrors.password ? (
+                            <p className="field-error">{fieldErrors.password}</p>
+                        ) : (
+                            <p className="text-muted" style={{ fontSize: "0.8rem", margin: "0.2rem 0 0" }}>
+                                Mind. 8 Zeichen, Groß-/Kleinbuchstabe und eine Zahl.
+                            </p>
+                        )}
                     </div>
 
                     <button type="submit" className="btn btn-primary btn-block">

@@ -20,6 +20,7 @@ public class UserResponseDTO {
     private String username;
     private String profilePicture;
     private UserRole userRole;
+    private boolean enabled;
 }
 
 

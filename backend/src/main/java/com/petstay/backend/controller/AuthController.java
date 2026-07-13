@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -31,7 +33,7 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginDTO loginDTO) {
+    public ResponseEntity<?> login(@Valid @RequestBody LoginDTO loginDTO) {
         try {
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
@@ -41,7 +43,9 @@ public class AuthController {
             );
 
             User user = userService.getUserByUsernameOrEmail(loginDTO);
+
             String token = tokenService.generateToken(user);
+
             AuthDTO authDTO = AuthDTO.builder()
                     .token(token)
                     .userId(user.getUserId())
@@ -55,6 +59,8 @@ public class AuthController {
 
             return new ResponseEntity<>(authDTO, HttpStatus.OK);
 
+        } catch (DisabledException e) {
+            return new ResponseEntity<>("Dieses Konto wurde gesperrt.", HttpStatus.FORBIDDEN);
         } catch (BadCredentialsException | UsernameNotFoundException e) {
             return new ResponseEntity<>("Ungültige Anmeldedaten.", HttpStatus.UNAUTHORIZED);
         } catch (Exception e) {
@@ -63,7 +69,7 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody RegisterDTO registerDTO) {
+    public ResponseEntity<?> register(@Valid @RequestBody RegisterDTO registerDTO) {
         try {
             AuthDTO authDTO = userService.register(registerDTO);
             return new ResponseEntity<>(authDTO, HttpStatus.CREATED);
@@ -74,6 +80,7 @@ public class AuthController {
             return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
         }
     }
+
 
     @GetMapping("/me")
     public ResponseEntity<?> me(@AuthenticationPrincipal User user) {
