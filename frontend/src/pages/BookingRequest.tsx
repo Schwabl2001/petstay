@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import type {User, BookingRequest} from "../types/Index";
+import type { User, BookingRequest } from "../types/Index";
+import BookingCard from "../components/BookingCard";
 
 
 
@@ -37,26 +38,8 @@ export default function SentBookings({ currentUser }: Props) {
             )}
 
             {bookings.map(booking => (
-                <div key={booking.bookingRequestId} className="card" style={{ marginBottom: "1rem" }}>
-
-                    <h3>{booking.listing.petName}</h3>
-                    <p className="text-muted">Tierart: {booking.listing.petType.type}</p>
-                    <p className="text-muted">Ort: {booking.listing.location}</p>
-                    <p className="text-muted">Von: {booking.startDate} Bis: {booking.endDate}</p>
-                    <p className="text-muted">Anzeige von: {booking.listing.owner.username}</p>
-
-                    <p className="text-muted">
-                        Status: <strong>
-                            {booking.bookingStatus === "PENDING" && "⏳ Ausstehend"}
-                            {booking.bookingStatus === "ACCEPTED" && "✅ Angenommen"}
-                            {booking.bookingStatus === "REJECTED" && "❌ Abgelehnt"}
-                            {booking.bookingStatus === "COMPLETED" && "🏁 Abgeschlossen"}
-                            {booking.bookingStatus === "CANCELED" && "🚫 Storniert"}
-                        </strong>
-                    </p>
-
-                </div>
-            ))}
+    <BookingCard key={booking.bookingRequestId} booking={booking} />
+))}
         </div>
     );
 }

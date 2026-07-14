@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
 import type { User, BookingRequest } from "../types/Index";
 import ReviewModal from "../components/ReviewModal";
+import BookingCard from "../components/BookingCard";
+
 
 interface Props {
     currentUser: User | null;
@@ -80,68 +81,63 @@ export default function ReceivedBookings({ currentUser }: Props) {
                 <p className="text-muted">Keine Buchungsanfragen vorhanden.</p>
             )}
 
-            {bookings.map(booking => (
-                <div key={booking.bookingRequestId} className="card" style={{ marginBottom: "1rem" }}>
+           
+        {bookings.map(booking => (
+            <BookingCard
+                key={booking.bookingRequestId}
+                booking={booking}
+                actions={
+            <>
+                {booking.bookingStatus === "PENDING" && (
+                    <div className="flex gap-sm" style={{ marginTop: "1rem" }}>
+                        <button
+                            className="btn btn-primary"
+                            onClick={() => handleAccept(booking.bookingRequestId)}
+                        >
+                            Annehmen
+                        </button>
 
-                    <h3>{booking.listing.petName}</h3>
-                    <p className="text-muted">Tierart: {booking.listing.petType.type}</p>
-                    <p className="text-muted">Ort: {booking.listing.location}</p>
-                    <p className="text-muted">Von: {booking.startDate} Bis: {booking.endDate}</p>
-                    <p className="text-muted">
-                        Anfrage von:{" "}
-                        <Link to={`/users/${booking.requester.userId}`} style={{ color: "var(--color-primary)", fontWeight: 600 }}>
-                            {booking.requester.username}
-                        </Link>
-                        {" "}({booking.requester.firstName} {booking.requester.lastName})
+                        <button
+                            className="btn btn-outline"
+                            onClick={() => handleReject(booking.bookingRequestId)}
+                        >
+                            Ablehnen
+                        </button>
+                    </div>
+                )}
+
+                {booking.bookingStatus === "ACCEPTED" && (
+                    <p style={{ color: "green", marginTop: "0.5rem" }}>
+                        ✅ Angenommen
                     </p>
+                )}
 
-                    <p className="text-muted">
-                        Status: <strong>{booking.bookingStatus}</strong>
+                {booking.bookingStatus === "REJECTED" && (
+                    <p style={{ color: "red", marginTop: "0.5rem" }}>
+                        ❌ Abgelehnt
                     </p>
+                )}
 
-                    {booking.bookingStatus === "PENDING" && (
-                        <div className="flex gap-sm" style={{ marginTop: "1rem" }}>
-                            <button
-                                className="btn btn-primary"
-                                onClick={() => handleAccept(booking.bookingRequestId)}
-                            >
-                                Annehmen
-                            </button>
-                            <button
-                                className="btn btn-outline"
-                                onClick={() => handleReject(booking.bookingRequestId)}
-                            >
-                                Ablehnen
-                            </button>
-                        </div>
-                    )}
-
-                    {booking.bookingStatus === "ACCEPTED" && (
-                        <p style={{ color: "green", marginTop: "0.5rem" }}>✅ Angenommen</p>
-                    )}
-
-                    {booking.bookingStatus === "REJECTED" && (
-                        <p style={{ color: "red", marginTop: "0.5rem" }}>❌ Abgelehnt</p>
-                    )}
-
-                    {isCompleted(booking) && (
-                        reviewedBookingIds.includes(booking.bookingRequestId) ? (
-                            <p style={{ color: "var(--color-primary)", marginTop: "0.5rem" }}>
-                                ⭐ Danke für deine Bewertung!
-                            </p>
-                        ) : (
-                            <button
-                                className="btn btn-primary"
-                                style={{ marginTop: "0.75rem" }}
-                                onClick={() => setReviewTarget(booking)}
-                            >
-                                Bewertung abgeben
-                            </button>
-                        )
-                    )}
-
-                </div>
-            ))}
+                {isCompleted(booking) && (
+                    reviewedBookingIds.includes(booking.bookingRequestId) ? (
+                        <p style={{ color: "var(--color-primary)", marginTop: "0.5rem" }}>
+                            ⭐ Danke für deine Bewertung!
+                        </p>
+                    ) : (
+                        <button
+                            className="btn btn-primary"
+                            style={{ marginTop: "0.75rem" }}
+                            onClick={() => setReviewTarget(booking)}
+                        >
+                            Bewertung abgeben
+                        </button>
+                    )
+                )}
+            </>
+        }
+    />
+))}
+                
 
             {error && <p className="text-error">{error}</p>}
 
