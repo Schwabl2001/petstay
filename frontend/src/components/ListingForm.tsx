@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { wienerBezirke } from "../data/wienerBezirke.ts";
+import { animalTraits } from "../data/animalTraits.ts";
 
 interface PetType {
     petTypeId: number;
@@ -36,7 +38,8 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
     const [breeds, setBreeds] = useState<Breed[]>([]);
     const [breedId, setBreedId] = useState<number | null>(initialData?.breedId ?? null);
     const [petName, setPetName] = useState(initialData?.petName ?? "");
-    const [traits, setTraits] = useState(initialData?.traits ?? "");
+    const [selectedTraits, setSelectedTraits] = useState<string[]>(
+        initialData?.traits ? initialData.traits.split(",").map(t => t.trim()) : []);
     const [startDate, setStartDate] = useState(initialData?.startDate ?? "");
     const [endDate, setEndDate] = useState(initialData?.endDate ?? "");
     const [location, setLocation] = useState(initialData?.location ?? "");
@@ -81,7 +84,7 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
             finalImageUrl = await uploadImage(imageFile);
             setImageUrl(finalImageUrl);
         }
-        onSubmit({ petName, petTypeId, breedId, customBreed, traits, startDate, endDate, location, image: finalImageUrl });
+        onSubmit({ petName, petTypeId, breedId, customBreed, traits: selectedTraits.join(", "), startDate, endDate, location, image: finalImageUrl });
     }
 
 
@@ -95,6 +98,14 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
         });
         return response.text();
     }
+
+    function toggleTrait(trait: string) {
+    setSelectedTraits(prev =>
+        prev.includes(trait)
+            ? prev.filter(t => t !== trait)
+            : [...prev, trait]
+    );
+}
 
 
 
@@ -144,9 +155,20 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
             )}
 
             <div className="field">
-                <label>Beschreibung</label>
-                <textarea className="input" placeholder="z.B. verspielt, kinderlieb..."
-                    value={traits} onChange={(e) => setTraits(e.target.value)} />
+                <label>Charaktereigenschaften</label>
+                <div className="flex gap-sm" style={{ flexWrap: "wrap" }}>
+                    {(animalTraits[petTypes.find(pt => pt.petTypeId === petTypeId)?.type ?? ""] ?? []).map(trait => (
+                        <button
+                            key={trait}
+                            type="button"
+                            className={selectedTraits.includes(trait) ? "btn btn-primary" : "btn btn-outline"}
+                            style={{ fontSize: "0.8rem", padding: "0.3rem 0.8rem" }}
+                            onClick={() => toggleTrait(trait)}
+                        >
+                            {trait}
+                        </button>
+                    ))}
+                </div>
             </div>
 
             <div className="field">
@@ -183,9 +205,14 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
             </div>
 
             <div className="field">
-                <label>Ort</label>
-                <input type="text" className="input" placeholder="Wien, Donaustadt"
-                    value={location} onChange={(e) => setLocation(e.target.value)} required />
+                <label>Wiener Bezirk</label>
+                <select className="input"
+                    value={location} onChange={(e) => setLocation(e.target.value)} required>
+                    <option value="">Bitte wählen</option>
+                    {wienerBezirke.map(bezirk => (
+                        <option key={bezirk} value={bezirk}>{bezirk}</option>
+                    ))}
+                </select>
             </div>
 
             <div className="flex gap-sm" style={{ marginTop: "1rem" }}>

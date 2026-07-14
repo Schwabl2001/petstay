@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { fetchBreedsByPetType } from "../services/api";
 import ListingCard from "../components/ListingCard";
 import type { Listing, User } from "../types/Index";
+import { wienerBezirke } from "../data/wienerBezirke";
 
 interface Props {
   currentUser: User | null;
@@ -151,13 +152,14 @@ export default function Search({ currentUser }: Props) {
         </div>
 
         <div className="field">
-          <label>Ort</label>
-          <input
-            className="input"
-            placeholder="Wien"
-            value={ort}
-            onChange={(e) => setOrt(e.target.value)}
-          />
+          <label>Wiener Bezirk</label>
+           <select className="input" value={ort}
+        onChange={(e) => setOrt(e.target.value)}>
+        <option value="">Alle Bezirke</option>
+        {wienerBezirke.map(bezirk => (
+            <option key={bezirk} value={bezirk}>{bezirk}</option>
+        ))}
+    </select>
         </div>
 
         <div className="field">

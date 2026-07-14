@@ -1,7 +1,7 @@
 package com.petstay.backend.controller;
 
 import com.petstay.backend.dto.request.CreateListingDTO;
-import com.petstay.backend.dto.request.UpdateListingDTO;
+import com.petstay.backend.dto.request.ListingStatusDTO;
 import com.petstay.backend.dto.response.ListingResponseDTO;
 import com.petstay.backend.service.ListingService;
 import lombok.RequiredArgsConstructor;
@@ -41,7 +41,7 @@ public class ListingController {
     }
 
     @PutMapping("/{listingId}")
-    public ResponseEntity<ListingResponseDTO> updateListing(@PathVariable int listingId, @RequestBody UpdateListingDTO dto) {
+    public ResponseEntity<ListingResponseDTO> updateListing(@PathVariable int listingId, @RequestBody CreateListingDTO dto) {
         return ResponseEntity.ok(listingService.updateListing(listingId, dto));
     }
 
@@ -60,5 +60,12 @@ public class ListingController {
             @RequestParam(required = false) LocalDate endDate) {
         return ResponseEntity.ok(listingService.filterListings(petTypeId, breedId, location, startDate, endDate));
     }
+
+    //Admin
+    @PatchMapping("/{listingId}/status")
+    public ResponseEntity<ListingResponseDTO> setStatus(@PathVariable int listingId, @RequestBody ListingStatusDTO dto) {
+        return ResponseEntity.ok(listingService.setListingStatus(listingId, dto.isActive(), dto.isClosed()));
+    }
+
 
 }
