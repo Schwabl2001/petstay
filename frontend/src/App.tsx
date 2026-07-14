@@ -17,6 +17,7 @@ import Messages from './pages/Messages'
 import MyListings from './pages/MyListings'
 import ReceivedBookings from './pages/ReceivedBooking'
 import SentBookings from './pages/BookingRequest'
+import UserProfile from './pages/UserProfile'
 import { ChatProvider } from './context/ChatContext'
 
 
@@ -80,7 +81,8 @@ export default function App() {
     <ChatProvider userId={currentUser ? Number(currentUser.id) : null}>
       <Routes>
         <Route path="/" element={<Layout loggedIn={loggedIn} currentUser={currentUser} onLogout={handleLogout} />}>
-          <Route index element={loggedIn ? <Navigate to="/home" /> : <Login setLoggedIn={setLoggedIn} setCurrentUser={setCurrentUser} initialMessage={authMessage} />} />        <Route path="login" element={<Login setLoggedIn={setLoggedIn} setCurrentUser={setCurrentUser} initialMessage={authMessage} />} />
+          <Route index element={loggedIn ? <Navigate to="/home" /> : <Login setLoggedIn={setLoggedIn} setCurrentUser={setCurrentUser} initialMessage={authMessage} />} />
+          <Route path="login" element={<Login setLoggedIn={setLoggedIn} setCurrentUser={setCurrentUser} initialMessage={authMessage} />} />
           <Route path="register" element={<Register setLoggedIn={setLoggedIn} setCurrentUser={setCurrentUser} />} />
 
           <Route path="home" element={
@@ -89,10 +91,10 @@ export default function App() {
             </ProtectedRoute>
           } />
           <Route path="messages" element={
-          <ProtectedRoute loggedIn={loggedIn}>
-            <Messages currentUser={currentUser} />
-          </ProtectedRoute>
-            } />
+            <ProtectedRoute loggedIn={loggedIn}>
+              <Messages currentUser={currentUser} />
+            </ProtectedRoute>
+          } />
 
           <Route path="sent-bookings" element={
             <ProtectedRoute loggedIn={loggedIn}>
@@ -121,6 +123,12 @@ export default function App() {
           <Route path="profil" element={
             <ProtectedRoute loggedIn={loggedIn}>
               <Profile currentUser={currentUser} setCurrentUser={setCurrentUser} />
+            </ProtectedRoute>
+          } />
+
+          <Route path="users/:userId" element={
+            <ProtectedRoute loggedIn={loggedIn}>
+              <UserProfile />
             </ProtectedRoute>
           } />
 

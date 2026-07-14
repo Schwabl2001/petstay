@@ -16,47 +16,27 @@ import java.util.List;
 @RequestMapping("api/bookings")
 public class BookingRequestController {
 
-
     private final BookingRequestService bookingRequestService;
-
 
     //Buchung erstellen
     @PostMapping
-    public ResponseEntity<?> createBooking(@RequestBody CreateBookingRequestDTO dto) {
-        try {
-            BookingResponseDTO response = bookingRequestService.createBookingRequest(dto);
-            return new ResponseEntity<>(response, HttpStatus.CREATED);
-        } catch (EntityNotFoundException e) {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
-        } catch (Exception e) {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
-        }
+    public ResponseEntity<BookingResponseDTO> createBooking(@RequestBody CreateBookingRequestDTO dto) {
+        BookingResponseDTO response = bookingRequestService.createBookingRequest(dto);
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
     //Buchung akzeptieren
     @PutMapping("/{id}/accept")
-    public ResponseEntity<?> acceptBooking(@PathVariable("id") int bookingRequestId) {
-        try {
-            BookingResponseDTO response = bookingRequestService.acceptBooking(bookingRequestId);
-            return new ResponseEntity<>(response, HttpStatus.OK);
-        } catch (EntityNotFoundException e) {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
-        } catch (Exception e) {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
-        }
+    public ResponseEntity<BookingResponseDTO> acceptBooking(@PathVariable("id") int bookingRequestId) {
+        BookingResponseDTO response = bookingRequestService.acceptBooking(bookingRequestId);
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     //Buchung ablehnen
     @PutMapping("/{id}/reject")
-    public ResponseEntity<?> rejectBooking(@PathVariable("id") int bookingRequestId) {
-        try {
-            BookingResponseDTO response = bookingRequestService.rejectBooking(bookingRequestId);
-            return new ResponseEntity<>(response, HttpStatus.OK);
-        } catch (EntityNotFoundException e) {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
-        } catch (Exception e) {
-            return new ResponseEntity<>(e.getMessage(), HttpStatus.BAD_REQUEST);
-        }
+    public ResponseEntity<BookingResponseDTO> rejectBooking(@PathVariable("id") int bookingRequestId) {
+        BookingResponseDTO response = bookingRequestService.rejectBooking(bookingRequestId);
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     //Gestellte Anfragen

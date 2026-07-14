@@ -60,11 +60,11 @@ export default function Search({ currentUser }: Props) {
   }, [tierart, petTypes]);
 
 
-  async function handleBook(listingId: number) {
+  async function handleBook(listing: Listing) {
     if (!currentUser) return;
 
     try {
-      await fetch("http://localhost:8080/api/bookings", {
+      const response = await fetch("http://localhost:8080/api/bookings", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -72,13 +72,20 @@ export default function Search({ currentUser }: Props) {
         },
         body: JSON.stringify({
           requesterId: Number(currentUser.id),
-          listingId: listingId,
-          startDate: new Date().toISOString().split("T")[0],
-          endDate: new Date().toISOString().split("T")[0],
+          listingId: listing.listingId,
+          startDate: listing.startDate,
+          endDate: listing.endDate,
           timestamp: new Date().toISOString(),
         }),
       });
-      setBookedListings(prev => [...prev, listingId]);
+
+      if (!response.ok) {
+        const problem = await response.json().catch(() => null);
+        alert(problem?.detail ?? "Anfrage konnte nicht gesendet werden.");
+        return;
+      }
+
+      setBookedListings(prev => [...prev, listing.listingId]);
       alert("Buchungsanfrage erfolgreich gesendet!");
     } catch (err) {
       console.error(err);

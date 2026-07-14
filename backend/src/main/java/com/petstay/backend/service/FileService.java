@@ -1,5 +1,7 @@
 package com.petstay.backend.service;
 
+import com.petstay.backend.exceptions.EmptyFileException;
+import com.petstay.backend.exceptions.FileUploadException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -17,22 +19,26 @@ public class FileService {
     @Value("${storage.location}")
     private String uploadDir;
 
-    public String uploadImage(MultipartFile file) throws IOException {
+    public String uploadImage(MultipartFile file) {
         if (file.isEmpty()) {
-            throw new IllegalArgumentException("Datei darf nicht leer sein!");
+            throw new EmptyFileException("Datei darf nicht leer sein!");
         }
 
-        Path uploadPath = Paths.get(uploadDir);
+        try {
+            Path uploadPath = Paths.get(uploadDir);
 
-        if (!Files.exists(uploadPath)) {
-            Files.createDirectories(uploadPath);
+            if (!Files.exists(uploadPath)) {
+                Files.createDirectories(uploadPath);
+            }
+
+            String fileName = UUID.randomUUID().toString() + "-" + file.getOriginalFilename();
+            Path filePath = uploadPath.resolve(fileName);
+
+            Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+
+            return "http://localhost:8080/uploads/" + fileName;
+        } catch (IOException e) {
+            throw new FileUploadException("Datei konnte nicht gespeichert werden: " + e.getMessage(), e);
         }
-
-        String fileName = UUID.randomUUID().toString() + "-" + file.getOriginalFilename();
-        Path filePath = uploadPath.resolve(fileName);
-
-        Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
-
-        return "http://localhost:8080/uploads/" + fileName;
     }
 }

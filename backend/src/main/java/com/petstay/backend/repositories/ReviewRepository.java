@@ -12,4 +12,6 @@ public interface ReviewRepository extends JpaRepository<Review, Integer> {
     List<Review> findByRecipient_UserId(int recipientId);
 
     List<Review> findByAuthor_UserId(int authorId);
+
+    boolean existsByAuthor_UserIdAndRecipient_UserId(int authorId, int recipientId);
 }
