@@ -3,6 +3,7 @@ package com.petstay.backend.controller;
 import com.petstay.backend.dto.request.CreateBookingRequestDTO;
 import com.petstay.backend.dto.response.BookingResponseDTO;
 import com.petstay.backend.service.BookingRequestService;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
