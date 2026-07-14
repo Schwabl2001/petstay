@@ -18,16 +18,15 @@ import MyListings from './pages/MyListings'
 import ReceivedBookings from './pages/ReceivedBooking'
 import SentBookings from './pages/BookingRequest'
 import UserProfile from './pages/UserProfile'
+import { ChatProvider } from './context/ChatContext'
 
 
 export default function App() {
 
   const [loggedIn, setLoggedIn] = useState(false);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
-  // Solange die initiale Token-Prüfung noch läuft, wird noch nichts geroutet —
-  // sonst würde ProtectedRoute kurz auf /login umleiten, bevor wir wissen,
-  // ob der Token in localStorage noch gültig ist.
   const [authChecked, setAuthChecked] = useState(false);
+  const [authMessage, setAuthMessage] = useState<string | null>(null);
 
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -39,8 +38,11 @@ export default function App() {
     fetch('http://localhost:8080/api/auth/me', {
       headers: { Authorization: `Bearer ${token}` },
     })
-      .then((res) => {
-        if (!res.ok) throw new Error('Token ungültig oder abgelaufen');
+      .then(async (res) => {
+        if (res.status === 403) {
+          throw new Error('DISABLED');
+        }
+        if (!res.ok) throw new Error('INVALID');
         return res.json();
       })
       .then((authDTO) => {
@@ -56,9 +58,11 @@ export default function App() {
         });
         setLoggedIn(true);
       })
-      .catch(() => {
-        // Token ist ungültig/abgelaufen -> aufräumen, User bleibt ausgeloggt
+      .catch((err) => {
         localStorage.removeItem('token');
+        if (err instanceof Error && err.message === 'DISABLED') {
+          setAuthMessage('Dein Account wurde gesperrt.');
+        }
       })
       .finally(() => setAuthChecked(true));
   }, []);
@@ -70,82 +74,82 @@ export default function App() {
   }
 
   if (!authChecked) {
-    // Kurzer Ladezustand, damit die Login-Seite nicht kurz aufblitzt,
-    // während wir den Token noch prüfen.
     return <div className="page container">Lädt …</div>;
   }
 
   return (
-    <Routes>
-      <Route path="/" element={<Layout loggedIn={loggedIn} currentUser={currentUser} onLogout={handleLogout} />}>
-        <Route index element={loggedIn ? <Navigate to="/home" /> : <Login setLoggedIn={setLoggedIn} setCurrentUser={setCurrentUser} />} />        
-        <Route path="login" element={<Login setLoggedIn={setLoggedIn} setCurrentUser={setCurrentUser} />} />
-        <Route path="register" element={<Register setLoggedIn={setLoggedIn} setCurrentUser={setCurrentUser} />} />
+    <ChatProvider userId={currentUser ? Number(currentUser.id) : null}>
+      <Routes>
+        <Route path="/" element={<Layout loggedIn={loggedIn} currentUser={currentUser} onLogout={handleLogout} />}>
+          <Route index element={loggedIn ? <Navigate to="/home" /> : <Login setLoggedIn={setLoggedIn} setCurrentUser={setCurrentUser} initialMessage={authMessage} />} />
+          <Route path="login" element={<Login setLoggedIn={setLoggedIn} setCurrentUser={setCurrentUser} initialMessage={authMessage} />} />
+          <Route path="register" element={<Register setLoggedIn={setLoggedIn} setCurrentUser={setCurrentUser} />} />
 
-        <Route path="home" element={
-          <ProtectedRoute loggedIn={loggedIn}>
-            <Home />
-          </ProtectedRoute>
-        } />
-        <Route path="messages" element={
-        <ProtectedRoute loggedIn={loggedIn}>
-          <Messages currentUser={currentUser} />
-        </ProtectedRoute>
+          <Route path="home" element={
+            <ProtectedRoute loggedIn={loggedIn}>
+              <Home />
+            </ProtectedRoute>
+          } />
+          <Route path="messages" element={
+            <ProtectedRoute loggedIn={loggedIn}>
+              <Messages currentUser={currentUser} />
+            </ProtectedRoute>
           } />
 
-        <Route path="sent-bookings" element={
-          <ProtectedRoute loggedIn={loggedIn}>
-            <SentBookings currentUser={currentUser} />
-          </ProtectedRoute>
-        } />
+          <Route path="sent-bookings" element={
+            <ProtectedRoute loggedIn={loggedIn}>
+              <SentBookings currentUser={currentUser} />
+            </ProtectedRoute>
+          } />
 
-        <Route path="myListings" element={
-          <ProtectedRoute loggedIn={loggedIn}>
-            <MyListings currentUser={currentUser} />
-          </ProtectedRoute>
-        } />
+          <Route path="myListings" element={
+            <ProtectedRoute loggedIn={loggedIn}>
+              <MyListings currentUser={currentUser} />
+            </ProtectedRoute>
+          } />
 
-        <Route path="suche" element={
-          <ProtectedRoute loggedIn={loggedIn}>
-            <Search currentUser={currentUser} />
-          </ProtectedRoute>
-        } />
+          <Route path="suche" element={
+            <ProtectedRoute loggedIn={loggedIn}>
+              <Search currentUser={currentUser} />
+            </ProtectedRoute>
+          } />
 
-        <Route path="received-bookings" element={
-          <ProtectedRoute loggedIn={loggedIn}>
-            <ReceivedBookings currentUser={currentUser} />
-          </ProtectedRoute>
-        } />
+          <Route path="received-bookings" element={
+            <ProtectedRoute loggedIn={loggedIn}>
+              <ReceivedBookings currentUser={currentUser} />
+            </ProtectedRoute>
+          } />
 
-        <Route path="profil" element={
-          <ProtectedRoute loggedIn={loggedIn}>
-            <Profile currentUser={currentUser} setCurrentUser={setCurrentUser} />
-          </ProtectedRoute>
-        } />
+          <Route path="profil" element={
+            <ProtectedRoute loggedIn={loggedIn}>
+              <Profile currentUser={currentUser} setCurrentUser={setCurrentUser} />
+            </ProtectedRoute>
+          } />
 
-        <Route path="users/:userId" element={
-          <ProtectedRoute loggedIn={loggedIn}>
-            <UserProfile />
-          </ProtectedRoute>
-        } />
+          <Route path="users/:userId" element={
+            <ProtectedRoute loggedIn={loggedIn}>
+              <UserProfile />
+            </ProtectedRoute>
+          } />
 
-        <Route path="admin" element={
-          <ProtectedRoute loggedIn={loggedIn} currentUser={currentUser} requireAdmin={true}>
-            <AdminPanel />
-          </ProtectedRoute>
-        } />
+          <Route path="admin" element={
+            <ProtectedRoute loggedIn={loggedIn} currentUser={currentUser} requireAdmin={true}>
+              <AdminPanel />
+            </ProtectedRoute>
+          } />
 
-        <Route path="listing" element={
-          <ProtectedRoute loggedIn={loggedIn}>
-            <CreateListing currentUser={currentUser} />
-          </ProtectedRoute>
-        } />
+          <Route path="listing" element={
+            <ProtectedRoute loggedIn={loggedIn}>
+              <CreateListing currentUser={currentUser} />
+            </ProtectedRoute>
+          } />
 
-        <Route path="impressum" element={<Impressum />} />
-        <Route path="datenschutz" element={<Datenschutz />} />
-        <Route path="kontakt" element={<Kontakt />} />
+          <Route path="impressum" element={<Impressum />} />
+          <Route path="datenschutz" element={<Datenschutz />} />
+          <Route path="kontakt" element={<Kontakt />} />
 
-      </Route>
-    </Routes>
+        </Route>
+      </Routes>
+    </ChatProvider>
   )
 }

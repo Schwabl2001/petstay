@@ -5,14 +5,15 @@ import type { User } from "../types/Index";
 interface Props { 
     setLoggedIn: (value: boolean) => void;
     setCurrentUser: (user: User) => void;
+    initialMessage?: string | null;
 }
 
-export default function Login({ setLoggedIn, setCurrentUser }: Props) {
+export default function Login({ setLoggedIn, setCurrentUser, initialMessage }: Props) {
 
     const [userEmail, setUserEmail]= useState("");
     const [password, setPassword] = useState("");
     const navigate = useNavigate();
-    const [error, setError] = useState(""); 
+    const [error, setError] = useState(initialMessage ?? "");
 
     async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
