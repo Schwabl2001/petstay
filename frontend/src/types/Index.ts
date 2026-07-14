@@ -43,6 +43,11 @@ export interface BookingRequest {
         location: string;
         image: string | null;
         traits: string[];
+        breed: {
+            breedId: number;
+            name: string;
+        } | null;
+        customBreed: string | null;
         petType: {
             type: string;
         };
