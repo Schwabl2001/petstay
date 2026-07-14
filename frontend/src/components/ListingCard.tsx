@@ -3,7 +3,7 @@ import type { Listing, User } from '../types/Index'
 interface Props {
   listing: Listing
   currentUser: User | null
-  onBook?: (listingId: number) => void
+  onBook?: (listing: Listing) => void
   isBooked?: boolean
 }
 
@@ -67,7 +67,7 @@ export default function ListingCard({ listing, currentUser, onBook, isBooked }: 
           <button
             className={isBooked ? "btn btn-outline" : "btn btn-primary"}
             style={{ marginTop: "1rem" }}
-            onClick={() => !isBooked && onBook?.(listing.listingId)}
+            onClick={() => !isBooked && onBook?.(listing)}
             disabled={isBooked}
           >
             {isBooked ? "Angefragt ✓" : "Anfragen"}

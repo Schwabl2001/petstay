@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import type { User, BookingRequest } from "../types/Index";
 import ReviewModal from "../components/ReviewModal";
 
@@ -54,7 +55,7 @@ export default function ReceivedBookings({ currentUser }: Props) {
         ));
          } catch (err) {
         console.error(err);
-        setError("Fehler beim Ablehnen der Anfrage.");  // ← hier
+        setError("Fehler beim Ablehnen der Anfrage.");
     }
     }
 
@@ -87,7 +88,11 @@ export default function ReceivedBookings({ currentUser }: Props) {
                     <p className="text-muted">Ort: {booking.listing.location}</p>
                     <p className="text-muted">Von: {booking.startDate} Bis: {booking.endDate}</p>
                     <p className="text-muted">
-                        Anfrage von: {booking.requester.firstName} {booking.requester.lastName}
+                        Anfrage von:{" "}
+                        <Link to={`/users/${booking.requester.userId}`} style={{ color: "var(--color-primary)", fontWeight: 600 }}>
+                            {booking.requester.username}
+                        </Link>
+                        {" "}({booking.requester.firstName} {booking.requester.lastName})
                     </p>
 
                     <p className="text-muted">
