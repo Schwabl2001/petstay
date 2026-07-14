@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import type { User, BookingRequest } from "../types/Index";
-
-
+import BookingCard from "../components/BookingCard";
 
 
 interface Props {
@@ -69,47 +68,21 @@ export default function ReceivedBookings({ currentUser }: Props) {
             )}
 
             {bookings.map(booking => (
-                <div key={booking.bookingRequestId} className="card" style={{ marginBottom: "1rem" }}>
-
-                    <h3>{booking.listing.petName}</h3>
-                    <p className="text-muted">Tierart: {booking.listing.petType.type}</p>
-                    <p className="text-muted">Ort: {booking.listing.location}</p>
-                    <p className="text-muted">Von: {booking.startDate} Bis: {booking.endDate}</p>
-                    <p className="text-muted">
-                        Anfrage von: {booking.requester.firstName} {booking.requester.lastName}
-                    </p>
-
-                    <p className="text-muted">
-                        Status: <strong>{booking.bookingStatus}</strong>
-                    </p>
-
-                    {booking.bookingStatus === "PENDING" && (
-                        <div className="flex gap-sm" style={{ marginTop: "1rem" }}>
-                            <button
-                                className="btn btn-primary"
-                                onClick={() => handleAccept(booking.bookingRequestId)}
-                            >
-                                Annehmen
-                            </button>
-                            <button
-                                className="btn btn-outline"
-                                onClick={() => handleReject(booking.bookingRequestId)}
-                            >
-                                Ablehnen
-                            </button>
-                        </div>
-                    )}
-
-                    {booking.bookingStatus === "ACCEPTED" && (
-                        <p style={{ color: "green", marginTop: "0.5rem" }}>✅ Angenommen</p>
-                    )}
-
-                    {booking.bookingStatus === "REJECTED" && (
-                        <p style={{ color: "red", marginTop: "0.5rem" }}>❌ Abgelehnt</p>
-                    )}
-
+    <BookingCard
+        key={booking.bookingRequestId}
+        booking={booking}
+        actions={
+            booking.bookingStatus === "PENDING" ? (
+                <div className="flex gap-sm" style={{ marginTop: "1rem" }}>
+                    <button className="btn btn-primary"
+                        onClick={() => handleAccept(booking.bookingRequestId)}>Annehmen</button>
+                    <button className="btn btn-outline"
+                        onClick={() => handleReject(booking.bookingRequestId)}>Ablehnen</button>
                 </div>
-            ))}
+            ) : null
+        }
+    />
+))}
 
             {error && <p className="text-error">{error}</p>}
         </div>
