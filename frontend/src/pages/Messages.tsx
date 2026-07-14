@@ -1,39 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Client, type IMessage } from '@stomp/stompjs';
-import SockJS from 'sockjs-client';
+import { useEffect, useRef, useState } from 'react';
 import type { User } from '../types/Index';
+import { useChatContext, type ChatMessage } from '../context/ChatContext';
 import styles from './messages.module.css';
 
-interface ChatInboxItem {
-  bookingRequestId: number;
-  bookingStatus: string;
-  partnerId: number;
-  partnerName: string;
-  partnerAvatarUrl: string | null;
-  listingId: number;
-  listingTitle: string;
-  listingImageUrl: string | null;
-  listingActive: boolean;
-  listingClosed: boolean;
-  lastMessage: string;
-  lastMessageTimestamp: string; 
-  unreadCount: number;
-}
-
-interface ChatMessage {
-  messageId: number;
-  senderId: number;
-  recipientId: number;
-  text: string;
-  timestamp: string;
-  readStatus: boolean;
-  bookingRequestId: number;
-}
+const API_BASE = 'http://localhost:8080/api';
 
 interface MessagesProps {
   currentUser: User | null;
-  apiBaseUrl?: string;
-  wsUrl?: string;
 }
 
 function authHeaders(): HeadersInit {
@@ -86,16 +59,12 @@ function statusMeta(status: string): { label: string; className: string } {
   }
 }
 
-// Hauptkomponente
-export default function Messages({
-  currentUser,
-  apiBaseUrl = 'http://localhost:8080/api',
-  wsUrl = 'http://localhost:8080/ws',
-}: MessagesProps) {
+
+export default function Messages({ currentUser }: MessagesProps) {
   const userId = currentUser ? Number(currentUser.id) : null;
 
-  const [conversations, setConversations] = useState<ChatInboxItem[] | null>(null);
-  const [conversationsError, setConversationsError] = useState<string | null>(null);
+  const { conversations, inboxError, stompClient, lastMessage, markConversationReadLocally } =
+    useChatContext();
 
   const [selectedBookingId, setSelectedBookingId] = useState<number | null>(null);
   const [mobileShowChat, setMobileShowChat] = useState(false);
@@ -106,7 +75,6 @@ export default function Messages({
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
 
-  const stompClientRef = useRef<Client | null>(null);
   const scrollAnchorRef = useRef<HTMLDivElement | null>(null);
   const selectedBookingRef = useRef<number | null>(null);
   selectedBookingRef.current = selectedBookingId;
@@ -115,36 +83,13 @@ export default function Messages({
     (c) => c.bookingRequestId === selectedBookingId
   );
 
-  /* ---------- Inbox laden ---------- */
-  const loadInbox = useCallback(async () => {
-    if (userId == null) return;
-    try {
-      const res = await fetch(`${apiBaseUrl}/messages/inbox/${userId}`, {
-        headers: authHeaders(),
-      });
-      if (!res.ok) throw new Error(`Inbox-Request fehlgeschlagen (${res.status})`);
-      const data: ChatInboxItem[] = await res.json();
-      setConversations(data);
-      setConversationsError(null);
-    } catch {
-      setConversationsError('Chats konnten nicht geladen werden.');
-      setConversations([]);
-    }
-  }, [apiBaseUrl, userId]);
-
-  useEffect(() => {
-    if (userId == null) return;
-    loadInbox();
-  }, [loadInbox, userId]);
-
-  /* ---------- Verlauf laden + als gelesen markieren ---------- */
   useEffect(() => {
     if (selectedBookingId == null || userId == null) return;
 
     let cancelled = false;
     setMessagesLoading(true);
 
-    fetch(`${apiBaseUrl}/messages/booking/${selectedBookingId}`, {
+    fetch(`${API_BASE}/messages/booking/${selectedBookingId}`, {
       headers: authHeaders(),
     })
       .then((res) => {
@@ -161,102 +106,46 @@ export default function Messages({
         if (!cancelled) setMessagesLoading(false);
       });
 
-    fetch(`${apiBaseUrl}/messages/booking/${selectedBookingId}/read/${userId}`, {
+    fetch(`${API_BASE}/messages/booking/${selectedBookingId}/read/${userId}`, {
       method: 'PATCH',
       headers: authHeaders(),
     }).then(() => {
-      setConversations((prev) =>
-        prev
-          ? prev.map((c) =>
-              c.bookingRequestId === selectedBookingId ? { ...c, unreadCount: 0 } : c
-            )
-          : prev
-      );
+      markConversationReadLocally(selectedBookingId);
     });
 
     return () => {
       cancelled = true;
     };
-  }, [selectedBookingId, apiBaseUrl, userId]);
+  }, [selectedBookingId, userId]);
 
-  /* ---------- WebSocket-Verbindung (einmal pro Mount) ---------- */
   useEffect(() => {
-    if (userId == null) return;
+    if (!lastMessage) return;
 
-    const token = localStorage.getItem('token');
+    if (lastMessage.bookingRequestId !== selectedBookingRef.current) return;
 
-    const client = new Client({
-      webSocketFactory: () => new SockJS(wsUrl),
-      connectHeaders: token ? { Authorization: `Bearer ${token}` } : {},
-      reconnectDelay: 5000,
-      onConnect: () => {
-        client.subscribe('/user/queue/messages', (frame: IMessage) => {
-          const incoming: ChatMessage = JSON.parse(frame.body);
-
-          if (incoming.bookingRequestId === selectedBookingRef.current) {
-            setMessages((prev) => [...prev, incoming]);
-
-            if (userId != null) {
-              fetch(
-                `${apiBaseUrl}/messages/booking/${incoming.bookingRequestId}/read/${userId}`,
-                { method: 'PATCH', headers: authHeaders() }
-              ).catch(() => {
-              });
-            }
-          }
-
-          setConversations((prev) => {
-            if (!prev) return prev;
-            return prev
-              .map((c) =>
-                c.bookingRequestId === incoming.bookingRequestId
-                  ? {
-                      ...c,
-                      lastMessage: incoming.text,
-                      lastMessageTimestamp: incoming.timestamp,
-                      unreadCount:
-                        incoming.bookingRequestId === selectedBookingRef.current
-                          ? c.unreadCount
-                          : c.unreadCount + 1,
-                    }
-                  : c
-              )
-              .sort(
-                (a, b) =>
-                  new Date(b.lastMessageTimestamp).getTime() -
-                  new Date(a.lastMessageTimestamp).getTime()
-              );
-          });
-        });
-      },
+    setMessages((prev) => {
+      if (prev.some((m) => m.messageId === lastMessage.messageId)) return prev;
+      return [...prev, lastMessage];
     });
 
-    client.activate();
-    stompClientRef.current = client;
-
-    return () => {
-      client.deactivate();
-    };
-  }, [wsUrl, userId]);
+    if (userId != null) {
+      fetch(`${API_BASE}/messages/booking/${lastMessage.bookingRequestId}/read/${userId}`, {
+        method: 'PATCH',
+        headers: authHeaders(),
+      })
+        .then(() => markConversationReadLocally(lastMessage.bookingRequestId))
+        .catch(() => {
+        });
+    }
+  }, [lastMessage]);
 
   useEffect(() => {
     scrollAnchorRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  useEffect(() => {
-    const baseTitle = 'PetStay';
-    const totalUnread = conversations?.reduce((sum, c) => sum + c.unreadCount, 0) ?? 0;
-    document.title = totalUnread > 0 ? `(${totalUnread}) ${baseTitle}` : baseTitle;
-
-    return () => {
-      document.title = baseTitle;
-    };
-  }, [conversations]);
-
-  /* ---------- Nachricht senden ---------- */
   const handleSend = () => {
     const text = draft.trim();
-    if (!text || !selectedConversation || userId == null || !stompClientRef.current?.connected) return;
+    if (!text || !selectedConversation || userId == null || !stompClient?.connected) return;
 
     setSending(true);
 
@@ -268,16 +157,15 @@ export default function Messages({
       bookingRequestId: selectedConversation.bookingRequestId,
     };
 
-    stompClientRef.current.publish({
+    stompClient.publish({
       destination: '/app/chat',
       body: JSON.stringify(payload),
     });
 
-    
     setMessages((prev) => [
       ...prev,
       {
-        messageId: -Date.now(),
+        messageId: -Date.now(), 
         senderId: userId,
         recipientId: selectedConversation.partnerId,
         text,
@@ -286,15 +174,6 @@ export default function Messages({
         bookingRequestId: selectedConversation.bookingRequestId,
       },
     ]);
-    setConversations((prev) =>
-      prev
-        ? prev.map((c) =>
-            c.bookingRequestId === selectedConversation.bookingRequestId
-              ? { ...c, lastMessage: text, lastMessageTimestamp: new Date().toISOString() }
-              : c
-          )
-        : prev
-    );
 
     setDraft('');
     setSending(false);
@@ -305,7 +184,7 @@ export default function Messages({
     setMobileShowChat(true);
   };
 
-  
+
   if (!currentUser) {
     return (
       <div className={styles.page}>
@@ -340,7 +219,6 @@ export default function Messages({
 
   return (
     <div className={styles.page}>
-      {/* -------- Konversationsliste -------- */}
       <aside
         className={`${styles.sidebar} ${mobileShowChat ? styles.mobileHidden : ''}`}
       >
@@ -348,7 +226,7 @@ export default function Messages({
           <h1 className={styles.sidebarTitle}>Nachrichten</h1>
         </div>
 
-        {conversationsError && <div className={styles.errorBanner}>{conversationsError}</div>}
+        {inboxError && <div className={styles.errorBanner}>{inboxError}</div>}
 
         <ul className={styles.conversationList}>
           {conversations.map((c) => {
@@ -415,7 +293,6 @@ export default function Messages({
         </ul>
       </aside>
 
-      {/* -------- Chatfenster -------- */}
       <main className={`${styles.chatPane} ${!mobileShowChat ? styles.mobileHidden : ''}`}>
         {!selectedConversation ? (
           <div className={styles.noSelection}>
