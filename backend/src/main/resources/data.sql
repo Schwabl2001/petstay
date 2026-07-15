@@ -112,3 +112,82 @@ INSERT INTO breed (name, pet_type_id) VALUES ('Diskusfisch', 6);
 INSERT INTO breed (name, pet_type_id) VALUES ('Platy', 6);
 INSERT INTO breed (name, pet_type_id) VALUES ('Molly', 6);
 INSERT INTO breed (name, pet_type_id) VALUES ('Sonstige (Fisch)', 6);
+
+
+
+
+-- ==========================================
+-- 3. TRAITS (traits)
+-- ==========================================
+
+-- Hund (pet_type_id = 1)
+INSERT INTO trait (name, pet_type_id) VALUES ('verspielt', 1);
+INSERT INTO trait (name, pet_type_id) VALUES ('aktiv', 1);
+INSERT INTO trait (name, pet_type_id) VALUES ('ruhig', 1);
+INSERT INTO trait (name, pet_type_id) VALUES ('kinderfreundlich', 1);
+INSERT INTO trait (name, pet_type_id) VALUES ('stubenrein', 1);
+INSERT INTO trait (name, pet_type_id) VALUES ('verträglich mit anderen Hunden', 1);
+INSERT INTO trait (name, pet_type_id) VALUES ('anhänglich', 1);
+INSERT INTO trait (name, pet_type_id) VALUES ('verschmust', 1);
+INSERT INTO trait (name, pet_type_id) VALUES ('gut erzogen', 1);
+INSERT INTO trait (name, pet_type_id) VALUES ('wachsam', 1);
+
+-- Katze (pet_type_id = 2)
+INSERT INTO trait (name, pet_type_id) VALUES ('verschmust', 2);
+INSERT INTO trait (name, pet_type_id) VALUES ('ruhig', 2);
+INSERT INTO trait (name, pet_type_id) VALUES ('selbstständig', 2);
+INSERT INTO trait (name, pet_type_id) VALUES ('stubenrein', 2);
+INSERT INTO trait (name, pet_type_id) VALUES ('schüchtern', 2);
+INSERT INTO trait (name, pet_type_id) VALUES ('verspielt', 2);
+INSERT INTO trait (name, pet_type_id) VALUES ('neugierig', 2);
+INSERT INTO trait (name, pet_type_id) VALUES ('anhänglich', 2);
+INSERT INTO trait (name, pet_type_id) VALUES ('verträglich mit anderen Katzen', 2);
+INSERT INTO trait (name, pet_type_id) VALUES ('kinderfreundlich', 2);
+
+-- Kaninchen (pet_type_id = 3)
+INSERT INTO trait (name, pet_type_id) VALUES ('zutraulich', 3);
+INSERT INTO trait (name, pet_type_id) VALUES ('ruhig', 3);
+INSERT INTO trait (name, pet_type_id) VALUES ('verspielt', 3);
+INSERT INTO trait (name, pet_type_id) VALUES ('stubenrein', 3);
+INSERT INTO trait (name, pet_type_id) VALUES ('neugierig', 3);
+INSERT INTO trait (name, pet_type_id) VALUES ('anhänglich', 3);
+INSERT INTO trait (name, pet_type_id) VALUES ('schüchtern', 3);
+INSERT INTO trait (name, pet_type_id) VALUES ('verträglich mit anderen Kaninchen', 3);
+INSERT INTO trait (name, pet_type_id) VALUES ('aktiv', 3);
+INSERT INTO trait (name, pet_type_id) VALUES ('kinderfreundlich', 3);
+
+-- Meerschweinchen (pet_type_id = 4)
+INSERT INTO trait (name, pet_type_id) VALUES ('zutraulich', 4);
+INSERT INTO trait (name, pet_type_id) VALUES ('ruhig', 4);
+INSERT INTO trait (name, pet_type_id) VALUES ('verspielt', 4);
+INSERT INTO trait (name, pet_type_id) VALUES ('neugierig', 4);
+INSERT INTO trait (name, pet_type_id) VALUES ('anhänglich', 4);
+INSERT INTO trait (name, pet_type_id) VALUES ('gesellig', 4);
+INSERT INTO trait (name, pet_type_id) VALUES ('schüchtern', 4);
+INSERT INTO trait (name, pet_type_id) VALUES ('kinderfreundlich', 4);
+INSERT INTO trait (name, pet_type_id) VALUES ('aktiv', 4);
+INSERT INTO trait (name, pet_type_id) VALUES ('verträglich mit anderen Meerschweinchen', 4);
+
+-- Vogel (pet_type_id = 5)
+INSERT INTO trait (name, pet_type_id) VALUES ('zutraulich', 5);
+INSERT INTO trait (name, pet_type_id) VALUES ('laut', 5);
+INSERT INTO trait (name, pet_type_id) VALUES ('ruhig', 5);
+INSERT INTO trait (name, pet_type_id) VALUES ('verspielt', 5);
+INSERT INTO trait (name, pet_type_id) VALUES ('neugierig', 5);
+INSERT INTO trait (name, pet_type_id) VALUES ('gelehrig', 5);
+INSERT INTO trait (name, pet_type_id) VALUES ('anhänglich', 5);
+INSERT INTO trait (name, pet_type_id) VALUES ('gesellig', 5);
+INSERT INTO trait (name, pet_type_id) VALUES ('schüchtern', 5);
+INSERT INTO trait (name, pet_type_id) VALUES ('zahm', 5);
+
+-- Fisch (pet_type_id = 6)
+INSERT INTO trait (name, pet_type_id) VALUES ('pflegeleicht', 6);
+INSERT INTO trait (name, pet_type_id) VALUES ('friedlich', 6);
+INSERT INTO trait (name, pet_type_id) VALUES ('territorial', 6);
+INSERT INTO trait (name, pet_type_id) VALUES ('gesellig', 6);
+INSERT INTO trait (name, pet_type_id) VALUES ('aktiv', 6);
+INSERT INTO trait (name, pet_type_id) VALUES ('ruhig', 6);
+INSERT INTO trait (name, pet_type_id) VALUES ('farbenfroh', 6);
+INSERT INTO trait (name, pet_type_id) VALUES ('scheu', 6);
+INSERT INTO trait (name, pet_type_id) VALUES ('robust', 6);
+INSERT INTO trait (name, pet_type_id) VALUES ('empfindlich', 6);
