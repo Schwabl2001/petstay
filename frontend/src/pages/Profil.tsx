@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { User } from "../types/Index";
+import ReviewsList from "../components/ReviewsList";
 import "./Profil.css";
 
 interface Props {
@@ -111,41 +112,45 @@ export default function Profile({ currentUser, setCurrentUser }: Props) {
   return (
     <div className="container section">
       {!editing ? (
-        <div className="card profile-card">
-          <div className="profile-card__avatar-large">
-            {currentUser.profilePicture ? (
-              <img
-                src={currentUser.profilePicture}
-                alt="Profil"
-              />
-            ) : (
-              "🐾"
-            )}
+        <>
+          <div className="card profile-card">
+            <div className="profile-card__avatar-large">
+              {currentUser.profilePicture ? (
+                <img
+                  src={currentUser.profilePicture}
+                  alt="Profil"
+                />
+              ) : (
+                "🐾"
+              )}
 
+            </div>
+            <h2 className="profile-username">
+              {currentUser.username}
+            </h2>
+            <p>
+              {currentUser.firstName} {currentUser.lastName}
+            </p>
+
+            <button
+              className="btn btn-primary btn-block"
+              onClick={() => {
+                setDraft(currentUser);
+                setBildVorschau(
+                  currentUser.profilePicture || ""
+                );
+                setProfilBildUrl(
+                  currentUser.profilePicture || ""
+                );
+                setEditing(true);
+              }}
+            >
+              Profil bearbeiten
+            </button>
           </div>
-          <h2 className="profile-username">
-            {currentUser.username}
-          </h2>
-          <p>
-            {currentUser.firstName} {currentUser.lastName}
-          </p>
 
-          <button
-            className="btn btn-primary btn-block"
-            onClick={() => {
-              setDraft(currentUser);
-              setBildVorschau(
-                currentUser.profilePicture || ""
-              );
-              setProfilBildUrl(
-                currentUser.profilePicture || ""
-              );
-              setEditing(true);
-            }}
-          >
-            Profil bearbeiten
-          </button>
-        </div>
+          <ReviewsList userId={Number(currentUser.id)} />
+        </>
       ) : (
         <div className="card profile-card">
           <form onSubmit={saveProfile}>
