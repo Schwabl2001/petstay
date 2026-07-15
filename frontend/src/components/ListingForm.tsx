@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { wienerBezirke } from "../data/wienerBezirke.ts";
-import { animalTraits } from "../data/animalTraits.ts";
 
 interface PetType {
     petTypeId: number;
@@ -46,6 +45,7 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [imageUrl, setImageUrl] = useState(initialData?.image ?? "");
     const [customBreed, setCustomBreed] = useState(initialData?.customBreed ?? "");
+    const [availableTraits, setAvailableTraits] = useState<{ traitID: number, name: string }[]>([]);
 
     // PetTypes laden
     useEffect(() => {
@@ -76,6 +76,17 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
             .catch(err => console.error("Rassen konnten nicht geladen werden", err));
     }, [petTypeId]);
 
+    // Traits laden wenn Tierart sich ändert
+    useEffect(() => {
+        if (petTypeId === 0) return;
+        fetch(`http://localhost:8080/api/trait/pettype/${petTypeId}`, {
+            headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+        })
+            .then(res => res.json())
+            .then(data => setAvailableTraits(data))
+            .catch(err => console.error("Traits konnten nicht geladen werden", err));
+    }, [petTypeId]);
+
 
     async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -100,12 +111,12 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
     }
 
     function toggleTrait(trait: string) {
-    setSelectedTraits(prev =>
-        prev.includes(trait)
-            ? prev.filter(t => t !== trait)
-            : [...prev, trait]
-    );
-}
+        setSelectedTraits(prev =>
+            prev.includes(trait)
+                ? prev.filter(t => t !== trait)
+                : [...prev, trait]
+        );
+    }
 
 
 
@@ -157,15 +168,15 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
             <div className="field">
                 <label>Charaktereigenschaften</label>
                 <div className="flex gap-sm" style={{ flexWrap: "wrap" }}>
-                    {(animalTraits[petTypes.find(pt => pt.petTypeId === petTypeId)?.type ?? ""] ?? []).map(trait => (
+                    {availableTraits.map(trait => (
                         <button
-                            key={trait}
+                            key={trait.traitID}
                             type="button"
-                            className={selectedTraits.includes(trait) ? "btn btn-primary" : "btn btn-outline"}
+                            className={selectedTraits.includes(trait.name) ? "btn btn-primary" : "btn btn-outline"}
                             style={{ fontSize: "0.8rem", padding: "0.3rem 0.8rem" }}
-                            onClick={() => toggleTrait(trait)}
+                            onClick={() => toggleTrait(trait.name)}
                         >
-                            {trait}
+                            {trait.name}
                         </button>
                     ))}
                 </div>
