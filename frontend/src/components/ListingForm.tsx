@@ -45,7 +45,7 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [imageUrl, setImageUrl] = useState(initialData?.image ?? "");
     const [customBreed, setCustomBreed] = useState(initialData?.customBreed ?? "");
-    const [availableTraits, setAvailableTraits] = useState<{ traitsID: number, name: string }[]>([]);
+    const [availableTraits, setAvailableTraits] = useState<{ traitID: number, name: string }[]>([]);
 
     // PetTypes laden
     useEffect(() => {
@@ -170,7 +170,7 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
                 <div className="flex gap-sm" style={{ flexWrap: "wrap" }}>
                     {availableTraits.map(trait => (
                         <button
-                            key={trait.traitsID}
+                            key={trait.traitID}
                             type="button"
                             className={selectedTraits.includes(trait.name) ? "btn btn-primary" : "btn btn-outline"}
                             style={{ fontSize: "0.8rem", padding: "0.3rem 0.8rem" }}
