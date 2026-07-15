@@ -3,6 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import { fetchUserById } from "../services/api";
 import type { PublicUserResponse } from "../services/api";
 import ReviewsList from "../components/ReviewsList";
+import TopSitterBadge from "../components/TopSitterBadge";
 import "./Profil.css";
 
 export default function UserProfile() {
@@ -44,7 +45,10 @@ export default function UserProfile() {
                         "🐾"
                     )}
                 </div>
-                <h2 className="profile-username">{user.username}</h2>
+                <h2 className="profile-username" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+                    {user.username}
+                    <TopSitterBadge userId={user.userId} />
+                </h2>
                 <p>
                     {user.firstName} {user.lastName}
                 </p>
