@@ -3,6 +3,7 @@ package com.petstay.backend.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -28,4 +29,8 @@ public class PetType {
     //PetType -> Breed
     @OneToMany(mappedBy = "petType", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Breed> breeds;
+
+    @Builder.Default
+    @OneToMany(mappedBy = "petType", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Trait> traits = new ArrayList<>();
 }
