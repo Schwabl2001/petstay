@@ -78,7 +78,7 @@ public class ListingService {
     }
 
     public List<ListingResponseDTO> getAllListings() {
-        return listingRepository.findAll()
+        return listingRepository.findAllActive(LocalDate.now())
                 .stream()
                 .map(this::convertListingToDto)
                 .toList();
@@ -202,7 +202,7 @@ public class ListingService {
             throw new InvalidDateRangeException("Enddatum muss nach dem Startdatum liegen!");
         }
 
-        return listingRepository.filterListings(petTypeId, breedId, location, startDate, endDate)
+        return listingRepository.filterListings(LocalDate.now(), petTypeId, breedId, location, startDate, endDate)
                 .stream()
                 .map(this::convertListingToDto)
                 .toList();
