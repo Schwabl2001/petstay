@@ -12,6 +12,7 @@ export default function CreateListing({ currentUser }: Props) {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState(false);
     const navigate = useNavigate();
+    const [template, setTemplate] = useState<Partial<ListingFormData> | undefined>(undefined);
 
     async function handleSubmit(data: ListingFormData) {
         if (!currentUser) {
@@ -53,6 +54,27 @@ export default function CreateListing({ currentUser }: Props) {
         }
     }
 
+ async function loadLastListing() {
+    if (!currentUser) return;
+    
+    const data = await fetch(`http://localhost:8080/api/listings/user/${currentUser.id}`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+    }).then(res => res.json());
+    
+    if (data.length > 0) {
+        const last = data[data.length - 1];
+        setTemplate({
+            petName: last.petName,
+            petTypeId: last.petType.petTypeId,
+            breedId: last.breed?.breedId ?? null,
+            customBreed: last.customBreed ?? "",
+            traits: last.traits?.join(", ") ?? "",
+            location: last.location,
+            image: last.image ?? "",
+        });
+    }
+}
+
     if (success) {
         return (
             <div className="page container">
@@ -64,12 +86,22 @@ export default function CreateListing({ currentUser }: Props) {
         );
     }
 
+   
+
     return (
         <div className="page container">
             <h1>Anzeige aufgeben</h1>
             <p className="text-muted">Trage die Daten zu deinem Tier ein.</p>
-            {error && <p className="text-error">{error}</p>}
-            <ListingForm onSubmit={handleSubmit} submitLabel="Anzeige veröffentlichen" />
+           
+<button type="button" className="btn btn-outline"
+    style={{ marginBottom: "1rem" }}
+    onClick={loadLastListing}>
+    📋 Letzte Anzeige als Vorlage laden
+</button>
+
+ {error && <p className="text-error">{error}</p>}
+
+            <ListingForm onSubmit={handleSubmit} initialData={template} submitLabel="Anzeige veröffentlichen" />
         </div>
     );
 }
