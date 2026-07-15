@@ -63,6 +63,9 @@ export default function Search({ currentUser }: Props) {
   async function handleBook(listingId: number) {
     if (!currentUser) return;
 
+    const listing = ergebnisse.find(l => l.listingId === listingId);
+    if (!listing) return;
+
     try {
       await fetch("http://localhost:8080/api/bookings", {
         method: "POST",
@@ -73,8 +76,8 @@ export default function Search({ currentUser }: Props) {
         body: JSON.stringify({
           requesterId: Number(currentUser.id),
           listingId: listingId,
-          startDate: new Date().toISOString().split("T")[0],
-          endDate: new Date().toISOString().split("T")[0],
+          startDate: listing.startDate,
+          endDate: listing.endDate,
           timestamp: new Date().toISOString(),
         }),
       });

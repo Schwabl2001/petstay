@@ -7,6 +7,8 @@ import com.petstay.backend.enums.BookingStatus;
 import com.petstay.backend.repositories.BookingRequestRepository;
 import com.petstay.backend.repositories.ListingRepository;
 import com.petstay.backend.repositories.UserRepository;
+import com.petstay.backend.exceptions.DuplicateBookingRequestException;
+import com.petstay.backend.exceptions.InvalidBookingStatusException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -34,7 +36,7 @@ public class BookingRequestService {
         boolean alreadyBooked = bookingRequestRepository
                 .existsByRequester_UserIdAndListing_ListingId(dto.getRequesterId(), dto.getListingId());
         if (alreadyBooked) {
-            throw new RuntimeException("Du hast bereits eine Anfrage für diese Anzeige gestellt!");
+            throw new DuplicateBookingRequestException("Du hast bereits eine Anfrage für diese Anzeige gestellt!");
         }
 
         BookingRequest bookingRequest = BookingRequest.builder()
@@ -151,6 +153,11 @@ public class BookingRequestService {
         BookingRequest request = bookingRequestRepository.findById(bookingRequestId)
                 .orElseThrow(() -> new EntityNotFoundException("Buchung nicht gefunden"));
 
+        if (request.getStatus() != BookingStatus.PENDING) {
+            throw new InvalidBookingStatusException(
+                    "Buchung wurde bereits bearbeitet (Status: " + request.getStatus() + ")");
+        }
+
         request.setStatus(BookingStatus.ACCEPTED);
         BookingRequest saved = bookingRequestRepository.save(request);
 
@@ -170,6 +177,11 @@ public class BookingRequestService {
     public BookingResponseDTO rejectBooking(int bookingRequestId) {
         BookingRequest request = bookingRequestRepository.findById(bookingRequestId)
                 .orElseThrow(() -> new EntityNotFoundException("Buchung nicht gefunden"));
+
+        if (request.getStatus() != BookingStatus.PENDING) {
+            throw new InvalidBookingStatusException(
+                    "Buchung wurde bereits bearbeitet (Status: " + request.getStatus() + ")");
+        }
 
         request.setStatus(BookingStatus.REJECTED);
         BookingRequest saved = bookingRequestRepository.save(request);

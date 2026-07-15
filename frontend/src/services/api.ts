@@ -1,4 +1,4 @@
-import type { UserRole } from "../types/Index";
+import type { UserRole, ReviewResponse } from "../types/Index";
 
 export const BASE_URL = "http://localhost:8080/api";
 
@@ -119,4 +119,50 @@ export async function fetchAllListings(): Promise<BackendListingResponse[]> {
   } catch {
     return [];
   }
+}
+
+export interface CreateReviewPayload {
+  authorId: number;
+  recipientId: number;
+  rating: number;
+  comment: string;
+}
+
+// Wirft eine Error mit der sprechenden Nachricht aus dem GlobalExceptionHandler
+// (z.B. "Du hast diesen User bereits bewertet" statt nur "409 Conflict")
+export async function createReview(payload: CreateReviewPayload) {
+  const token = localStorage.getItem("token");
+
+  const response = await fetch(`${BASE_URL}/reviews`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { "Authorization": `Bearer ${token}` } : {})
+    },
+    body: JSON.stringify(payload)
+  });
+
+  if (!response.ok) {
+    const problem = await response.json().catch(() => null);
+    throw new Error(problem?.detail ?? "Bewertung konnte nicht gespeichert werden.");
+  }
+
+  return response.json();
+}
+
+export function fetchReviewsForUser(userId: number) {
+  return getData<ReviewResponse[]>(`/reviews/user/${userId}`);
+}
+
+export interface PublicUserResponse {
+  userId: number;
+  firstName: string;
+  lastName: string;
+  username: string;
+  profilePicture: string | null;
+  userRole: string;
+}
+
+export function fetchUserById(userId: number) {
+  return getData<PublicUserResponse>(`/users/${userId}`);
 }
