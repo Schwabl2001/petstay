@@ -52,6 +52,7 @@ export interface BookingRequest {
             type: string;
         };
         owner: {
+            userId: number;
             username: string;
         };
     };
@@ -66,3 +67,12 @@ export interface ChatMessage {
     timestamp: string
 }
 
+export interface ReviewResponse {
+    reviewId: number;
+    authorId: number;
+    authorName: string;
+    recipientId: number;
+    rating: number;
+    comment: string;
+    timestamp: string;
+}
