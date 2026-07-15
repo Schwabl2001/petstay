@@ -1,11 +1,13 @@
+import { Link } from "react-router-dom";
 import type { BookingRequest } from "../types/Index";
 
 interface Props {
     booking: BookingRequest;
     actions?: React.ReactNode;
+    variant?: "sent" | "received";
 }
 
-export default function BookingCard({ booking, actions }: Props) {
+export default function BookingCard({ booking, actions, variant = "sent" }: Props) {
     return (
         <div className="card" style={{ marginBottom: "1rem" }}>
             <h3>{booking.listing.petName}</h3>
@@ -37,10 +39,23 @@ export default function BookingCard({ booking, actions }: Props) {
 
             <p className="text-muted">Ort: {booking.listing.location}</p>
 
-
-
             <p className="text-muted">Von: {booking.startDate} Bis: {booking.endDate}</p>
-            <p className="text-muted">Anzeige von: {booking.listing.owner.username}</p>
+
+            {variant === "sent" ? (
+                <p className="text-muted">
+                    Anzeige von:{" "}
+                    <Link to={`/users/${booking.listing.owner.userId}`}>
+                        {booking.listing.owner.username}
+                    </Link>
+                </p>
+            ) : (
+                <p className="text-muted">
+                    Angefragt von:{" "}
+                    <Link to={`/users/${booking.requester.userId}`}>
+                        {booking.requester.firstName} {booking.requester.lastName}
+                    </Link>
+                </p>
+            )}
 
             <p className="text-muted">
                 Status: <strong>
