@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import type { User, BookingRequest } from "../types/Index";
 import ReviewModal from "../components/ReviewModal";
 import BookingCard from "../components/BookingCard";
-import { invalidateReviewStats } from "../services/reviewStats";
 
 
 interface Props {
@@ -72,7 +71,6 @@ export default function ReceivedBookings({ currentUser }: Props) {
     function handleReviewSuccess() {
         if (reviewTarget) {
             setReviewedBookingIds(prev => [...prev, reviewTarget.bookingRequestId]);
-            invalidateReviewStats(reviewTarget.requester.userId);
         }
         setReviewTarget(null);
     }

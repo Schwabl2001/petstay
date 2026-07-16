@@ -101,6 +101,8 @@ export interface BackendListingResponse {
     email: string;
     username: string;
     userRole: string;
+    reviewCount: number;
+    averageRating: number;
   };
   petType: {
     petTypeId: number;
@@ -161,6 +163,8 @@ export interface PublicUserResponse {
   username: string;
   profilePicture: string | null;
   userRole: string;
+  reviewCount: number;
+  averageRating: number;
 }
 
 export function fetchUserById(userId: number) {

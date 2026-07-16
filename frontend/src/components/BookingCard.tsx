@@ -50,7 +50,10 @@ export default function BookingCard({ booking, actions, variant = "sent" }: Prop
                     <Link to={`/users/${booking.listing.owner.userId}`}>
                         {booking.listing.owner.username}
                     </Link>
-                    <TopSitterBadge userId={booking.listing.owner.userId} />
+                    <TopSitterBadge
+                        reviewCount={booking.listing.owner.reviewCount}
+                        averageRating={booking.listing.owner.averageRating}
+                    />
                 </p>
             ) : (
                 <p className="text-muted" style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
@@ -58,7 +61,10 @@ export default function BookingCard({ booking, actions, variant = "sent" }: Prop
                     <Link to={`/users/${booking.requester.userId}`}>
                         {booking.requester.firstName} {booking.requester.lastName}
                     </Link>
-                    <TopSitterBadge userId={booking.requester.userId} />
+                    <TopSitterBadge
+                        reviewCount={booking.requester.reviewCount}
+                        averageRating={booking.requester.averageRating}
+                    />
                 </p>
             )}
 
