@@ -1,54 +1,49 @@
+.search-page__header {
+  margin-bottom: 1.75rem;
+}
+
 .search-layout {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
-.search-filters {
-    order: 2;
+.search-filters__card {
+  padding: 1.5rem;
 }
 
-.search-results {
-    order: 1;
+.search-filters__title {
+  margin-bottom: 1.1rem;
 }
 
-.listing-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding: 0;
-    overflow: hidden;
+.search-results__meta {
+  margin: 0 0 1rem;
 }
 
-.listing-card__image {
-    background: var(--color-surface-alt);
-    height: 110px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 2.4rem;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-}
-
-.listing-card__body {
-    padding: 1rem 1.25rem 1.25rem;
+.search-results__empty {
+  padding: 3rem 1.5rem;
+  text-align: center;
+  color: var(--color-text-muted);
 }
 
 @media (min-width: 860px) {
-    .search-layout {
-        flex-direction: row;
-        align-items: flex-start;
-    }
+  .search-layout {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 2rem;
+  }
 
-    .search-filters {
-        order: 0;
-        flex: 0 0 260px;
-        position: sticky;
-        top: 90px;
-    }
+  .search-filters {
+    flex: 0 0 280px;
+    /* 56px Navbar-Höhe + etwas Luft, damit die Filterbox beim Scrollen
+       nicht direkt unter der Navbar klebt. */
+    position: sticky;
+    top: 80px;
+    align-self: flex-start;
+  }
 
-    .search-results {
-        order: 0;
-        flex:1;
-    }
+  .search-results {
+    flex: 1;
+    min-width: 0;
+  }
 }
