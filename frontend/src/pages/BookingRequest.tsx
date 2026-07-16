@@ -30,16 +30,23 @@ export default function SentBookings({ currentUser }: Props) {
     return (
         <div className="page container">
             <h1>Meine gesendeten Anfragen</h1>
+            <p className="text-muted" style={{ marginBottom: "1.5rem" }}>
+                Der Status deiner Buchungsanfragen bei anderen Anbietern.
+            </p>
 
             {error && <p className="text-error">{error}</p>}
 
-            {bookings.length === 0 && (
-                <p className="text-muted">Du hast noch keine Anfragen gestellt.</p>
+            {bookings.length === 0 ? (
+                <div className="card" style={{ textAlign: "center", padding: "3rem 1.5rem" }}>
+                    <p className="text-muted" style={{ margin: 0 }}>Du hast noch keine Anfragen gestellt.</p>
+                </div>
+            ) : (
+                <div className="booking-list">
+                    {bookings.map(booking => (
+                        <BookingCard key={booking.bookingRequestId} booking={booking} variant="sent" />
+                    ))}
+                </div>
             )}
-
-            {bookings.map(booking => (
-    <BookingCard key={booking.bookingRequestId} booking={booking} />
-))}
         </div>
     );
 }

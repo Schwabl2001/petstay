@@ -11,8 +11,6 @@ interface Props {
 
 export default function ReceivedBookings({ currentUser }: Props) {
 
-    //console.log("currentUser:", currentUser);
-
     const [bookings, setBookings] = useState<BookingRequest[]>([]);
     const [error, setError] = useState("");
     const [reviewTarget, setReviewTarget] = useState<BookingRequest | null>(null);
@@ -59,12 +57,10 @@ export default function ReceivedBookings({ currentUser }: Props) {
         ));
          } catch (err) {
         console.error(err);
-        setError("Fehler beim Ablehnen der Anfrage.");  // ← hier
+        setError("Fehler beim Ablehnen der Anfrage.");
     }
     }
 
-    // Betreuung gilt als abgeschlossen, wenn die Buchung angenommen wurde
-    // und das Enddatum in der Vergangenheit liegt
     function isCompleted(booking: BookingRequest) {
         return booking.bookingStatus === "ACCEPTED" && new Date(booking.endDate) < new Date();
     }
@@ -80,58 +76,68 @@ export default function ReceivedBookings({ currentUser }: Props) {
     return (
         <div className="page container">
             <h1>Erhaltene Buchungsanfragen</h1>
+            <p className="text-muted" style={{ marginBottom: "1.5rem" }}>
+                Anfragen von Usern, die deine Anzeigen buchen möchten.
+            </p>
 
-            {bookings.length === 0 && (
-                <p className="text-muted">Keine Buchungsanfragen vorhanden.</p>
+            {error && <p className="text-error">{error}</p>}
+
+            {bookings.length === 0 ? (
+                <div className="card" style={{ textAlign: "center", padding: "3rem 1.5rem" }}>
+                    <p className="text-muted" style={{ margin: 0 }}>Keine Buchungsanfragen vorhanden.</p>
+                </div>
+            ) : (
+                <div className="booking-list">
+                    {bookings.map(booking => {
+                        const showActions = booking.bookingStatus === "PENDING" || isCompleted(booking);
+
+                        return (
+                            <BookingCard
+                                key={booking.bookingRequestId}
+                                booking={booking}
+                                variant="received"
+                                actions={
+                                    showActions ? (
+                                        <>
+                                            {booking.bookingStatus === "PENDING" && (
+                                                <>
+                                                    <button
+                                                        className="btn btn-primary"
+                                                        onClick={() => handleAccept(booking.bookingRequestId)}
+                                                    >
+                                                        Annehmen
+                                                    </button>
+                                                    <button
+                                                        className="btn btn-outline"
+                                                        onClick={() => handleReject(booking.bookingRequestId)}
+                                                    >
+                                                        Ablehnen
+                                                    </button>
+                                                </>
+                                            )}
+
+                                            {isCompleted(booking) && (
+                                                reviewedBookingIds.includes(booking.bookingRequestId) ? (
+                                                    <p style={{ color: "var(--color-primary)", margin: 0, fontWeight: 600 }}>
+                                                        ⭐ Danke für deine Bewertung!
+                                                    </p>
+                                                ) : (
+                                                    <button
+                                                        className="btn btn-primary"
+                                                        onClick={() => setReviewTarget(booking)}
+                                                    >
+                                                        Bewertung abgeben
+                                                    </button>
+                                                )
+                                            )}
+                                        </>
+                                    ) : undefined
+                                }
+                            />
+                        );
+                    })}
+                </div>
             )}
-
-           
-        {bookings.map(booking => (
-            <BookingCard
-                key={booking.bookingRequestId}
-                booking={booking}
-                variant="received"
-                actions={
-            <>
-                {booking.bookingStatus === "PENDING" && (
-                    <div className="flex gap-sm" style={{ marginTop: "1rem" }}>
-                        <button
-                            className="btn btn-primary"
-                            onClick={() => handleAccept(booking.bookingRequestId)}
-                        >
-                            Annehmen
-                        </button>
-
-                        <button
-                            className="btn btn-outline"
-                            onClick={() => handleReject(booking.bookingRequestId)}
-                        >
-                            Ablehnen
-                        </button>
-                    </div>
-                )}
-
-                {isCompleted(booking) && (
-                    reviewedBookingIds.includes(booking.bookingRequestId) ? (
-                        <p style={{ color: "var(--color-primary)", marginTop: "0.5rem" }}>
-                            ⭐ Danke für deine Bewertung!
-                        </p>
-                    ) : (
-                        <button
-                            className="btn btn-primary"
-                            style={{ marginTop: "0.75rem" }}
-                            onClick={() => setReviewTarget(booking)}
-                        >
-                            Bewertung abgeben
-                        </button>
-                    )
-                )}
-            </>
-        }
-    />
-))}
-
-{error && <p className="text-error">{error}</p>}
 
             {reviewTarget && currentUser && (
                 <ReviewModal
