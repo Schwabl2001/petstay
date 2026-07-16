@@ -195,7 +195,6 @@ public class BookingRequestService {
                 "/notifications",
                 "Deine Buchungsanfrage wurde abgelehnt."
         );
-
         return convertBookingRequestToDto(saved);
     }
 

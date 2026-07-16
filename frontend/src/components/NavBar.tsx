@@ -1,13 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import logo from "../assets/logo-klein_transparent.png";
-
-interface User {
-  role: string;
-  profilePicture?: string;
-  firstName?: string;
-  username?: string;
-}
+import NotificationBell from "./NotificationsBell";
+import type { User } from "../types/Index";
 
 interface Props {
   loggedIn: boolean;
@@ -67,6 +62,8 @@ export default function NavBar({ loggedIn, currentUser, onLogout }: Props) {
 
   return (
     <header className="navbar">
+
+      {loggedIn && <NotificationBell currentUser={currentUser} />}
 
 
       {/* Logo */}
