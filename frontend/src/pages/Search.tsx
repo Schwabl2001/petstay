@@ -3,6 +3,7 @@ import { fetchBreedsByPetType } from "../services/api";
 import ListingCard from "../components/ListingCard";
 import type { Listing, User } from "../types/Index";
 import { wienerBezirke } from "../data/wienerBezirke";
+import "./Search.css";
 
 interface Props {
   currentUser: User | null;
@@ -116,94 +117,109 @@ export default function Search({ currentUser }: Props) {
   return (
     <div className="page container">
 
-      <h1>Anzeigen durchsuchen</h1>
-
-      <div className="card" style={{ marginBottom: "2rem" }}>
-
-        <h3>Filter</h3>
-
-        <div className="field">
-          <label>Tierart</label>
-          <select
-            className="input"
-            value={tierart}
-            onChange={(e) => setTierart(e.target.value)}
-          >
-            {petTypes.map(pt => (
-              <option key={pt.petTypeId} value={pt.type}>{pt.type}</option>
-            ))}
-          </select>
-        </div>
-
-        <div className="field">
-          <label>Rasse</label>
-          <select
-            className="input"
-            value={rasse}
-            onChange={(e) => setRasse(e.target.value)}
-            disabled={tierart === ""}
-          >
-            <option value="">
-              {tierart === "" ? "Erst Tierart wählen" : "Alle Rassen"}
-            </option>
-            {verfuegbareRassen.map((r) => (
-              <option key={r.breedId} value={r.name}>
-                {r.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="field">
-          <label>Wiener Bezirk</label>
-           <select className="input" value={ort}
-        onChange={(e) => setOrt(e.target.value)}>
-        <option value="">Alle Bezirke</option>
-        {wienerBezirke.map(bezirk => (
-            <option key={bezirk} value={bezirk}>{bezirk}</option>
-        ))}
-    </select>
-        </div>
-
-        <div className="field">
-          <label>Zeitraum von</label>
-          <input
-            type="date"
-            className="input"
-            value={filterStartDate}
-            onChange={(e) => setFilterStartDate(e.target.value)}
-          />
-        </div>
-
-        <div className="field">
-          <label>Zeitraum bis</label>
-          <input
-            type="date"
-            className="input"
-            value={filterEndDate}
-            onChange={(e) => setFilterEndDate(e.target.value)}
-          />
-        </div>
-
-        <button className="btn btn-primary btn-block" onClick={handleFilter}>
-          Filtern
-        </button>
-
+      <div className="search-page__header">
+        <h1>Anzeigen durchsuchen</h1>
+        <p className="text-muted">Finde die passende Betreuung für dein Tier.</p>
       </div>
 
-      <h3>Ergebnisse</h3>
-      <p className="text-muted">{ergebnisse.length} Anzeigen gefunden</p>
+      <div className="search-layout">
 
-      <div className="grid grid-2">
-        {ergebnisse.map((listing) => (
-          <ListingCard
-            key={listing.listingId}
-            listing={listing}
-            currentUser={currentUser}
-            onBook={handleBook}
-            isBooked={bookedListings.includes(listing.listingId)}
-          />
-        ))}
+        <aside className="search-filters">
+          <div className="card search-filters__card">
+            <h3 className="search-filters__title">Filter</h3>
+
+            <div className="field">
+              <label>Tierart</label>
+              <select
+                className="input"
+                value={tierart}
+                onChange={(e) => setTierart(e.target.value)}
+              >
+                <option value="">Alle Tierarten</option>
+                {petTypes.map(pt => (
+                  <option key={pt.petTypeId} value={pt.type}>{pt.type}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="field">
+              <label>Rasse</label>
+              <select
+                className="input"
+                value={rasse}
+                onChange={(e) => setRasse(e.target.value)}
+                disabled={tierart === ""}
+              >
+                <option value="">
+                  {tierart === "" ? "Erst Tierart wählen" : "Alle Rassen"}
+                </option>
+                {verfuegbareRassen.map((r) => (
+                  <option key={r.breedId} value={r.name}>
+                    {r.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="field">
+              <label>Wiener Bezirk</label>
+              <select className="input" value={ort}
+                onChange={(e) => setOrt(e.target.value)}>
+                <option value="">Alle Bezirke</option>
+                {wienerBezirke.map(bezirk => (
+                  <option key={bezirk} value={bezirk}>{bezirk}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="field">
+              <label>Zeitraum von</label>
+              <input
+                type="date"
+                className="input"
+                value={filterStartDate}
+                onChange={(e) => setFilterStartDate(e.target.value)}
+              />
+            </div>
+
+            <div className="field">
+              <label>Zeitraum bis</label>
+              <input
+                type="date"
+                className="input"
+                value={filterEndDate}
+                onChange={(e) => setFilterEndDate(e.target.value)}
+              />
+            </div>
+
+            <button className="btn btn-primary btn-block" onClick={handleFilter}>
+              Filtern
+            </button>
+          </div>
+        </aside>
+
+        <div className="search-results">
+          <p className="search-results__meta text-muted">{ergebnisse.length} Anzeigen gefunden</p>
+
+          {ergebnisse.length === 0 ? (
+            <div className="card search-results__empty">
+              Keine Anzeigen gefunden – versuch's mit anderen Filtern.
+            </div>
+          ) : (
+            <div className="grid grid-2">
+              {ergebnisse.map((listing) => (
+                <ListingCard
+                  key={listing.listingId}
+                  listing={listing}
+                  currentUser={currentUser}
+                  onBook={handleBook}
+                  isBooked={bookedListings.includes(listing.listingId)}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+
       </div>
 
     </div>
