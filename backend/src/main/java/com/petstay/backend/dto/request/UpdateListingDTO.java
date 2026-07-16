@@ -27,7 +27,7 @@ public class UpdateListingDTO {
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate createdDate;
 
-    private String location;
+    private Integer districtId;
 
 
     private boolean active;

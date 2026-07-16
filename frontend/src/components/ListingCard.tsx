@@ -29,12 +29,24 @@ export default function ListingCard({ listing, currentUser, onBook, isBooked, sh
   return (
     <div className="card card-hover listing-card">
 
-      <div className="listing-card__image-wrap">
-        {listing.image ? (
-          <img className="listing-card__image" src={listing.image} alt={listing.petName} />
+      <div className="flex gap-sm" style={{ marginBottom: "0.5rem" }}>
+        {listing.active ? (
+          <span className="badge badge-accent" style={{ background: "#4caf50", color: "white" }}>
+            Aktiv
+          </span>
         ) : (
-          <div className="listing-card__image-fallback" aria-hidden="true">🐾</div>
+          <span className="badge badge-accent" style={{ background: "#9e9e9e", color: "white" }}>
+            Inaktiv
+          </span>
         )}
+      </div>
+
+
+      {listing.image ? (
+        <img className="listing-card__image" src={listing.image} alt={listing.petName} />
+      ) : (
+        <div className="listing-card__image-fallback" aria-hidden="true">🐾</div>
+      )}
 
         {showOwnerStatus && (
           <span
@@ -89,11 +101,11 @@ export default function ListingCard({ listing, currentUser, onBook, isBooked, sh
 
         {currentUser && listing.owner?.username !== currentUser.username && (
           <button
-            className={`listing-card__cta ${isBooked ? 'btn btn-outline' : 'btn btn-primary'}`}
-            onClick={() => !isBooked && onBook?.(listing.listingId)}
-            disabled={isBooked}
+            className={`listing-card__cta ${isBooked  || !listing.active ? 'btn btn-outline' : 'btn btn-primary'}`}
+            onClick={() => !isBooked  && listing.active && onBook?.(listing.listingId)}
+            disabled={isBooked || !listing.active}
           >
-            {isBooked ? 'Angefragt ✓' : 'Anfragen'}
+            {isBooked ? 'Angefragt ✓' :  !listing.active ? "Nicht verfügbar" : 'Anfragen'}
           </button>
         )}
 

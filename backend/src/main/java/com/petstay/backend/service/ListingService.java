@@ -194,7 +194,7 @@ public class ListingService {
         );
     }
 
-    public List<ListingResponseDTO> filterListings(Integer petTypeId, Integer breedId, String location, LocalDate startDate, LocalDate endDate) {
+    public List<ListingResponseDTO> filterListings(Integer petTypeId, Integer breedId, Integer districtId, LocalDate startDate, LocalDate endDate) {
         if (startDate != null && startDate.isBefore(LocalDate.now())) {
             throw new InvalidDateRangeException("Startdatum darf nicht in der Vergangenheit liegen!");
         }
@@ -202,11 +202,27 @@ public class ListingService {
             throw new InvalidDateRangeException("Enddatum muss nach dem Startdatum liegen!");
         }
 
-        return listingRepository.filterListings(LocalDate.now(), petTypeId, breedId, location, startDate, endDate)
+        return listingRepository.filterListings(LocalDate.now(), petTypeId, breedId, districtId, startDate, endDate)
                 .stream()
                 .map(this::convertListingToDto)
                 .toList();
     }
+
+    //Anzeige aktivieren/deaktivieren (User ändert Anzeigestatus)
+    public ListingResponseDTO toggleActive(int listingId, String username) {
+        Listing listing = listingRepository.findById(listingId)
+                .orElseThrow(() -> new EntityNotFoundException("Listing nicht gefunden"));
+
+        // Prüfen ob User der Owner ist
+        if (!listing.getOwner().getUsername().equals(username)) {
+            throw new RuntimeException("Keine Berechtigung!");
+        }
+
+        listing.setActive(!listing.isActive());
+
+        return convertListingToDto(listingRepository.save(listing));
+    }
+
 
     public District searchDistrict(CreateListingDTO dto) {
         District district = districtRepository.findById(dto.getDistrictId())
