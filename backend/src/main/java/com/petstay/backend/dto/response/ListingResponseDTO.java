@@ -20,7 +20,6 @@ public class ListingResponseDTO {
     private LocalDate startDate;
     private LocalDate endDate;
     private LocalDate createDate;
-    private String location;
     private boolean active;
     private boolean closed;
     private String image;
@@ -28,6 +27,7 @@ public class ListingResponseDTO {
     private PetTypeResponseDTO petType;
     private BreedResponseDTO breed;
     private String customBreed;
+    private DistrictResponseDTO district;
     private List<String> traits;
 
 

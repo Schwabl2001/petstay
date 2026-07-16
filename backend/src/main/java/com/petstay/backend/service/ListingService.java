@@ -1,18 +1,9 @@
 package com.petstay.backend.service;
 
 import com.petstay.backend.dto.request.CreateListingDTO;
-import com.petstay.backend.dto.response.ListingResponseDTO;
-import com.petstay.backend.dto.response.PetTypeResponseDTO;
-import com.petstay.backend.dto.response.UserResponseDTO;
-import com.petstay.backend.dto.response.BreedResponseDTO;
-import com.petstay.backend.entity.Listing;
-import com.petstay.backend.entity.PetType;
-import com.petstay.backend.entity.User;
-import com.petstay.backend.entity.Breed;
-import com.petstay.backend.repositories.BreedRepository;
-import com.petstay.backend.repositories.ListingRepository;
-import com.petstay.backend.repositories.PetTypeRepository;
-import com.petstay.backend.repositories.UserCrudRepository;
+import com.petstay.backend.dto.response.*;
+import com.petstay.backend.entity.*;
+import com.petstay.backend.repositories.*;
 import com.petstay.backend.exceptions.InvalidDateRangeException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
@@ -28,14 +19,15 @@ public class ListingService {
     private final ListingRepository listingRepository;
     private final UserCrudRepository userRepository;
     private final PetTypeRepository petTypeRepository;
-    private final BreedRepository breedRepository; // NEU
+    private final BreedRepository breedRepository;
+    private final DistrictRepository districtRepository;
 
     public ListingResponseDTO createListing(CreateListingDTO dto) {
         User owner = userRepository.findById(dto.getOwnerId())
                 .orElseThrow(() -> new EntityNotFoundException("User nicht gefunden"));
 
         PetType petType = petTypeRepository.findById(dto.getPetTypeId())
-                .orElseThrow(() -> new EntityNotFoundException("PetType nicht gefunden"));
+                .orElseThrow(() -> new EntityNotFoundException("Tierart nicht gefunden"));
 
 
         Breed breed = null;
@@ -49,7 +41,6 @@ public class ListingService {
                 .startDate(dto.getStartDate())
                 .endDate(dto.getEndDate())
                 .createdDate(dto.getCreatedDate())
-                .location(dto.getLocation())
                 .active(dto.isActive())
                 .closed(dto.isClosed())
                 .image(dto.getImage())
@@ -57,6 +48,7 @@ public class ListingService {
                 .petType(petType)
                 .breed(breed)
                 .customBreed(dto.getCustomBreed()) //Freitext, falls "Sonstige" gewählt wurde
+                .district(searchDistrict(dto))
                 .traits(dto.getTraits())
                 .build();
 
@@ -86,13 +78,13 @@ public class ListingService {
 
     public ListingResponseDTO updateListing(int listingId, CreateListingDTO dto) {
         Listing listing = listingRepository.findById(listingId)
-                .orElseThrow(() -> new EntityNotFoundException("Listing nicht gefunden"));
+                .orElseThrow(() -> new EntityNotFoundException("Anzeige nicht gefunden"));
 
         User owner = userRepository.findById(dto.getOwnerId())
                 .orElseThrow(() -> new EntityNotFoundException("User nicht gefunden"));
 
         PetType petType = petTypeRepository.findById(dto.getPetTypeId())
-                .orElseThrow(() -> new EntityNotFoundException("PetType nicht gefunden"));
+                .orElseThrow(() -> new EntityNotFoundException("Tierart nicht gefunden"));
 
 
         Breed breed = null;
@@ -105,7 +97,7 @@ public class ListingService {
         listing.setStartDate(dto.getStartDate());
         listing.setEndDate(dto.getEndDate());
         listing.setCreatedDate(dto.getCreatedDate());
-        listing.setLocation(dto.getLocation());
+        listing.setDistrict(searchDistrict(dto));
         listing.setActive(dto.isActive());
         listing.setClosed(dto.isClosed());
         listing.setImage(dto.getImage());
@@ -153,7 +145,6 @@ public class ListingService {
                 listing.getStartDate(),
                 listing.getEndDate(),
                 listing.getCreatedDate(),
-                listing.getLocation(),
                 listing.isActive(),
                 listing.isClosed(),
                 listing.getImage(),
@@ -161,6 +152,7 @@ public class ListingService {
                 convertPetTypeToDto(listing.getPetType()),
                 convertBreedToDto(listing.getBreed()),
                 listing.getCustomBreed(),
+                convertDistrictToDTO(listing.getDistrict()),
                 listing.getTraits()
         );
     }
@@ -194,6 +186,14 @@ public class ListingService {
         );
     }
 
+    private DistrictResponseDTO convertDistrictToDTO (District district) {
+        return new DistrictResponseDTO(
+                district.getDistrictId(),
+                district.getNumber(),
+                district.getName()
+        );
+    }
+
     public List<ListingResponseDTO> filterListings(Integer petTypeId, Integer breedId, String location, LocalDate startDate, LocalDate endDate) {
         if (startDate != null && startDate.isBefore(LocalDate.now())) {
             throw new InvalidDateRangeException("Startdatum darf nicht in der Vergangenheit liegen!");
@@ -207,5 +207,14 @@ public class ListingService {
                 .map(this::convertListingToDto)
                 .toList();
     }
+
+    public District searchDistrict(CreateListingDTO dto) {
+        District district = districtRepository.findById(dto.getDistrictId())
+                .orElseThrow(() -> new EntityNotFoundException("Bezirk nicht gefunden"));
+
+        return district;
+    }
+
+
 
 }

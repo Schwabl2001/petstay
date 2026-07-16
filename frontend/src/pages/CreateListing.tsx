@@ -74,7 +74,7 @@ export default function CreateListing({ currentUser }: Props) {
                     breedId: last.breed?.breedId ?? null,
                     customBreed: last.customBreed ?? "",
                     traits: last.traits?.join(", ") ?? "",
-                    location: last.location,
+                    districtId: last.district.districtId,
                     image: last.image ?? "",
                 });
                 setTemplateLoaded(true);

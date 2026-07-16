@@ -3,6 +3,7 @@ package com.petstay.backend.service;
 import com.petstay.backend.dto.response.DistrictResponseDTO;
 import com.petstay.backend.entity.District;
 import com.petstay.backend.repositories.DistrictRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -25,6 +26,10 @@ public class DistrictService {
         return districtList;
     }
 
+    public District findById(int districtId) {
+        return districtRepository.findById(districtId)
+                .orElseThrow(() -> new EntityNotFoundException("Bezirk nicht gefunden"));
+    }
 
     public DistrictResponseDTO convertDistrictToDto(District district) {
         return DistrictResponseDTO.builder()

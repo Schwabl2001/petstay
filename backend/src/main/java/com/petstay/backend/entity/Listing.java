@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -29,9 +30,6 @@ public class Listing {
 
     @Column(nullable = false)
     private LocalDate createdDate;
-
-    @Column(nullable = false)
-    private String location;
 
     @Column(nullable = false)
     private boolean active;
@@ -70,5 +68,9 @@ public class Listing {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "breed_id", nullable = true)
     private Breed breed;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "district_id", nullable = false)
+    private District district;
 
 }
