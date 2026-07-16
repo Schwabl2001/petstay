@@ -55,6 +55,20 @@ export default function MyListings({ currentUser }: Props) {
         setListings(listings.filter(l => l.listingId !== listingId));
     }
 
+    async function handleToggleActive(listing: Listing) {
+        const response = await fetch(`http://localhost:8080/api/listings/${listing.listingId}/toggle-active`, {
+            method: "PATCH",
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+        });
+        const updated = await response.json();
+        setListings(listings.map(l =>
+            l.listingId === updated.listingId ? updated : l
+        ));
+    }
+
+
     return (
         <div className="page container">
             <h1>Meine Anzeigen</h1>
@@ -78,22 +92,30 @@ export default function MyListings({ currentUser }: Props) {
                                 traits: listing.traits ? listing.traits.join(", ") : "",
                                 startDate: String(listing.startDate),
                                 endDate: String(listing.endDate),
-                                location: listing.location,
+                                 districtId: listing.district?.districtId ?? 0, 
                                 image: listing.image ?? "",
                             }}
                         />
                     ) : (
                         <>
                             <ListingCard
-            listing={listing}
-            currentUser={currentUser}
-        />
-        <div className="flex gap-sm" style={{ marginTop: "1rem" }}>
-            <button className="btn btn-outline"
-                onClick={() => setEditingListing(listing)}>Bearbeiten</button>
-            <button className="btn btn-primary"
-                onClick={() => handleDelete(listing.listingId)}>Löschen</button>
-        </div>
+                                listing={listing}
+                                currentUser={currentUser}
+                            />
+
+                            <button className="btn btn-outline"
+                                onClick={() => setEditingListing(listing)}>Bearbeiten</button>
+                            <button className="btn btn-primary"
+                                onClick={() => handleDelete(listing.listingId)}>Löschen</button>
+
+
+                            <button
+                                className={listing.active ? "btn btn-outline" : "btn btn-primary"}
+                                onClick={() => handleToggleActive(listing)}
+                            >
+                                {listing.active ? "Deaktivieren" : "Aktivieren"}
+                            </button>
+
                         </>
                     )}
                 </div>

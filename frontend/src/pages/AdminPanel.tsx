@@ -37,13 +37,19 @@ interface AdminBreed {
   name: string;
 }
 
+interface AdminDistrict {
+  districtId: number;
+  number: number;
+  name: string;
+}
+
 interface AdminListing {
   listingId: number;
   petName: string;
   startDate: string;
   endDate: string;
   createdDate: string;
-  location: string;
+  district: AdminDistrict;
   active: boolean;
   closed: boolean;
   image: string | null;
@@ -457,7 +463,7 @@ export default function AdminPanel() {
                     <td>
                       {l.owner.firstName} {l.owner.lastName}
                     </td>
-                    <td>{l.location}</td>
+                    <td>{l.district?.name}</td>
                     <td>
                       {formatDate(l.startDate)} – {formatDate(l.endDate)}
                     </td>
