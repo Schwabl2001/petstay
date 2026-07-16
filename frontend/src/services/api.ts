@@ -88,7 +88,11 @@ export interface BackendListingResponse {
   startDate: string;
   endDate: string;
   createDate: string;
-  location: string;
+   district: {
+        districtId: number;
+        number: number;
+        name: string;
+    };
   active: boolean;
   closed: boolean;
   image: string | null;

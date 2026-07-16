@@ -53,7 +53,7 @@ export default function ListingCard({ listing, currentUser, onBook, isBooked }: 
         <div className="listing-card__facts">
           <span>
             <span className="listing-card__fact-label">Ort: </span>
-            {listing.location}
+            {listing.district.number}. Bezirk - {listing.district.name}
           </span>
           <span>
             <span className="listing-card__fact-label">Zeitraum: </span>

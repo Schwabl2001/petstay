@@ -40,7 +40,11 @@ export interface BookingRequest {
     listing: {
         listingId: number;
         petName: string;
-        location: string;
+        district: {
+        districtId: number;
+        number: number;
+        name: string;
+    };
         image: string | null;
         traits: string[];
         breed: {

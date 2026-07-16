@@ -24,6 +24,7 @@ public class BookingRequestService {
     private final UserRepository userRepository;
     private final ListingRepository listingRepository;
     private final SimpMessagingTemplate messagingTemplate;
+    private final DistrictService districtService;
 
     public BookingResponseDTO createBookingRequest(CreateBookingRequestDTO dto) {
 
@@ -129,7 +130,6 @@ public class BookingRequestService {
                 listing.getStartDate(),
                 listing.getEndDate(),
                 listing.getCreatedDate(),
-                listing.getLocation(),
                 listing.isActive(),
                 listing.isClosed(),
                 listing.getImage(),
@@ -137,6 +137,7 @@ public class BookingRequestService {
                 convertPetTypeToDto(listing.getPetType()),
                 convertBreedToDto(listing.getBreed()),
                 listing.getCustomBreed(),
+                districtService.convertDistrictToDto(listing.getDistrict()),
                 listing.getTraits()
         );
     }

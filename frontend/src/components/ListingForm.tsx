@@ -25,7 +25,7 @@ export interface ListingFormData {
     traits: string;
     startDate: string;
     endDate: string;
-    location: string;
+    districtId: number;
     image: string;
 }
 
@@ -47,7 +47,7 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
         initialData?.traits ? initialData.traits.split(",").map(t => t.trim()) : []);
     const [startDate, setStartDate] = useState(initialData?.startDate ?? "");
     const [endDate, setEndDate] = useState(initialData?.endDate ?? "");
-    const [location, setLocation] = useState(initialData?.location ?? "");
+   const [districtId, setDistrictId] = useState<number>(initialData?.districtId ?? 0);
     const [districts, setDistricts] = useState<District[]>([]);
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [imageUrl, setImageUrl] = useState(initialData?.image ?? "");
@@ -117,7 +117,7 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
             finalImageUrl = await uploadImage(imageFile);
             setImageUrl(finalImageUrl);
         }
-        onSubmit({ petName, petTypeId, breedId, customBreed, traits: selectedTraits.join(", "), startDate, endDate, location, image: finalImageUrl });
+        onSubmit({ petName, petTypeId, breedId, customBreed, traits: selectedTraits.join(", "), startDate, endDate, districtId, image: finalImageUrl });
         setSubmitting(false);
     }
 
@@ -255,10 +255,10 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
                 <div className="field">
                     <label>Wiener Bezirk</label>
                     <select className="input"
-                        value={location} onChange={(e) => setLocation(e.target.value)} required>
+                        value={districtId} onChange={(e) => setDistrictId(Number(e.target.value))} required>
                         <option value="">Bitte wählen</option>
                         {districts.map(d => (
-                            <option key={d.districtId} value={`${d.number}. Bezirk - ${d.name}`}>
+                            <option key={d.districtId} value={d.districtId}>
                                 {d.number}. Bezirk - {d.name}
                             </option>
                         ))}

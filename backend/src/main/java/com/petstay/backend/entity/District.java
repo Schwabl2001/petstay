@@ -3,6 +3,9 @@ package com.petstay.backend.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Getter
 @Setter
 @AllArgsConstructor
@@ -18,5 +21,9 @@ public class District {
 
     private int number;
     private String name;
+
+    @OneToMany(mappedBy = "district")
+    List<Listing> ListingList = new ArrayList<>();
+
 
 }

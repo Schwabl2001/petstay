@@ -38,7 +38,7 @@ export default function BookingCard({ booking, actions, variant = "sent" }: Prop
                 />
             )}
 
-            <p className="text-muted">Ort: {booking.listing.location}</p>
+            <p className="text-muted">Ort: {booking.listing.district?.number}. Bezirk - {booking.listing.district?.name}</p>
 
 
 
