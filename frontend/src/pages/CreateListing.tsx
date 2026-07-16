@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { User } from "../types/Index";
 import ListingForm, { type ListingFormData } from "../components/ListingForm";
+import "./CreateListing.css";
 
 interface Props {
     currentUser: User | null;
@@ -14,6 +15,7 @@ export default function CreateListing({ currentUser }: Props) {
     const navigate = useNavigate();
     const [template, setTemplate] = useState<Partial<ListingFormData> | undefined>(undefined);
     const [templateLoaded, setTemplateLoaded] = useState(false);
+    const [loadingTemplate, setLoadingTemplate] = useState(false);
 
     async function handleSubmit(data: ListingFormData) {
         if (!currentUser) {
@@ -57,30 +59,45 @@ export default function CreateListing({ currentUser }: Props) {
 
     async function loadLastListing() {
         if (!currentUser) return;
+        setLoadingTemplate(true);
 
-        const data = await fetch(`http://localhost:8080/api/listings/user/${currentUser.id}`, {
-            headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
-        }).then(res => res.json());
+        try {
+            const data = await fetch(`http://localhost:8080/api/listings/user/${currentUser.id}`, {
+                headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+            }).then(res => res.json());
 
-        if (data.length > 0) {
-            const last = data[data.length - 1];
-            setTemplate({
-                petName: last.petName,
-                petTypeId: last.petType.petTypeId,
-                breedId: last.breed?.breedId ?? null,
-                customBreed: last.customBreed ?? "",
-                traits: last.traits?.join(", ") ?? "",
-                location: last.location,
-                image: last.image ?? "",
-            });
-            setTemplateLoaded(true);
+            if (data.length > 0) {
+                const last = data[data.length - 1];
+                setTemplate({
+                    petName: last.petName,
+                    petTypeId: last.petType.petTypeId,
+                    breedId: last.breed?.breedId ?? null,
+                    customBreed: last.customBreed ?? "",
+                    traits: last.traits?.join(", ") ?? "",
+                    location: last.location,
+                    image: last.image ?? "",
+                });
+                setTemplateLoaded(true);
+            }
+        } finally {
+            setLoadingTemplate(false);
         }
     }
 
     if (success) {
         return (
             <div className="page container">
-                <div className="card">
+                <div className="card create-listing__success">
+                    <svg className="create-listing__checkmark" viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle
+                            className="create-listing__checkmark-circle"
+                            cx="34" cy="34" r="30"
+                        />
+                        <path
+                            className="create-listing__checkmark-check"
+                            d="M20 34.5L29 43.5L48 24.5"
+                        />
+                    </svg>
                     <h2>Anzeige erfolgreich erstellt!</h2>
                     <p className="text-muted">Du wirst gleich weitergeleitet zu deinen Anzeigen.</p>
                 </div>
@@ -88,30 +105,47 @@ export default function CreateListing({ currentUser }: Props) {
         );
     }
 
-
-
     return (
         <div className="page container">
-            <h1>Anzeige aufgeben</h1>
-            <p className="text-muted">Trage die Daten zu deinem Tier ein.</p>
+            <div className="create-listing__header">
+                <span className="create-listing__eyebrow">Neue Anzeige</span>
+                <h1 className="create-listing__title">Anzeige aufgeben</h1>
+                <p className="create-listing__subtitle text-muted">
+                    Trage die Daten zu deinem Tier ein – dauert nur ein paar Minuten.
+                </p>
+            </div>
 
-            <button type="button" className="btn btn-outline"
-                style={{ marginBottom: "1rem" }}
-                onClick={loadLastListing}>
-                📋 Letzte Anzeige als Vorlage laden
-            </button>
+            <div className="create-listing__body">
 
-               {templateLoaded && (
-            <p className="text-muted" style={{ marginBottom: "1rem" }}>
-                ⚠️ Bitte Zeitraum anpassen!
-            </p>
-        )}
+                <div className="create-listing__template-bar">
+                    <p className="create-listing__template-hint">
+                        Schon mal eine Anzeige erstellt? Übernimm die Angaben als Vorlage.
+                    </p>
+                    <button
+                        type="button"
+                        className="btn btn-outline"
+                        onClick={loadLastListing}
+                        disabled={loadingTemplate}
+                    >
+                        {loadingTemplate ? "Wird geladen …" : "📋 Letzte Anzeige übernehmen"}
+                    </button>
+                </div>
 
-            {error && <p className="text-error">{error}</p>}
+                {templateLoaded && (
+                    <div className="create-listing__warning">
+                        ⚠️ Bitte Zeitraum anpassen – der ist noch von der letzten Anzeige übernommen.
+                    </div>
+                )}
 
-            <ListingForm
-                key={template ? JSON.stringify(template) : "empty"}
-                onSubmit={handleSubmit} initialData={template} submitLabel="Anzeige veröffentlichen" />
+                {error && <p className="text-error">{error}</p>}
+
+                <ListingForm
+                    key={template ? JSON.stringify(template) : "empty"}
+                    onSubmit={handleSubmit}
+                    initialData={template}
+                    submitLabel="Anzeige veröffentlichen"
+                />
+            </div>
         </div>
     );
 }
