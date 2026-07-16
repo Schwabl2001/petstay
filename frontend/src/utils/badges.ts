@@ -15,7 +15,7 @@ export const BADGE_TIERS: BadgeTier[] = [
         id: "legendary",
         label: "Legendärer Sitter",
         icon: "🏆",
-        minReviews: 100,
+        minReviews: 10,
         minAverage: 3.5,
     },
     {
