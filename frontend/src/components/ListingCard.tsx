@@ -1,4 +1,5 @@
 import type { Listing, User } from '../types/Index'
+import TopSitterBadge from './TopSitterBadge'
 
 interface Props {
   listing: Listing
@@ -59,8 +60,9 @@ export default function ListingCard({ listing, currentUser, onBook, isBooked }: 
           Bis: {listing.endDate}
         </p>
 
-        <p className="text-muted">
+        <p className="text-muted" style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
           Anzeige geschalten von: {listing.owner.username}
+          <TopSitterBadge userId={listing.owner.userId} />
         </p>
 
         {currentUser && listing.owner?.username !== currentUser.username && (
