@@ -112,7 +112,7 @@ export default function Search({ currentUser }: Props) {
       const b = verfuegbareRassen.find(r => r.name === rasse);
       if (b) params.append("breedId", String(b.breedId));
     }
-    if (ort !== "") params.append("location", ort);
+    if (ort !== "") params.append("districtId", ort);
     if (filterStartDate !== "") params.append("startDate", filterStartDate);
     if (filterEndDate !== "") params.append("endDate", filterEndDate);
 

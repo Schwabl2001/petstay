@@ -21,7 +21,7 @@ public interface ListingRepository extends JpaRepository<Listing, Integer> {
             "l.endDate >= :today AND " +
             "(:petTypeId IS NULL OR l.petType.petTypeId = :petTypeId) AND " +
             "(:breedId IS NULL OR l.breed.breedId = :breedId) AND " +
-            "(:location IS NULL OR LOWER(l.location) LIKE LOWER(CONCAT('%', :location, '%'))) AND " +
+            "(:districtId IS NULL OR l.district.districtId = :districtId) AND " +
             "(:startDate IS NULL OR l.endDate >= :startDate) AND " +
             "(:endDate IS NULL OR l.startDate <= :endDate)")
     List<Listing> filterListings(

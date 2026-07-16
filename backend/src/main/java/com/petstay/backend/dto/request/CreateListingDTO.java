@@ -27,8 +27,7 @@ public class CreateListingDTO {
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate createdDate;
 
-    private String location;
-
+    private int districtId;
 
     private boolean active;
     private boolean closed;
