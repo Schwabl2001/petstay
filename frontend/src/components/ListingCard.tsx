@@ -8,6 +8,8 @@ interface Props {
   currentUser: User | null
   onBook?: (listingId: number) => void
   isBooked?: boolean
+  /** Zeigt einen Aktiv/Inaktiv/Abgeschlossen-Badge auf dem Bild — nur für den Besitzer relevant (z.B. MyListings). */
+  showOwnerStatus?: boolean
 }
 
 function getInitial(name: string): string {
@@ -21,17 +23,33 @@ function formatDate(value: string): string {
   return date.toLocaleDateString('de-AT', { day: '2-digit', month: '2-digit', year: 'numeric' })
 }
 
-export default function ListingCard({ listing, currentUser, onBook, isBooked }: Props) {
+export default function ListingCard({ listing, currentUser, onBook, isBooked, showOwnerStatus }: Props) {
   const breedLabel = listing.breed?.name ?? listing.customBreed ?? null
 
   return (
     <div className="card card-hover listing-card">
 
-      {listing.image ? (
-        <img className="listing-card__image" src={listing.image} alt={listing.petName} />
-      ) : (
-        <div className="listing-card__image-fallback" aria-hidden="true">🐾</div>
-      )}
+      <div className="listing-card__image-wrap">
+        {listing.image ? (
+          <img className="listing-card__image" src={listing.image} alt={listing.petName} />
+        ) : (
+          <div className="listing-card__image-fallback" aria-hidden="true">🐾</div>
+        )}
+
+        {showOwnerStatus && (
+          <span
+            className={`listing-card__status-badge ${
+              listing.closed
+                ? 'listing-card__status-badge--closed'
+                : listing.active
+                  ? 'listing-card__status-badge--active'
+                  : 'listing-card__status-badge--inactive'
+            }`}
+          >
+            {listing.closed ? 'Abgeschlossen' : listing.active ? 'Aktiv' : 'Inaktiv'}
+          </span>
+        )}
+      </div>
 
       <div className="listing-card__body">
 
