@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { fetchBreedsByPetType } from "../services/api";
 import ListingCard from "../components/ListingCard";
 import type { Listing, User } from "../types/Index";
-import { wienerBezirke } from "../data/wienerBezirke";
+import type { District } from "../types/Index";
 import "./Search.css";
 
 interface Props {
@@ -22,6 +22,7 @@ export default function Search({ currentUser }: Props) {
   const [bookedListings, setBookedListings] = useState<number[]>([]);
   const [filterStartDate, setFilterStartDate] = useState("");
   const [filterEndDate, setFilterEndDate] = useState("");
+  const [districts, setDistricts] = useState<District[]>([]);
 
   // 1. Listings vom Backend laden (bei Start)
   useEffect(() => {
@@ -50,6 +51,15 @@ export default function Search({ currentUser }: Props) {
       setVerfuegbareRassen([]);
       return;
     }
+
+    useEffect(() => {
+    fetch("http://localhost:8080/api/district", {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+    })
+        .then(res => res.json())
+        .then(data => setDistricts(data))
+        .catch(err => console.error("Bezirke konnten nicht geladen werden", err));
+}, []);
 
     // petTypeId aus den PetTypes herausfinden
     const pt = petTypes.find(p => p.type === tierart);
@@ -161,16 +171,18 @@ export default function Search({ currentUser }: Props) {
               </select>
             </div>
 
-            <div className="field">
-              <label>Wiener Bezirk</label>
-              <select className="input" value={ort}
-                onChange={(e) => setOrt(e.target.value)}>
-                <option value="">Alle Bezirke</option>
-                {wienerBezirke.map(bezirk => (
-                  <option key={bezirk} value={bezirk}>{bezirk}</option>
-                ))}
-              </select>
-            </div>
+        <div className="field">
+          <label>Wiener Bezirk</label>
+           <select className="input" value={ort}
+        onChange={(e) => setOrt(e.target.value)}>
+        <option value="">Alle Bezirke</option>
+         {districts.map(d => (
+        <option key={d.districtId} value={`${d.number}. Bezirk - ${d.name}`}>
+            {d.number}. Bezirk - {d.name}
+        </option>
+        ))}
+    </select>
+        </div>
 
             <div className="field">
               <label>Zeitraum von</label>
