@@ -45,21 +45,22 @@ export default function Search({ currentUser }: Props) {
       .catch(err => console.error("Tierarten konnten nicht geladen werden", err));
   }, []);
 
+  // Bezirke aus Backend holen
+  useEffect(() => {
+    fetch("http://localhost:8080/api/district", {
+      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+    })
+      .then(res => res.json())
+      .then(data => setDistricts(data))
+      .catch(err => console.error("Bezirke konnten nicht geladen werden", err));
+  }, []);
+
   //Rassen laden, wenn Tierart sich ändert.
   useEffect(() => {
     if (tierart === "") {
       setVerfuegbareRassen([]);
       return;
     }
-
-    useEffect(() => {
-    fetch("http://localhost:8080/api/district", {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
-    })
-        .then(res => res.json())
-        .then(data => setDistricts(data))
-        .catch(err => console.error("Bezirke konnten nicht geladen werden", err));
-}, []);
 
     // petTypeId aus den PetTypes herausfinden
     const pt = petTypes.find(p => p.type === tierart);
@@ -171,18 +172,18 @@ export default function Search({ currentUser }: Props) {
               </select>
             </div>
 
-        <div className="field">
-          <label>Wiener Bezirk</label>
-           <select className="input" value={ort}
-        onChange={(e) => setOrt(e.target.value)}>
-        <option value="">Alle Bezirke</option>
-         {districts.map(d => (
-        <option key={d.districtId} value={`${d.number}. Bezirk - ${d.name}`}>
-            {d.number}. Bezirk - {d.name}
-        </option>
-        ))}
-    </select>
-        </div>
+            <div className="field">
+              <label>Wiener Bezirk</label>
+              <select className="input" value={ort}
+                onChange={(e) => setOrt(e.target.value)}>
+                <option value="">Alle Bezirke</option>
+                {districts.map(d => (
+                  <option key={d.districtId} value={`${d.number}. Bezirk - ${d.name}`}>
+                    {d.number}. Bezirk - {d.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
             <div className="field">
               <label>Zeitraum von</label>

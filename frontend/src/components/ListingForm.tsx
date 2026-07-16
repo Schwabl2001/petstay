@@ -52,8 +52,6 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [imageUrl, setImageUrl] = useState(initialData?.image ?? "");
     const [customBreed, setCustomBreed] = useState(initialData?.customBreed ?? "");
-    const [availableTraits, setAvailableTraits] = useState<{ traitID: number, name: string }[]>([]);
-
     const [availableTraits, setAvailableTraits] = useState<Trait[]>([]);
     const [isDragging, setIsDragging] = useState(false);
     const [submitting, setSubmitting] = useState(false);
@@ -71,6 +69,7 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
                 }
             })
             .catch(err => console.error("Tierarten konnten nicht geladen werden", err));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     // Breeds laden wenn Tierart sich ändert
@@ -85,6 +84,7 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
                 if (!initialData?.breedId) setBreedId(null);
             })
             .catch(err => console.error("Rassen konnten nicht geladen werden", err));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [petTypeId]);
 
     // Traits laden wenn Tierart sich ändert
@@ -98,7 +98,7 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
             .catch(err => console.error("Traits konnten nicht geladen werden", err));
     }, [petTypeId]);
 
-
+    // Bezirke laden
     useEffect(() => {
         fetch("http://localhost:8080/api/district", {
             headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
@@ -252,16 +252,18 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
                     </div>
                 </div>
 
-            <div className="field">
-                <label>Wiener Bezirk</label>
-                <select className="input"
-                    value={location} onChange={(e) => setLocation(e.target.value)} required>
-                    <option value="">Bitte wählen</option>
-                    {districts.map(d =>
-                    (<option key={d.districtId} value={`${d.number}. Bezirk - ${d.name}`}>
-                        {d.number}. Bezirk - {d.name}</option>
-                    ))}
-                </select>
+                <div className="field">
+                    <label>Wiener Bezirk</label>
+                    <select className="input"
+                        value={location} onChange={(e) => setLocation(e.target.value)} required>
+                        <option value="">Bitte wählen</option>
+                        {districts.map(d => (
+                            <option key={d.districtId} value={`${d.number}. Bezirk - ${d.name}`}>
+                                {d.number}. Bezirk - {d.name}
+                            </option>
+                        ))}
+                    </select>
+                </div>
             </div>
 
             {/* -------- Foto -------- */}
