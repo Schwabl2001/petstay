@@ -46,6 +46,7 @@ export default function MyListings({ currentUser }: Props) {
             .finally(() => setLoading(false));
     }, [currentUser]);
 
+    // Offene Buchungsanfragen pro Anzeige zählen, für den "neue Anfragen"-Hinweis.
     useEffect(() => {
         if (!currentUser) return;
         fetch(`http://localhost:8080/api/bookings/received/${currentUser.id}`, {
@@ -111,7 +112,6 @@ export default function MyListings({ currentUser }: Props) {
         ));
     }
 
-
     return (
         <div className="page container">
 
@@ -141,44 +141,92 @@ export default function MyListings({ currentUser }: Props) {
                     {listings.map(listing => {
                         const isEditing = editingListing?.listingId === listing.listingId;
 
-                    {editingListing?.listingId === listing.listingId ? (
-                        <ListingForm
-                            onSubmit={handleUpdate}
-                            submitLabel="Speichern"
-                            onCancel={() => setEditingListing(null)}
-                            initialData={{
-                                petName: listing.petName,
-                                petTypeId: listing.petType.petTypeId,
-                                breedId: listing.breed?.breedId ?? null,
-                                traits: listing.traits ? listing.traits.join(", ") : "",
-                                startDate: String(listing.startDate),
-                                endDate: String(listing.endDate),
-                                 districtId: listing.district?.districtId ?? 0,
-                                image: listing.image ?? "",
-                            }}
-                        />
-                    ) : (
-                        <>
-                            <ListingCard
-                                listing={listing}
-                                currentUser={currentUser}
-                            />
+                        if (isEditing) {
+                            return (
+                                <ListingForm
+                                    key={listing.listingId}
+                                    onSubmit={handleUpdate}
+                                    submitLabel="Speichern"
+                                    onCancel={() => setEditingListing(null)}
+                                    initialData={{
+                                        petName: listing.petName,
+                                        petTypeId: listing.petType.petTypeId,
+                                        breedId: listing.breed?.breedId ?? null,
+                                        traits: listing.traits ? listing.traits.join(", ") : "",
+                                        startDate: String(listing.startDate),
+                                        endDate: String(listing.endDate),
+                                        districtId: listing.district?.districtId ?? 0,
+                                        image: listing.image ?? "",
+                                    }}
+                                />
+                            );
+                        }
 
-                            <button className="btn btn-outline"
-                                onClick={() => setEditingListing(listing)}>Bearbeiten</button>
-                            <button className="btn btn-primary"
-                                onClick={() => handleDelete(listing.listingId)}>Löschen</button>
+                        const breedLabel = listing.breed?.name ?? listing.customBreed ?? null;
+                        const status = statusInfo(listing);
+                        const pendingCount = pendingCounts[listing.listingId] ?? 0;
 
+                        return (
+                            <div key={listing.listingId} className="card my-listings__card">
+                                <div className="my-listing-row">
+                                    <div className="my-listing-row__thumb-wrap">
+                                        {listing.image ? (
+                                            <img className="my-listing-row__thumb" src={listing.image} alt={listing.petName} />
+                                        ) : (
+                                            <div className="my-listing-row__thumb-fallback" aria-hidden="true">🐾</div>
+                                        )}
+                                        <span className={`my-listing-row__status ${status.className}`}>
+                                            {status.label}
+                                        </span>
+                                    </div>
 
-                            <button
-                                className={listing.active ? "btn btn-outline" : "btn btn-primary"}
-                                onClick={() => handleToggleActive(listing)}
-                            >
-                                {listing.active ? "Deaktivieren" : "Aktivieren"}
-                            </button>
+                                    <div className="my-listing-row__content">
+                                        <h3>{listing.petName}</h3>
+                                        <p className="my-listing-row__meta">
+                                            {listing.petType.type}
+                                            {breedLabel ? ` · ${breedLabel}` : ""}
+                                        </p>
 
-                        </>
-                    )}
+                                        {listing.traits && listing.traits.length > 0 && (
+                                            <div className="my-listing-row__traits">
+                                                {listing.traits.map(tag => (
+                                                    <span key={tag} className="badge badge-accent">{tag}</span>
+                                                ))}
+                                            </div>
+                                        )}
+
+                                        <div className="my-listing-row__facts">
+                                            <span>
+                                                <span className="my-listing-row__fact-label">Ort: </span>
+                                                {listing.district.number}. Bezirk - {listing.district.name}
+                                            </span>
+                                            <span>
+                                                <span className="my-listing-row__fact-label">Zeitraum: </span>
+                                                {formatDate(String(listing.startDate))} – {formatDate(String(listing.endDate))}
+                                            </span>
+                                        </div>
+
+                                        {pendingCount > 0 && (
+                                            <Link to="/received-bookings" className="my-listing-row__requests-badge">
+                                                🔔 {pendingCount} neue {pendingCount === 1 ? "Anfrage" : "Anfragen"}
+                                            </Link>
+                                        )}
+                                    </div>
+                                </div>
+
+                                <div className="my-listings__footer">
+                                    <button className="btn btn-outline"
+                                        onClick={() => setEditingListing(listing)}>Bearbeiten</button>
+                                    <button className="btn btn-outline"
+                                        onClick={() => handleToggleActive(listing)}>
+                                        {listing.active ? "Deaktivieren" : "Aktivieren"}
+                                    </button>
+                                    <button className="btn btn-outline my-listings__delete-btn"
+                                        onClick={() => handleDelete(listing.listingId)}>Löschen</button>
+                                </div>
+                            </div>
+                        );
+                    })}
                 </div>
             )}
         </div>
