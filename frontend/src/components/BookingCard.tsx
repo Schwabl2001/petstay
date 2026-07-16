@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import type { BookingRequest } from "../types/Index";
+import TopSitterBadge from "./TopSitterBadge";
 
 interface Props {
     booking: BookingRequest;
@@ -39,21 +40,25 @@ export default function BookingCard({ booking, actions, variant = "sent" }: Prop
 
             <p className="text-muted">Ort: {booking.listing.location}</p>
 
+
+
             <p className="text-muted">Von: {booking.startDate} Bis: {booking.endDate}</p>
 
             {variant === "sent" ? (
-                <p className="text-muted">
+                <p className="text-muted" style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
                     Anzeige von:{" "}
                     <Link to={`/users/${booking.listing.owner.userId}`}>
                         {booking.listing.owner.username}
                     </Link>
+                    <TopSitterBadge userId={booking.listing.owner.userId} />
                 </p>
             ) : (
-                <p className="text-muted">
+                <p className="text-muted" style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
                     Angefragt von:{" "}
                     <Link to={`/users/${booking.requester.userId}`}>
                         {booking.requester.firstName} {booking.requester.lastName}
                     </Link>
+                    <TopSitterBadge userId={booking.requester.userId} />
                 </p>
             )}
 
