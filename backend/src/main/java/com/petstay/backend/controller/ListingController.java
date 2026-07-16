@@ -7,7 +7,9 @@ import com.petstay.backend.service.ListingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -65,6 +67,15 @@ public class ListingController {
     @PatchMapping("/{listingId}/status")
     public ResponseEntity<ListingResponseDTO> setStatus(@PathVariable int listingId, @RequestBody ListingStatusDTO dto) {
         return ResponseEntity.ok(listingService.setListingStatus(listingId, dto.isActive(), dto.isClosed()));
+    }
+
+    //Anzeige aktivieren/deaktivieren (User ändert Anzeigestatus)
+    @PatchMapping("/{listingId}/toggle-active")
+    public ResponseEntity<ListingResponseDTO> toggleActive(
+            @PathVariable int listingId,
+            @AuthenticationPrincipal UserDetails userDetails) {
+
+        return ResponseEntity.ok(listingService.toggleActive(listingId, userDetails.getUsername()));
     }
 
 

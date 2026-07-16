@@ -13,11 +13,11 @@ import java.util.List;
 public interface ListingRepository extends JpaRepository<Listing, Integer> {
     List<Listing> findByOwner_UserId(int userId);
 
-    // Alle aktiven Listings (endDate >= heute)
-    @Query("SELECT l FROM Listing l WHERE l.endDate >= :today")
+    @Query("SELECT l FROM Listing l WHERE l.active = true AND l.endDate >= :today")
     List<Listing> findAllActive(@Param("today") LocalDate today);
 
     @Query("SELECT l FROM Listing l WHERE " +
+            "l.active = true AND " +
             "l.endDate >= :today AND " +
             "(:petTypeId IS NULL OR l.petType.petTypeId = :petTypeId) AND " +
             "(:breedId IS NULL OR l.breed.breedId = :breedId) AND " +

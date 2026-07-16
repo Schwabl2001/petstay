@@ -208,4 +208,19 @@ public class ListingService {
                 .toList();
     }
 
+    //Anzeige aktivieren/deaktivieren (User ändert Anzeigestatus)
+    public ListingResponseDTO toggleActive(int listingId, String username) {
+        Listing listing = listingRepository.findById(listingId)
+                .orElseThrow(() -> new EntityNotFoundException("Listing nicht gefunden"));
+
+        // Prüfen ob User der Owner ist
+        if (!listing.getOwner().getUsername().equals(username)) {
+            throw new RuntimeException("Keine Berechtigung!");
+        }
+
+        listing.setActive(!listing.isActive());
+
+        return convertListingToDto(listingRepository.save(listing));
+    }
+
 }

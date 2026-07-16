@@ -12,6 +12,17 @@ export default function ListingCard({ listing, currentUser, onBook, isBooked }: 
   return (
     <div className="card card-hover listing-card">
 
+      <div className="flex gap-sm" style={{ marginBottom: "0.5rem" }}>
+        {listing.active ? (
+          <span className="badge badge-accent" style={{ background: "#4caf50", color: "white" }}>
+            Aktiv
+          </span>
+        ) : (
+          <span className="badge badge-accent" style={{ background: "#9e9e9e", color: "white" }}>
+            Inaktiv
+          </span>
+        )}
+      </div>
       <div className="listing-card__image">
         🐾
       </div>
@@ -67,12 +78,12 @@ export default function ListingCard({ listing, currentUser, onBook, isBooked }: 
 
         {currentUser && listing.owner?.username !== currentUser.username && (
           <button
-            className={isBooked ? "btn btn-outline" : "btn btn-primary"}
+            className={isBooked || !listing.active ? "btn btn-outline" : "btn btn-primary"}
             style={{ marginTop: "1rem" }}
-            onClick={() => !isBooked && onBook?.(listing.listingId)}
-            disabled={isBooked}
+            onClick={() => !isBooked && listing.active && onBook?.(listing.listingId)}
+            disabled={isBooked || !listing.active}
           >
-            {isBooked ? "Angefragt ✓" : "Anfragen"}
+            {isBooked ? "Angefragt ✓" : !listing.active ? "Nicht verfügbar" : "Anfragen"}
           </button>
         )}
 

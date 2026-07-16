@@ -36,6 +36,9 @@ public class SecurityConfig {
                         .requestMatchers("/h2/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/pettypes/**", "/api/breeds/**").permitAll()
+                        .requestMatchers("/api/trait/**").permitAll()
+                        .requestMatchers("/api/district/**").permitAll()
+                        .requestMatchers(HttpMethod.PATCH, "/api/listings/*/toggle-active").authenticated() //Anzeige ändern
 
                         //Admin-only Endpoints
                         .requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN")

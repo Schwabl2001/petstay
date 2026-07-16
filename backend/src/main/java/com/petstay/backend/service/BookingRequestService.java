@@ -38,6 +38,9 @@ public class BookingRequestService {
         if (alreadyBooked) {
             throw new DuplicateBookingRequestException("Du hast bereits eine Anfrage für diese Anzeige gestellt!");
         }
+        if (!listing.isActive()) {
+            throw new RuntimeException("Diese Anzeige ist nicht mehr aktiv!");
+        }
 
         BookingRequest bookingRequest = BookingRequest.builder()
                 .startDate(dto.getStartDate())

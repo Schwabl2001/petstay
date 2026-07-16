@@ -51,15 +51,6 @@ export default function Search({ currentUser }: Props) {
       return;
     }
 
-    useEffect(() => {
-    fetch("http://localhost:8080/api/district", {
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
-    })
-        .then(res => res.json())
-        .then(data => setDistricts(data))
-        .catch(err => console.error("Bezirke konnten nicht geladen werden", err));
-}, []);
-
     // petTypeId aus den PetTypes herausfinden
     const pt = petTypes.find(p => p.type === tierart);
     if (pt) {
@@ -68,6 +59,16 @@ export default function Search({ currentUser }: Props) {
     }
     setRasse("");
   }, [tierart, petTypes]);
+
+
+  useEffect(() => {
+    fetch("http://localhost:8080/api/district", {
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+    })
+        .then(res => res.json())
+        .then(data => setDistricts(data))
+        .catch(err => console.error("Bezirke konnten nicht geladen werden", err));
+}, []);
 
 
   async function handleBook(listingId: number) {
