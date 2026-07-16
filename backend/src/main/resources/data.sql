@@ -117,7 +117,7 @@ INSERT INTO breed (name, pet_type_id) VALUES ('Sonstige (Fisch)', 6);
 
 
 -- ==========================================
--- 3. TRAITS (traits)
+-- 3. TRAIT (trait)
 -- ==========================================
 
 -- Hund (pet_type_id = 1)
@@ -191,3 +191,33 @@ INSERT INTO trait (name, pet_type_id) VALUES ('farbenfroh', 6);
 INSERT INTO trait (name, pet_type_id) VALUES ('scheu', 6);
 INSERT INTO trait (name, pet_type_id) VALUES ('robust', 6);
 INSERT INTO trait (name, pet_type_id) VALUES ('empfindlich', 6);
+
+
+-- ==========================================
+-- 4. DISTRICT (district)
+-- ==========================================
+
+
+INSERT INTO district (number, name) VALUES (1, 'Innere Stadt');
+INSERT INTO district (number, name) VALUES (2, 'Leopoldstadt');
+INSERT INTO district (number, name) VALUES (3, 'Landstraße');
+INSERT INTO district (number, name) VALUES (4, 'Wieden');
+INSERT INTO district (number, name) VALUES (5, 'Margareten');
+INSERT INTO district (number, name) VALUES (6, 'Mariahilf');
+INSERT INTO district (number, name) VALUES (7, 'Neubau');
+INSERT INTO district (number, name) VALUES (8, 'Josefstadt');
+INSERT INTO district (number, name) VALUES (9, 'Alsergrund');
+INSERT INTO district (number, name) VALUES (10, 'Favoriten');
+INSERT INTO district (number, name) VALUES (11, 'Simmering');
+INSERT INTO district (number, name) VALUES (12, 'Meidling');
+INSERT INTO district (number, name) VALUES (13, 'Hietzing');
+INSERT INTO district (number, name) VALUES (14, 'Penzing');
+INSERT INTO district (number, name) VALUES (15, 'Rudolfsheim-Fünfhaus');
+INSERT INTO district (number, name) VALUES (16, 'Ottakring');
+INSERT INTO district (number, name) VALUES (17, 'Hernals');
+INSERT INTO district (number, name) VALUES (18, 'Währing');
+INSERT INTO district (number, name) VALUES (19, 'Döbling');
+INSERT INTO district (number, name) VALUES (20, 'Brigittenau');
+INSERT INTO district (number, name) VALUES (21, 'Floridsdorf');
+INSERT INTO district (number, name) VALUES (22, 'Donaustadt');
+INSERT INTO district (number, name) VALUES (23, 'Liesing');
