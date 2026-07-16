@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { wienerBezirke } from "../data/wienerBezirke.ts";
+import type { District } from "../types/Index";
 
 interface PetType {
     petTypeId: number;
@@ -42,10 +42,12 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
     const [startDate, setStartDate] = useState(initialData?.startDate ?? "");
     const [endDate, setEndDate] = useState(initialData?.endDate ?? "");
     const [location, setLocation] = useState(initialData?.location ?? "");
+    const [districts, setDistricts] = useState<District[]>([]);
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [imageUrl, setImageUrl] = useState(initialData?.image ?? "");
     const [customBreed, setCustomBreed] = useState(initialData?.customBreed ?? "");
     const [availableTraits, setAvailableTraits] = useState<{ traitID: number, name: string }[]>([]);
+    
 
     // PetTypes laden
     useEffect(() => {
@@ -86,6 +88,16 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
             .then(data => setAvailableTraits(data))
             .catch(err => console.error("Traits konnten nicht geladen werden", err));
     }, [petTypeId]);
+
+
+    useEffect(() => {
+        fetch("http://localhost:8080/api/district", {
+            headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+        })
+            .then(res => res.json())
+            .then(data => setDistricts(data))
+            .catch(err => console.error("Bezirke konnten nicht geladen werden", err));
+    }, []);
 
 
     async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -220,8 +232,9 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
                 <select className="input"
                     value={location} onChange={(e) => setLocation(e.target.value)} required>
                     <option value="">Bitte wählen</option>
-                    {wienerBezirke.map(bezirk => (
-                        <option key={bezirk} value={bezirk}>{bezirk}</option>
+                    {districts.map(d =>
+                    (<option key={d.districtId} value={`${d.number}. Bezirk - ${d.name}`}>
+                        {d.number}. Bezirk - {d.name}</option>
                     ))}
                 </select>
             </div>
@@ -234,4 +247,4 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
             </div>
         </form>
     );
-}
+} 
