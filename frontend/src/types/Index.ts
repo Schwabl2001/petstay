@@ -76,3 +76,9 @@ export interface ReviewResponse {
     comment: string;
     timestamp: string;
 }
+
+export interface District {
+    districtId: number;
+    number: number;
+    name: string;
+}
