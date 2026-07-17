@@ -78,5 +78,10 @@ public class ListingController {
 
         return ResponseEntity.ok(listingService.toggleActive(listingId, userDetails.getUsername()));
     }
+    //Inactive Anzeigen ADMIN
+    @GetMapping("/admin/all")
+    public ResponseEntity<List<ListingResponseDTO>> getAllListingsForAdmin() {
+        return ResponseEntity.ok(listingService.getAllListingsForAdmin());
+    }
 
 }

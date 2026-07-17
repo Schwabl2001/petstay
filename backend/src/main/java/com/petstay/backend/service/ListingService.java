@@ -30,7 +30,6 @@ public class ListingService {
     private final PetTypeRepository petTypeRepository;
     private final BreedRepository breedRepository;
     private final DistrictRepository districtRepository;
-    private final BreedRepository breedRepository; // NEU
     private final ReviewRepository reviewRepository;
 
     public ListingResponseDTO createListing(CreateListingDTO dto) {
@@ -80,8 +79,17 @@ public class ListingService {
         return convertListingToDto(listing);
     }
 
+    /** Öffentliche Liste — nur aktuell aktive Anzeigen (für Suche/Startseite). */
     public List<ListingResponseDTO> getAllListings() {
         return listingRepository.findAllActive(LocalDate.now())
+                .stream()
+                .map(this::convertListingToDto)
+                .toList();
+    }
+
+    /** Admin: WIRKLICH alle Anzeigen, auch inaktive/abgeschlossene. */
+    public List<ListingResponseDTO> getAllListingsForAdmin() {
+        return listingRepository.findAll()
                 .stream()
                 .map(this::convertListingToDto)
                 .toList();
@@ -135,9 +143,7 @@ public class ListingService {
                 .map(this::convertListingToDto)
                 .toList();
     }
-
-    /** Admin: Listing schnell aktivieren/deaktivieren oder als abgeschlossen markieren,
-     *  ohne den kompletten Update-DTO mit allen Pflichtfeldern schicken zu müssen. */
+    //ADmin
     public ListingResponseDTO setListingStatus(int listingId, boolean active, boolean closed) {
         Listing listing = listingRepository.findById(listingId)
                 .orElseThrow(() -> new EntityNotFoundException("Listing nicht gefunden"));
@@ -245,6 +251,8 @@ public class ListingService {
 
         return district;
     }
+
+
 
 
 

@@ -44,11 +44,19 @@ export default function BookingCard({ booking, actions, variant = "sent" }: Prop
 
     const person =
         variant === "sent"
-            ? { name: listing.owner.username, userId: listing.owner.userId, prefix: "Anzeige von" }
+            ? {
+                name: listing.owner.username,
+                userId: listing.owner.userId,
+                prefix: "Anzeige von",
+                reviewCount: listing.owner.reviewCount,
+                averageRating: listing.owner.averageRating,
+            }
             : {
                 name: `${booking.requester.firstName} ${booking.requester.lastName}`,
                 userId: booking.requester.userId,
                 prefix: "Angefragt von",
+                reviewCount: booking.requester.reviewCount,
+                averageRating: booking.requester.averageRating,
             };
 
     return (
@@ -99,34 +107,13 @@ export default function BookingCard({ booking, actions, variant = "sent" }: Prop
                         <span className="booking-card__person-label">
                             {person.prefix} <strong>{person.name}</strong>
                         </span>
-                        <TopSitterBadge userId={person.userId} />
-            <p className="text-muted">Von: {booking.startDate} Bis: {booking.endDate}</p>
-
-            {variant === "sent" ? (
-                <p className="text-muted" style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
-                    Anzeige von:{" "}
-                    <Link to={`/users/${booking.listing.owner.userId}`}>
-                        {booking.listing.owner.username}
-                    </Link>
-                    <TopSitterBadge
-                        reviewCount={booking.listing.owner.reviewCount}
-                        averageRating={booking.listing.owner.averageRating}
-                    />
-                </p>
-            ) : (
-                <p className="text-muted" style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
-                    Angefragt von:{" "}
-                    <Link to={`/users/${booking.requester.userId}`}>
-                        {booking.requester.firstName} {booking.requester.lastName}
+                        <TopSitterBadge
+                            reviewCount={person.reviewCount}
+                            averageRating={person.averageRating}
+                        />
                     </Link>
                 </div>
             </div>
-                    <TopSitterBadge
-                        reviewCount={booking.requester.reviewCount}
-                        averageRating={booking.requester.averageRating}
-                    />
-                </p>
-            )}
 
             {actions && <div className="booking-card__actions">{actions}</div>}
         </div>

@@ -135,7 +135,7 @@ export default function App() {
 
           <Route path="admin" element={
             <ProtectedRoute loggedIn={loggedIn} currentUser={currentUser} requireAdmin={true}>
-              <AdminPanel />
+              <AdminPanel currentUser={currentUser} />
             </ProtectedRoute>
           } />
 

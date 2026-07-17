@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { User } from '../types/Index';
 import './AdminPanel.css';
 
 const API_BASE = 'http://localhost:8080/api';
@@ -10,11 +11,6 @@ function authHeaders(): HeadersInit {
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 }
-
-/* ============================================================
- * Types — spiegeln die Backend-Response-DTOs
- * (UserResponseDTO, ListingResponseDTO, BookingResponseDTO)
- * ============================================================ */
 
 interface AdminUser {
   userId: number;
@@ -72,10 +68,6 @@ interface AdminBooking {
 
 type Tab = 'dashboard' | 'users' | 'listings' | 'bookings';
 
-/* ============================================================
- * Hilfsfunktionen
- * ============================================================ */
-
 function getInitials(firstName: string, lastName: string): string {
   return `${firstName?.[0] ?? ''}${lastName?.[0] ?? ''}`.toUpperCase();
 }
@@ -85,9 +77,7 @@ function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('de-AT', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
-/**
- * ANNAHME: BookingStatus-Enum-Werte (PENDING/ACCEPTED/REJECTED/COMPLETED/CANCELED).
- */
+
 function bookingStatusMeta(status: string): { label: string; className: string } {
   switch (status) {
     case 'PENDING':
@@ -105,11 +95,14 @@ function bookingStatusMeta(status: string): { label: string; className: string }
   }
 }
 
-/* ============================================================
- * Hauptkomponente
- * ============================================================ */
 
-export default function AdminPanel() {
+interface Props {
+  currentUser: User | null;
+}
+
+export default function AdminPanel({ currentUser }: Props) {
+  const adminUserId = currentUser ? Number(currentUser.id) : null;
+
   const [tab, setTab] = useState<Tab>('dashboard');
 
   const [users, setUsers] = useState<AdminUser[] | null>(null);
@@ -128,7 +121,7 @@ export default function AdminPanel() {
   };
 
   const loadListings = () => {
-    fetch(`${API_BASE}/listings`, { headers: authHeaders() })
+    fetch(`${API_BASE}/listings/admin/all`, { headers: authHeaders() })
       .then((res) => {
         if (!res.ok) throw new Error();
         return res.json();
@@ -153,7 +146,6 @@ export default function AdminPanel() {
     loadBookings();
   }, []);
 
-  /* ---------- User-Aktionen ---------- */
 
   const changeRole = async (userId: number, role: string) => {
     try {
@@ -197,7 +189,6 @@ export default function AdminPanel() {
     loadUsers();
   };
 
-  /* ---------- Listing-Aktionen ---------- */
 
   const toggleListingActive = async (listing: AdminListing) => {
     try {
@@ -241,7 +232,6 @@ export default function AdminPanel() {
     loadListings();
   };
 
-  /* ---------- Booking-Aktionen ---------- */
 
   const deleteBooking = async (bookingRequestId: number) => {
     if (!window.confirm('Diese Buchung wirklich endgültig löschen?')) return;
@@ -258,9 +248,6 @@ export default function AdminPanel() {
     loadBookings();
   };
 
-  /* ============================================================
-   * Rendering
-   * ============================================================ */
 
   return (
     <div className="page container">
@@ -299,7 +286,6 @@ export default function AdminPanel() {
         </button>
       </div>
 
-      {/* ---------- Dashboard ---------- */}
       {tab === 'dashboard' && (
         <div className="grid grid-3 admin__stats">
           <div className="card">
@@ -349,7 +335,6 @@ export default function AdminPanel() {
         </div>
       )}
 
-      {/* ---------- User-Tabelle ---------- */}
       {tab === 'users' && (
         <div className="admin__table-wrapper">
           {!users ? (
@@ -382,6 +367,9 @@ export default function AdminPanel() {
                         <div>
                           <div className="admin__name">
                             {u.firstName} {u.lastName}
+                            {u.userId === adminUserId && (
+                              <span className="badge" style={{ marginLeft: '0.4rem' }}>Du</span>
+                            )}
                           </div>
                           <div className="admin__subtext">{u.email}</div>
                         </div>
@@ -393,6 +381,8 @@ export default function AdminPanel() {
                         className="admin__role-select"
                         value={u.userRole}
                         onChange={(e) => changeRole(u.userId, e.target.value)}
+                        disabled={u.userId === adminUserId}
+                        title={u.userId === adminUserId ? 'Du kannst deine eigene Rolle nicht ändern' : undefined}
                       >
                         <option value="USER">USER</option>
                         <option value="ADMIN">ADMIN</option>
@@ -424,7 +414,6 @@ export default function AdminPanel() {
         </div>
       )}
 
-      {/* ---------- Listings-Tabelle ---------- */}
       {tab === 'listings' && (
         <div className="admin__table-wrapper">
           {!listings ? (
@@ -499,7 +488,6 @@ export default function AdminPanel() {
         </div>
       )}
 
-      {/* ---------- Bookings-Tabelle ---------- */}
       {tab === 'bookings' && (
         <div className="admin__table-wrapper">
           {!bookings ? (

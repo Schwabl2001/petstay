@@ -5,12 +5,14 @@ import com.petstay.backend.dto.request.CreateUserDTO;
 import com.petstay.backend.dto.request.SetEnabledDTO;
 import com.petstay.backend.dto.request.UpdateUserDTO;
 import com.petstay.backend.dto.response.UserResponseDTO;
+import com.petstay.backend.entity.User;
 import com.petstay.backend.service.UserService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
 
@@ -60,9 +62,16 @@ public class UserController {
         }
     }
 
-    //Admin: Rolle eines Users ändern.
+    //Admin: Rolle eines Users ändern. Die eigene Rolle darf sich ein Admin nicht selbst ändern.
     @PatchMapping("/{userId}/role")
-    public ResponseEntity<?> changeRole(@PathVariable int userId, @RequestBody ChangeRoleDTO dto) {
+    public ResponseEntity<?> changeRole(
+            @PathVariable int userId,
+            @RequestBody ChangeRoleDTO dto,
+            @AuthenticationPrincipal User currentUser
+    ) {
+        if (currentUser != null && currentUser.getUserId() == userId) {
+            return new ResponseEntity<>("Du kannst deine eigene Rolle nicht ändern.", HttpStatus.BAD_REQUEST);
+        }
         try {
             return ResponseEntity.ok(userService.changeUserRole(userId, dto.getRole()));
         } catch (EntityNotFoundException e) {
