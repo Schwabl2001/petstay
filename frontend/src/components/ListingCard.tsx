@@ -86,6 +86,20 @@ export default function ListingCard({ listing, currentUser, onBook, isBooked, sh
           <span className="listing-card__owner-name">{listing.owner.username}</span>
           <TopSitterBadge userId={listing.owner.userId} />
         </Link>
+        <p className="text-muted">
+          Von: {listing.startDate}
+        </p>
+        <p className="text-muted">
+          Bis: {listing.endDate}
+        </p>
+
+        <p className="text-muted" style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+          Anzeige geschalten von: {listing.owner.username}
+          <TopSitterBadge
+            reviewCount={listing.owner.reviewCount}
+            averageRating={listing.owner.averageRating}
+          />
+        </p>
 
         {currentUser && listing.owner?.username !== currentUser.username && (
           <button

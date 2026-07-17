@@ -21,6 +21,6 @@ public class UserResponseDTO {
     private String profilePicture;
     private UserRole userRole;
     private boolean enabled;
+    private int reviewCount;
+    private double averageRating;
 }
-
-

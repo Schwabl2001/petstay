@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 export default function Footer() {
   return (
     <footer className="footer">
@@ -8,9 +10,9 @@ export default function Footer() {
         </p>
 
         <div className="footer__links">
-          <a href="/impressum">Impressum</a>
-          <a href="/datenschutz">Datenschutz</a>
-          <a href="/kontakt">Kontakt</a>
+          <Link to="/impressum">Impressum</Link>
+          <Link to="/datenschutz">Datenschutz</Link>
+          <Link to="/kontakt">Kontakt</Link>
         </div>
 
       </div>

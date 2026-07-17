@@ -4,6 +4,15 @@ import com.petstay.backend.dto.request.CreateListingDTO;
 import com.petstay.backend.dto.response.*;
 import com.petstay.backend.entity.*;
 import com.petstay.backend.repositories.*;
+import com.petstay.backend.dto.response.ListingResponseDTO;
+import com.petstay.backend.dto.response.PetTypeResponseDTO;
+import com.petstay.backend.dto.response.UserResponseDTO;
+import com.petstay.backend.dto.response.BreedResponseDTO;
+import com.petstay.backend.entity.Listing;
+import com.petstay.backend.entity.PetType;
+import com.petstay.backend.entity.User;
+import com.petstay.backend.entity.Breed;
+import com.petstay.backend.repositories.*;
 import com.petstay.backend.exceptions.InvalidDateRangeException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
@@ -21,6 +30,8 @@ public class ListingService {
     private final PetTypeRepository petTypeRepository;
     private final BreedRepository breedRepository;
     private final DistrictRepository districtRepository;
+    private final BreedRepository breedRepository; // NEU
+    private final ReviewRepository reviewRepository;
 
     public ListingResponseDTO createListing(CreateListingDTO dto) {
         User owner = userRepository.findById(dto.getOwnerId())
@@ -158,6 +169,8 @@ public class ListingService {
     }
 
     private UserResponseDTO convertUserToDto(User user) {
+        int reviewCount = (int) reviewRepository.countByRecipient_UserId(user.getUserId());
+        Double avg = reviewRepository.findAverageRatingByRecipientId(user.getUserId());
         return new UserResponseDTO(
                 user.getUserId(),
                 user.getFirstName(),
@@ -166,7 +179,9 @@ public class ListingService {
                 user.getUsername(),
                 user.getProfilePicture(),
                 user.getUserRole(),
-                user.isEnabled()
+                user.isEnabled(),
+                reviewCount,
+                avg != null ? avg : 0.0
         );
     }
 

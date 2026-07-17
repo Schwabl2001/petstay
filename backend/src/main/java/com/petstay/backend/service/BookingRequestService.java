@@ -6,6 +6,7 @@ import com.petstay.backend.entity.*;
 import com.petstay.backend.enums.BookingStatus;
 import com.petstay.backend.repositories.BookingRequestRepository;
 import com.petstay.backend.repositories.ListingRepository;
+import com.petstay.backend.repositories.ReviewRepository;
 import com.petstay.backend.repositories.UserRepository;
 import com.petstay.backend.exceptions.DuplicateBookingRequestException;
 import com.petstay.backend.exceptions.InvalidBookingStatusException;
@@ -25,6 +26,7 @@ public class BookingRequestService {
     private final ListingRepository listingRepository;
     private final SimpMessagingTemplate messagingTemplate;
     private final DistrictService districtService;
+    private final ReviewRepository reviewRepository;
 
     public BookingResponseDTO createBookingRequest(CreateBookingRequestDTO dto) {
 
@@ -116,6 +118,8 @@ public class BookingRequestService {
     }
 
     private UserResponseDTO convertUserToDto(User user) {
+        int reviewCount = (int) reviewRepository.countByRecipient_UserId(user.getUserId());
+        Double avg = reviewRepository.findAverageRatingByRecipientId(user.getUserId());
         return new UserResponseDTO(
                 user.getUserId(),
                 user.getFirstName(),
@@ -124,7 +128,9 @@ public class BookingRequestService {
                 user.getUsername(),
                 user.getProfilePicture(),
                 user.getUserRole(),
-                user.isEnabled()
+                user.isEnabled(),
+                reviewCount,
+                avg != null ? avg : 0.0
         );
     }
 

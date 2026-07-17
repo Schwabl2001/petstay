@@ -100,9 +100,33 @@ export default function BookingCard({ booking, actions, variant = "sent" }: Prop
                             {person.prefix} <strong>{person.name}</strong>
                         </span>
                         <TopSitterBadge userId={person.userId} />
+            <p className="text-muted">Von: {booking.startDate} Bis: {booking.endDate}</p>
+
+            {variant === "sent" ? (
+                <p className="text-muted" style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+                    Anzeige von:{" "}
+                    <Link to={`/users/${booking.listing.owner.userId}`}>
+                        {booking.listing.owner.username}
+                    </Link>
+                    <TopSitterBadge
+                        reviewCount={booking.listing.owner.reviewCount}
+                        averageRating={booking.listing.owner.averageRating}
+                    />
+                </p>
+            ) : (
+                <p className="text-muted" style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+                    Angefragt von:{" "}
+                    <Link to={`/users/${booking.requester.userId}`}>
+                        {booking.requester.firstName} {booking.requester.lastName}
                     </Link>
                 </div>
             </div>
+                    <TopSitterBadge
+                        reviewCount={booking.requester.reviewCount}
+                        averageRating={booking.requester.averageRating}
+                    />
+                </p>
+            )}
 
             {actions && <div className="booking-card__actions">{actions}</div>}
         </div>
