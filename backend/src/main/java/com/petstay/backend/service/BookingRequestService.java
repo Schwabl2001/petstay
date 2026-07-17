@@ -138,7 +138,9 @@ public class BookingRequestService {
                 convertBreedToDto(listing.getBreed()),
                 listing.getCustomBreed(),
                 districtService.convertDistrictToDto(listing.getDistrict()),
-                listing.getTraits()
+                listing.getTraitList().stream()
+                        .map(Trait::getName)
+                        .toList()
         );
     }
 

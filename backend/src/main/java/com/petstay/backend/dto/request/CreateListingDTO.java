@@ -34,5 +34,5 @@ public class CreateListingDTO {
 
     private String image;
     private String customBreed;
-    private List<String> traits;
+    private List<Integer> traitIds;
 }

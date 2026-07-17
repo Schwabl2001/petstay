@@ -3,6 +3,9 @@ package com.petstay.backend.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Getter
 @Setter
@@ -20,5 +23,8 @@ public class Trait {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "pet_type_id", nullable = false)
     private PetType petType;
+
+    @ManyToMany(mappedBy = "traitList")
+    private List<Listing> listingList = new ArrayList<>();
 
 }

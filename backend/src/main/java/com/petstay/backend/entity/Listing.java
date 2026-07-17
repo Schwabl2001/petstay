@@ -59,11 +59,22 @@ public class Listing {
     @JoinColumn(name = "pet_type_id", nullable = false)
     private PetType petType;
 
+    @ManyToMany
+    @JoinTable(
+            name = "listing_traits",
+    joinColumns = @JoinColumn(name = "listing_id"),
+    inverseJoinColumns = @JoinColumn(name = "trait_id")
+    )
+    private List<Trait> traitList = new ArrayList<>();
+
+
+/*
     // Eigenschaften des Tieres
     @ElementCollection(fetch = FetchType.LAZY)
     @CollectionTable(name = "listing_traits", joinColumns = @JoinColumn(name = "listing_id"))
     @Column(name = "trait")
     private List<String> traits;
+*/
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "breed_id", nullable = true)

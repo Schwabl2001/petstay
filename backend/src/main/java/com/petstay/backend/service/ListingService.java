@@ -21,6 +21,7 @@ public class ListingService {
     private final PetTypeRepository petTypeRepository;
     private final BreedRepository breedRepository;
     private final DistrictRepository districtRepository;
+    private final TraitRepository traitRepository;
 
     public ListingResponseDTO createListing(CreateListingDTO dto) {
         User owner = userRepository.findById(dto.getOwnerId())
@@ -49,8 +50,12 @@ public class ListingService {
                 .breed(breed)
                 .customBreed(dto.getCustomBreed()) //Freitext, falls "Sonstige" gewählt wurde
                 .district(searchDistrict(dto))
-                .traits(dto.getTraits())
                 .build();
+
+        if (dto.getTraitIds() != null && !dto.getTraitIds().isEmpty()) {
+            List<Trait> traits = traitRepository.findAllById(dto.getTraitIds());
+            listing.setTraitList(traits);
+        }
 
         if (dto.getStartDate().isBefore(LocalDate.now())) {
             throw new InvalidDateRangeException("Startdatum darf nicht in der Vergangenheit liegen!");
@@ -105,7 +110,10 @@ public class ListingService {
         listing.setPetType(petType);
         listing.setBreed(breed);
         listing.setCustomBreed(dto.getCustomBreed());
-        listing.setTraits(dto.getTraits());
+        if (dto.getTraitIds() != null) {
+            List<Trait> traits = traitRepository.findAllById(dto.getTraitIds());
+            listing.setTraitList(traits);
+        }
 
         return convertListingToDto(listingRepository.save(listing));
     }
@@ -153,7 +161,9 @@ public class ListingService {
                 convertBreedToDto(listing.getBreed()),
                 listing.getCustomBreed(),
                 convertDistrictToDTO(listing.getDistrict()),
-                listing.getTraits()
+                listing.getTraitList().stream()
+                        .map(Trait::getName)
+                        .toList()
         );
     }
 
