@@ -28,7 +28,7 @@ public class ListingResponseDTO {
     private BreedResponseDTO breed;
     private String customBreed;
     private DistrictResponseDTO district;
-    private List<String> traits;
+    private List<TraitResponseDTO> traitList;
 
 
 }

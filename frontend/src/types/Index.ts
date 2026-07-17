@@ -48,7 +48,7 @@ export interface BookingRequest {
         name: string;
     };
         image: string | null;
-        traits: string[];
+        traitList: { traitID: number, name: string }[];  
         breed: {
             breedId: number;
             name: string;

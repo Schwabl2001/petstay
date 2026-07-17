@@ -80,7 +80,6 @@ export default function MyListings({ currentUser }: Props) {
                 active: true,
                 closed: false,
                 ownerId: Number(currentUser.id),
-                traits: data.traits ? data.traits.split(",").map(t => t.trim()) : [],
             }),
         });
 
@@ -152,7 +151,7 @@ export default function MyListings({ currentUser }: Props) {
                                         petName: listing.petName,
                                         petTypeId: listing.petType.petTypeId,
                                         breedId: listing.breed?.breedId ?? null,
-                                        traits: listing.traits ? listing.traits.join(", ") : "",
+                                        traitIds: listing.traitList?.map(t => t.traitID) ?? [],
                                         startDate: String(listing.startDate),
                                         endDate: String(listing.endDate),
                                         districtId: listing.district?.districtId ?? 0,
@@ -187,10 +186,10 @@ export default function MyListings({ currentUser }: Props) {
                                             {breedLabel ? ` · ${breedLabel}` : ""}
                                         </p>
 
-                                        {listing.traits && listing.traits.length > 0 && (
+                                        {listing.traitList && listing.traitList.length > 0 && (
                                             <div className="my-listing-row__traits">
-                                                {listing.traits.map(tag => (
-                                                    <span key={tag} className="badge badge-accent">{tag}</span>
+                                                {listing.traitList.map(tag => (
+                                                    <span key={tag.traitID} className="badge badge-accent">{tag.name}</span>
                                                 ))}
                                             </div>
                                         )}

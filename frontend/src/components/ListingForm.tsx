@@ -22,7 +22,7 @@ export interface ListingFormData {
     petTypeId: number;
     breedId: number | null;
     customBreed: string;
-    traits: string;
+    traitIds: number[];
     startDate: string;
     endDate: string;
     districtId: number;
@@ -43,8 +43,8 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
     const [breeds, setBreeds] = useState<Breed[]>([]);
     const [breedId, setBreedId] = useState<number | null>(initialData?.breedId ?? null);
     const [petName, setPetName] = useState(initialData?.petName ?? "");
-    const [selectedTraits, setSelectedTraits] = useState<string[]>(
-        initialData?.traits ? initialData.traits.split(",").map(t => t.trim()) : []);
+    const [selectedTraits, setSelectedTraits] = useState<number[]>(
+        initialData?.traitIds ?? []);
     const [startDate, setStartDate] = useState(initialData?.startDate ?? "");
     const [endDate, setEndDate] = useState(initialData?.endDate ?? "");
    const [districtId, setDistrictId] = useState<number>(initialData?.districtId ?? 0);
@@ -117,7 +117,7 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
             finalImageUrl = await uploadImage(imageFile);
             setImageUrl(finalImageUrl);
         }
-        onSubmit({ petName, petTypeId, breedId, customBreed, traits: selectedTraits.join(", "), startDate, endDate, districtId, image: finalImageUrl });
+        onSubmit({ petName, petTypeId, breedId, customBreed, traitIds: selectedTraits, startDate, endDate, districtId, image: finalImageUrl });
         setSubmitting(false);
     }
 
@@ -133,11 +133,11 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
         return response.text();
     }
 
-    function toggleTrait(trait: string) {
+    function toggleTrait(traitId: number) {
         setSelectedTraits(prev =>
-            prev.includes(trait)
-                ? prev.filter(t => t !== trait)
-                : [...prev, trait]
+            prev.includes(traitId)
+                 ? prev.filter(id => id !== traitId)
+            : [...prev, traitId]
         );
     }
 
@@ -215,19 +215,16 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
                 <div className="field">
                     <label>Charaktereigenschaften</label>
                     <div className="listing-form__traits">
-                        {availableTraits.map(trait => {
-                            const active = selectedTraits.includes(trait.name);
-                            return (
-                                <button
-                                    key={trait.traitID}
-                                    type="button"
-                                    className={`listing-form__trait ${active ? "listing-form__trait--active" : ""}`}
-                                    onClick={() => toggleTrait(trait.name)}
-                                >
-                                    {active && "✓ "}{trait.name}
-                                </button>
-                            );
-                        })}
+                        {availableTraits.map(trait => (
+    <button
+        key={trait.traitID}
+        type="button"
+        className={selectedTraits.includes(trait.traitID) ? "btn btn-primary" : "btn btn-outline"}
+        onClick={() => toggleTrait(trait.traitID)}
+    >
+        {trait.name}
+    </button>
+))}
                     </div>
                 </div>
             </div>

@@ -37,7 +37,6 @@ export default function CreateListing({ currentUser }: Props) {
                     closed: false,
                     image: data.image,
                     ownerId: Number(currentUser.id),
-                    traits: data.traits ? data.traits.split(",").map(t => t.trim()) : [],
                 }),
             });
 
@@ -73,7 +72,7 @@ export default function CreateListing({ currentUser }: Props) {
                     petTypeId: last.petType.petTypeId,
                     breedId: last.breed?.breedId ?? null,
                     customBreed: last.customBreed ?? "",
-                    traits: last.traits?.join(", ") ?? "",
+                    traitIds: last.traitList?.map((t: { traitID: number }) => t.traitID) ?? [], 
                     districtId: last.district.districtId,
                     image: last.image ?? "",
                 });

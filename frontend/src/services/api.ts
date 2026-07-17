@@ -97,7 +97,7 @@ export interface BackendListingResponse {
   closed: boolean;
   image: string | null;
   customBreed: string | null;
-  traits: string[];
+  traitList: { traitID: number, name: string }[];
   owner: {
     userId: number;
     firstName: string;
