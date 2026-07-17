@@ -36,6 +36,8 @@ export interface BookingRequest {
         lastName: string;
         username: string;
         email: string;
+        reviewCount: number;
+        averageRating: number;
     };
     listing: {
         listingId: number;
@@ -58,6 +60,8 @@ export interface BookingRequest {
         owner: {
             userId: number;
             username: string;
+            reviewCount: number;
+            averageRating: number;
         };
     };
 }

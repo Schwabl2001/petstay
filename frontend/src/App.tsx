@@ -55,6 +55,7 @@ export default function App() {
           email: authDTO.email,
           role: authDTO.userRole,
           status: 'ACTIVE',
+          profilePicture: authDTO.profilePicture || ''
         });
         setLoggedIn(true);
       })
@@ -134,7 +135,7 @@ export default function App() {
 
           <Route path="admin" element={
             <ProtectedRoute loggedIn={loggedIn} currentUser={currentUser} requireAdmin={true}>
-              <AdminPanel />
+              <AdminPanel currentUser={currentUser} />
             </ProtectedRoute>
           } />
 

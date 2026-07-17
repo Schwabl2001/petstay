@@ -7,6 +7,8 @@ import com.petstay.backend.service.ListingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -55,10 +57,10 @@ public class ListingController {
     public ResponseEntity<List<ListingResponseDTO>> filterListings(
             @RequestParam(required = false) Integer petTypeId,
             @RequestParam(required = false) Integer breedId,
-            @RequestParam(required = false) String location,
+            @RequestParam(required = false) Integer districtId,
             @RequestParam(required = false) LocalDate startDate,
             @RequestParam(required = false) LocalDate endDate) {
-        return ResponseEntity.ok(listingService.filterListings(petTypeId, breedId, location, startDate, endDate));
+        return ResponseEntity.ok(listingService.filterListings(petTypeId, breedId, districtId, startDate, endDate));
     }
 
     //Admin
@@ -67,5 +69,19 @@ public class ListingController {
         return ResponseEntity.ok(listingService.setListingStatus(listingId, dto.isActive(), dto.isClosed()));
     }
 
+
+    //Anzeige aktivieren/deaktivieren (User ändert Anzeigestatus)
+    @PatchMapping("/{listingId}/toggle-active")
+    public ResponseEntity<ListingResponseDTO> toggleActive(
+            @PathVariable int listingId,
+            @AuthenticationPrincipal UserDetails userDetails) {
+
+        return ResponseEntity.ok(listingService.toggleActive(listingId, userDetails.getUsername()));
+    }
+    //Inactive Anzeigen ADMIN
+    @GetMapping("/admin/all")
+    public ResponseEntity<List<ListingResponseDTO>> getAllListingsForAdmin() {
+        return ResponseEntity.ok(listingService.getAllListingsForAdmin());
+    }
 
 }
