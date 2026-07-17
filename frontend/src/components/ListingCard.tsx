@@ -84,16 +84,19 @@ export default function ListingCard({ listing, currentUser, onBook, isBooked, sh
             {getInitial(listing.owner.username)}
           </div>
           <span className="listing-card__owner-name">{listing.owner.username}</span>
-          <TopSitterBadge userId={listing.owner.userId} />
+          <TopSitterBadge
+            reviewCount={listing.owner.reviewCount}
+            averageRating={listing.owner.averageRating}
+          />
         </Link>
 
         {currentUser && listing.owner?.username !== currentUser.username && (
           <button
-            className={`listing-card__cta ${isBooked ? 'btn btn-outline' : 'btn btn-primary'}`}
-            onClick={() => !isBooked && onBook?.(listing.listingId)}
-            disabled={isBooked}
+            className={`listing-card__cta ${isBooked || !listing.active ? 'btn btn-outline' : 'btn btn-primary'}`}
+            onClick={() => !isBooked && listing.active && onBook?.(listing.listingId)}
+            disabled={isBooked || !listing.active}
           >
-            {isBooked ? 'Angefragt ✓' : 'Anfragen'}
+            {isBooked ? 'Angefragt ✓' : !listing.active ? 'Nicht verfügbar' : 'Anfragen'}
           </button>
         )}
 

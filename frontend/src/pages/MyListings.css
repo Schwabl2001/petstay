@@ -35,6 +35,8 @@
   padding: 0;
 }
 
+/* ---------- Zeilen-Layout (kompakt, für Verwaltung statt Schaufenster) ---------- */
+
 .my-listing-row {
   display: flex;
   gap: 1.1rem;
@@ -151,9 +153,11 @@
   text-decoration: none;
 }
 
+/* ---------- Aktionen als Kartenfooter ---------- */
 
 .my-listings__footer {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.6rem;
   border-top: 1px solid var(--color-border);
   padding: 0.85rem 1.25rem;
@@ -161,6 +165,7 @@
 
 .my-listings__footer .btn {
   flex: 1;
+  min-width: 110px;
 }
 
 .my-listings__delete-btn {

@@ -36,6 +36,10 @@ public class SecurityConfig {
                         .requestMatchers("/h2/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/pettypes/**", "/api/breeds/**").permitAll()
+                        .requestMatchers("/api/trait/**").permitAll()
+                        .requestMatchers("/api/district/**").permitAll()
+                        .requestMatchers(HttpMethod.PATCH, "/api/listings/*/toggle-active").authenticated() //Anzeige ändern
+
 
                         //Admin-only Endpoints
                         .requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN")
@@ -44,6 +48,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/users/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/api/listings/*/status").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/listings/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/listings/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/bookings").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/bookings/**").hasRole("ADMIN")
 

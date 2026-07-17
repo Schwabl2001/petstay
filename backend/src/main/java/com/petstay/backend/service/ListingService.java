@@ -4,6 +4,15 @@ import com.petstay.backend.dto.request.CreateListingDTO;
 import com.petstay.backend.dto.response.*;
 import com.petstay.backend.entity.*;
 import com.petstay.backend.repositories.*;
+import com.petstay.backend.dto.response.ListingResponseDTO;
+import com.petstay.backend.dto.response.PetTypeResponseDTO;
+import com.petstay.backend.dto.response.UserResponseDTO;
+import com.petstay.backend.dto.response.BreedResponseDTO;
+import com.petstay.backend.entity.Listing;
+import com.petstay.backend.entity.PetType;
+import com.petstay.backend.entity.User;
+import com.petstay.backend.entity.Breed;
+import com.petstay.backend.repositories.*;
 import com.petstay.backend.exceptions.InvalidDateRangeException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
@@ -22,6 +31,7 @@ public class ListingService {
     private final BreedRepository breedRepository;
     private final DistrictRepository districtRepository;
     private final TraitRepository traitRepository;
+    private final ReviewRepository reviewRepository;
 
     public ListingResponseDTO createListing(CreateListingDTO dto) {
         User owner = userRepository.findById(dto.getOwnerId())
@@ -74,8 +84,17 @@ public class ListingService {
         return convertListingToDto(listing);
     }
 
+    /** Öffentliche Liste — nur aktuell aktive Anzeigen (für Suche/Startseite). */
     public List<ListingResponseDTO> getAllListings() {
         return listingRepository.findAllActive(LocalDate.now())
+                .stream()
+                .map(this::convertListingToDto)
+                .toList();
+    }
+
+    /** Admin: WIRKLICH alle Anzeigen, auch inaktive/abgeschlossene. */
+    public List<ListingResponseDTO> getAllListingsForAdmin() {
+        return listingRepository.findAll()
                 .stream()
                 .map(this::convertListingToDto)
                 .toList();
@@ -132,9 +151,7 @@ public class ListingService {
                 .map(this::convertListingToDto)
                 .toList();
     }
-
-    /** Admin: Listing schnell aktivieren/deaktivieren oder als abgeschlossen markieren,
-     *  ohne den kompletten Update-DTO mit allen Pflichtfeldern schicken zu müssen. */
+    //Admin
     public ListingResponseDTO setListingStatus(int listingId, boolean active, boolean closed) {
         Listing listing = listingRepository.findById(listingId)
                 .orElseThrow(() -> new EntityNotFoundException("Listing nicht gefunden"));
@@ -168,6 +185,8 @@ public class ListingService {
     }
 
     private UserResponseDTO convertUserToDto(User user) {
+        int reviewCount = (int) reviewRepository.countByRecipient_UserId(user.getUserId());
+        Double avg = reviewRepository.findAverageRatingByRecipientId(user.getUserId());
         return new UserResponseDTO(
                 user.getUserId(),
                 user.getFirstName(),
@@ -176,7 +195,9 @@ public class ListingService {
                 user.getUsername(),
                 user.getProfilePicture(),
                 user.getUserRole(),
-                user.isEnabled()
+                user.isEnabled(),
+                reviewCount,
+                avg != null ? avg : 0.0
         );
     }
 
@@ -204,7 +225,7 @@ public class ListingService {
         );
     }
 
-    public List<ListingResponseDTO> filterListings(Integer petTypeId, Integer breedId, String location, LocalDate startDate, LocalDate endDate) {
+    public List<ListingResponseDTO> filterListings(Integer petTypeId, Integer breedId, Integer districtId, LocalDate startDate, LocalDate endDate) {
         if (startDate != null && startDate.isBefore(LocalDate.now())) {
             throw new InvalidDateRangeException("Startdatum darf nicht in der Vergangenheit liegen!");
         }
@@ -212,11 +233,27 @@ public class ListingService {
             throw new InvalidDateRangeException("Enddatum muss nach dem Startdatum liegen!");
         }
 
-        return listingRepository.filterListings(LocalDate.now(), petTypeId, breedId, location, startDate, endDate)
+        return listingRepository.filterListings(LocalDate.now(), petTypeId, breedId, districtId, startDate, endDate)
                 .stream()
                 .map(this::convertListingToDto)
                 .toList();
     }
+
+    //Anzeige aktivieren/deaktivieren (User ändert Anzeigestatus)
+    public ListingResponseDTO toggleActive(int listingId, String username) {
+        Listing listing = listingRepository.findById(listingId)
+                .orElseThrow(() -> new EntityNotFoundException("Listing nicht gefunden"));
+
+        // Prüfen ob User der Owner ist
+        if (!listing.getOwner().getUsername().equals(username)) {
+            throw new RuntimeException("Keine Berechtigung!");
+        }
+
+        listing.setActive(!listing.isActive());
+
+        return convertListingToDto(listingRepository.save(listing));
+    }
+
 
     public District searchDistrict(CreateListingDTO dto) {
         District district = districtRepository.findById(dto.getDistrictId())
@@ -224,6 +261,8 @@ public class ListingService {
 
         return district;
     }
+
+
 
 
 

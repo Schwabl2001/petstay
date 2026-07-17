@@ -9,6 +9,7 @@ import com.petstay.backend.dto.securityDTO.RegisterDTO;
 import com.petstay.backend.entity.User;
 import com.petstay.backend.enums.UserRole;
 import com.petstay.backend.exceptions.UserAlreadyExistsException;
+import com.petstay.backend.repositories.ReviewRepository;
 import com.petstay.backend.repositories.UserCrudRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +26,7 @@ public class UserService {
     private final UserCrudRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService; // Wird benötigt, um bei der Registrierung direkt einen Token auszustellen
-
+    private final ReviewRepository reviewRepository;
 
 
     public AuthDTO register(RegisterDTO dto) {
@@ -153,6 +154,8 @@ public class UserService {
     }
 
     public UserResponseDTO convertUserToDto(User user) {
+        int reviewCount = (int) reviewRepository.countByRecipient_UserId(user.getUserId());
+        Double avg = reviewRepository.findAverageRatingByRecipientId(user.getUserId());
         return new UserResponseDTO(
                 user.getUserId(),
                 user.getFirstName(),
@@ -161,7 +164,9 @@ public class UserService {
                 user.getUsername(),
                 user.getProfilePicture(),
                 user.getUserRole(),
-                user.isEnabled()
+                user.isEnabled(),
+                reviewCount,
+                avg != null ? avg : 0.0
         );
     }
 
