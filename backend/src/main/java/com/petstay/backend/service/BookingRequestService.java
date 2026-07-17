@@ -150,7 +150,7 @@ public class BookingRequestService {
                 listing.getCustomBreed(),
                 districtService.convertDistrictToDto(listing.getDistrict()),
                 listing.getTraitList().stream()
-                        .map(Trait::getName)
+                        .map(t -> new TraitResponseDTO(t.getTraitID(), t.getName()))
                         .toList()
         );
     }
