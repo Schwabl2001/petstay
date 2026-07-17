@@ -14,6 +14,8 @@ interface PublicUserDTO {
     username: string;
     profilePicture: string | null;
     userRole: string;
+    reviewCount: number;
+    averageRating: number;
 }
 
 interface Props {
@@ -115,7 +117,7 @@ export default function PublicProfile({ currentUser }: Props) {
                 </div>
                 <h2 className="profile-username">{profile.username}</h2>
                 <p>{profile.firstName} {profile.lastName}</p>
-                <TopSitterBadge userId={profile.userId} />
+                <TopSitterBadge reviewCount={profile.reviewCount} averageRating={profile.averageRating} />
             </div>
 
             <ReviewsList userId={profile.userId} />

@@ -46,6 +46,7 @@ export default function MyListings({ currentUser }: Props) {
             .finally(() => setLoading(false));
     }, [currentUser]);
 
+    // Offene Buchungsanfragen pro Anzeige zählen, für den "neue Anfragen"-Hinweis.
     useEffect(() => {
         if (!currentUser) return;
         fetch(`http://localhost:8080/api/bookings/received/${currentUser.id}`, {
@@ -74,7 +75,7 @@ export default function MyListings({ currentUser }: Props) {
                 Authorization: `Bearer ${localStorage.getItem("token")}`,
             },
             body: JSON.stringify({
-                ...data, 
+                ...data,
                 createdDate: new Date().toISOString().split("T")[0],
                 active: true,
                 closed: false,
@@ -96,6 +97,19 @@ export default function MyListings({ currentUser }: Props) {
             headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
         });
         setListings(listings.filter(l => l.listingId !== listingId));
+    }
+
+    async function handleToggleActive(listing: Listing) {
+        const response = await fetch(`http://localhost:8080/api/listings/${listing.listingId}/toggle-active`, {
+            method: "PATCH",
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+        });
+        const updated = await response.json();
+        setListings(listings.map(l =>
+            l.listingId === updated.listingId ? updated : l
+        ));
     }
 
     return (
@@ -141,7 +155,7 @@ export default function MyListings({ currentUser }: Props) {
                                         traits: listing.traits ? listing.traits.join(", ") : "",
                                         startDate: String(listing.startDate),
                                         endDate: String(listing.endDate),
-                                        districtId: listing.district.districtId,
+                                        districtId: listing.district?.districtId ?? 0,
                                         image: listing.image ?? "",
                                     }}
                                 />
@@ -203,6 +217,10 @@ export default function MyListings({ currentUser }: Props) {
                                 <div className="my-listings__footer">
                                     <button className="btn btn-outline"
                                         onClick={() => setEditingListing(listing)}>Bearbeiten</button>
+                                    <button className="btn btn-outline"
+                                        onClick={() => handleToggleActive(listing)}>
+                                        {listing.active ? "Deaktivieren" : "Aktivieren"}
+                                    </button>
                                     <button className="btn btn-outline my-listings__delete-btn"
                                         onClick={() => handleDelete(listing.listingId)}>Löschen</button>
                                 </div>

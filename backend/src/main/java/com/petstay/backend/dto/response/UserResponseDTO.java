@@ -10,7 +10,6 @@ import lombok.Setter;
 @AllArgsConstructor
 @Getter
 @Setter
-
 public class UserResponseDTO {
 
     private int userId;
@@ -21,6 +20,6 @@ public class UserResponseDTO {
     private String profilePicture;
     private UserRole userRole;
     private boolean enabled;
+    private int reviewCount;
+    private double averageRating;
 }
-
-

@@ -47,7 +47,7 @@ export default function UserProfile() {
                 </div>
                 <h2 className="profile-username" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem", flexWrap: "wrap" }}>
                     {user.username}
-                    <TopSitterBadge userId={user.userId} />
+                    <TopSitterBadge reviewCount={user.reviewCount} averageRating={user.averageRating} />
                 </h2>
                 <p>
                     {user.firstName} {user.lastName}

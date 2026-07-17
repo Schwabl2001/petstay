@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { User } from "../types/Index";
 import ReviewsList from "../components/ReviewsList";
+import TopSitterBadge from "../components/TopSitterBadge";
+import { fetchUserById } from "../services/api";
 import "./Profil.css";
 
 interface Props {
@@ -18,6 +20,17 @@ export default function Profile({ currentUser, setCurrentUser }: Props) {
   const [bildVorschau, setBildVorschau] = useState(
     currentUser?.profilePicture || ""
   );
+  const [reviewStats, setReviewStats] = useState({ reviewCount: 0, averageRating: 0 });
+
+  // NEU: Bewertungsstats für den eigenen Badge nachladen.
+  // currentUser bringt diese Werte nicht mit (kommt beim Login aus AuthDTO,
+  // nicht aus UserResponseDTO), deshalb extra Request per fetchUserById.
+  useEffect(() => {
+    if (!currentUser) return;
+    fetchUserById(Number(currentUser.id))
+      .then(data => setReviewStats({ reviewCount: data.reviewCount, averageRating: data.averageRating }))
+      .catch(err => console.error("Bewertungsstatistik konnte nicht geladen werden", err));
+  }, [currentUser?.id]);
 
   if (!currentUser) {
     return <p>Kein User eingeloggt.</p>;
@@ -125,8 +138,9 @@ export default function Profile({ currentUser, setCurrentUser }: Props) {
               )}
 
             </div>
-            <h2 className="profile-username">
+            <h2 className="profile-username" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem", flexWrap: "wrap" }}>
               {currentUser.username}
+              <TopSitterBadge reviewCount={reviewStats.reviewCount} averageRating={reviewStats.averageRating} />
             </h2>
             <p>
               {currentUser.firstName} {currentUser.lastName}

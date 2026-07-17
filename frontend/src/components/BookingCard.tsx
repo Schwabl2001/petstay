@@ -44,11 +44,19 @@ export default function BookingCard({ booking, actions, variant = "sent" }: Prop
 
     const person =
         variant === "sent"
-            ? { name: listing.owner.username, userId: listing.owner.userId, prefix: "Anzeige von" }
+            ? {
+                name: listing.owner.username,
+                userId: listing.owner.userId,
+                prefix: "Anzeige von",
+                reviewCount: listing.owner.reviewCount,
+                averageRating: listing.owner.averageRating,
+            }
             : {
                 name: `${booking.requester.firstName} ${booking.requester.lastName}`,
                 userId: booking.requester.userId,
                 prefix: "Angefragt von",
+                reviewCount: booking.requester.reviewCount,
+                averageRating: booking.requester.averageRating,
             };
 
     return (
@@ -99,7 +107,10 @@ export default function BookingCard({ booking, actions, variant = "sent" }: Prop
                         <span className="booking-card__person-label">
                             {person.prefix} <strong>{person.name}</strong>
                         </span>
-                        <TopSitterBadge userId={person.userId} />
+                        <TopSitterBadge
+                            reviewCount={person.reviewCount}
+                            averageRating={person.averageRating}
+                        />
                     </Link>
                 </div>
             </div>

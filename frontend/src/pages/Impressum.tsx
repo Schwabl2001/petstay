@@ -1,10 +1,15 @@
-export default function Impressum(){
-    return(
-        <div className="page-container">
-            <h1>Impressum</h1>
-            <p className="text-muted">Angaben gemäß §5 TMG</p>
+import "./InfoPage.css";
 
-            <div className="card" style={{ marginTop: "1rem", lineHeight: "1.6"}}>
+export default function Impressum() {
+    return (
+        <div className="page container">
+
+            <div className="info-page__header">
+                <span className="info-page__eyebrow">Angaben gemäß §5 TMG</span>
+                <h1 className="info-page__title">Impressum</h1>
+            </div>
+
+            <div className="card info-page__card">
                 <h3>Petstay GmbH</h3>
                 <p>Guglgasse 12/C/2. OG<br />1110 Wien</p>
 
@@ -14,6 +19,7 @@ export default function Impressum(){
                 <h3>Vertreten durch</h3>
                 <p>Julia Girsch, Philipp Schwabl, René Dittrich</p>
             </div>
+
         </div>
-    )
+    );
 }
