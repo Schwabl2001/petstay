@@ -113,33 +113,107 @@ INSERT INTO breed (name, pet_type_id) VALUES ('Molly', 6) ON CONFLICT DO NOTHING
 INSERT INTO breed (name, pet_type_id) VALUES ('Sonstige (Fisch)', 6) ON CONFLICT DO NOTHING;
 
 
+-- ==========================================
+-- 4. TRAITS (Traits)
+-- ==========================================
 
+-- Hund (pet_type_id = 1)
+INSERT INTO trait (name, pet_type_id) VALUES ('verspielt', 1) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('aktiv', 1) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('ruhig', 1) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('kinderfreundlich', 1) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('stubenrein', 1) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('verträglich mit anderen Hunden', 1) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('anhänglich', 1) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('verschmust', 1) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('gut erzogen', 1) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('wachsam', 1) ON CONFLICT DO NOTHING;
+
+-- Katze (pet_type_id = 2)
+INSERT INTO trait (name, pet_type_id) VALUES ('verschmust', 2) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('ruhig', 2) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('selbstständig', 2) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('stubenrein', 2) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('schüchtern', 2) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('verspielt', 2) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('neugierig', 2) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('anhänglich', 2) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('verträglich mit anderen Katzen', 2) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('kinderfreundlich', 2) ON CONFLICT DO NOTHING;
+
+-- Kaninchen (pet_type_id = 3)
+INSERT INTO trait (name, pet_type_id) VALUES ('zutraulich', 3) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('ruhig', 3) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('verspielt', 3) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('stubenrein', 3) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('neugierig', 3) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('anhänglich', 3) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('schüchtern', 3) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('verträglich mit anderen Kaninchen', 3) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('aktiv', 3) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('kinderfreundlich', 3) ON CONFLICT DO NOTHING;
+
+-- Meerschweinchen (pet_type_id = 4)
+INSERT INTO trait (name, pet_type_id) VALUES ('zutraulich', 4) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('ruhig', 4) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('verspielt', 4) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('neugierig', 4) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('anhänglich', 4) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('gesellig', 4) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('schüchtern', 4) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('kinderfreundlich', 4) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('aktiv', 4) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('verträglich mit anderen Meerschweinchen', 4) ON CONFLICT DO NOTHING;
+
+-- Vogel (pet_type_id = 5)
+INSERT INTO trait (name, pet_type_id) VALUES ('zutraulich', 5) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('laut', 5) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('ruhig', 5) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('verspielt', 5) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('neugierig', 5) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('gelehrig', 5) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('anhänglich', 5) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('gesellig', 5) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('schüchtern', 5) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('zahm', 5) ON CONFLICT DO NOTHING;
+
+-- Fisch (pet_type_id = 6)
+INSERT INTO trait (name, pet_type_id) VALUES ('pflegeleicht', 6) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('friedlich', 6) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('territorial', 6) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('gesellig', 6) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('aktiv', 6) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('ruhig', 6) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('farbenfroh', 6) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('scheu', 6) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('robust', 6) ON CONFLICT DO NOTHING;
+INSERT INTO trait (name, pet_type_id) VALUES ('empfindlich', 6) ON CONFLICT DO NOTHING;
 
 
 -- ==========================================
 -- 4. DISTRICTS (Districts)
 -- ==========================================
 
-INSERT INTO districts (number, name) VALUES (1, 'Innere Stadt') ON CONFLICT DO NOTHING;
-INSERT INTO districts (number, name) VALUES (2, 'Leopoldstadt') ON CONFLICT DO NOTHING;
-INSERT INTO districts (number, name) VALUES (3, 'Landstraße') ON CONFLICT DO NOTHING;
-INSERT INTO districts (number, name) VALUES (4, 'Wieden') ON CONFLICT DO NOTHING;
-INSERT INTO districts (number, name) VALUES (5, 'Margareten') ON CONFLICT DO NOTHING;
-INSERT INTO districts (number, name) VALUES (6, 'Mariahilf') ON CONFLICT DO NOTHING;
-INSERT INTO districts (number, name) VALUES (7, 'Neubau') ON CONFLICT DO NOTHING;
-INSERT INTO districts (number, name) VALUES (8, 'Josefstadt') ON CONFLICT DO NOTHING;
-INSERT INTO districts (number, name) VALUES (9, 'Alsergrund') ON CONFLICT DO NOTHING;
-INSERT INTO districts (number, name) VALUES (10, 'Favoriten') ON CONFLICT DO NOTHING;
-INSERT INTO districts (number, name) VALUES (11, 'Simmering') ON CONFLICT DO NOTHING;
-INSERT INTO districts (number, name) VALUES (12, 'Meidling') ON CONFLICT DO NOTHING;
-INSERT INTO districts (number, name) VALUES (13, 'Hietzing') ON CONFLICT DO NOTHING;
-INSERT INTO districts (number, name) VALUES (14, 'Penzing') ON CONFLICT DO NOTHING;
-INSERT INTO districts (number, name) VALUES (15, 'Rudolfsheim-Fünfhaus') ON CONFLICT DO NOTHING;
-INSERT INTO districts (number, name) VALUES (16, 'Ottakring') ON CONFLICT DO NOTHING;
-INSERT INTO districts (number, name) VALUES (17, 'Hernals') ON CONFLICT DO NOTHING;
-INSERT INTO districts (number, name) VALUES (18, 'Währing') ON CONFLICT DO NOTHING;
-INSERT INTO districts (number, name) VALUES (19, 'Döbling') ON CONFLICT DO NOTHING;
-INSERT INTO districts (number, name) VALUES (20, 'Brigittenau') ON CONFLICT DO NOTHING;
-INSERT INTO districts (number, name) VALUES (21, 'Floridsdorf') ON CONFLICT DO NOTHING;
-INSERT INTO districts (number, name) VALUES (22, 'Donaustadt') ON CONFLICT DO NOTHING;
-INSERT INTO districts (number, name) VALUES (23, 'Liesing') ON CONFLICT DO NOTHING;
+INSERT INTO district (number, name) VALUES (1, 'Innere Stadt') ON CONFLICT DO NOTHING;
+INSERT INTO district (number, name) VALUES (2, 'Leopoldstadt') ON CONFLICT DO NOTHING;
+INSERT INTO district (number, name) VALUES (3, 'Landstraße') ON CONFLICT DO NOTHING;
+INSERT INTO district (number, name) VALUES (4, 'Wieden') ON CONFLICT DO NOTHING;
+INSERT INTO district (number, name) VALUES (5, 'Margareten') ON CONFLICT DO NOTHING;
+INSERT INTO district (number, name) VALUES (6, 'Mariahilf') ON CONFLICT DO NOTHING;
+INSERT INTO district (number, name) VALUES (7, 'Neubau') ON CONFLICT DO NOTHING;
+INSERT INTO district (number, name) VALUES (8, 'Josefstadt') ON CONFLICT DO NOTHING;
+INSERT INTO district (number, name) VALUES (9, 'Alsergrund') ON CONFLICT DO NOTHING;
+INSERT INTO district (number, name) VALUES (10, 'Favoriten') ON CONFLICT DO NOTHING;
+INSERT INTO district (number, name) VALUES (11, 'Simmering') ON CONFLICT DO NOTHING;
+INSERT INTO district (number, name) VALUES (12, 'Meidling') ON CONFLICT DO NOTHING;
+INSERT INTO district (number, name) VALUES (13, 'Hietzing') ON CONFLICT DO NOTHING;
+INSERT INTO district (number, name) VALUES (14, 'Penzing') ON CONFLICT DO NOTHING;
+INSERT INTO district (number, name) VALUES (15, 'Rudolfsheim-Fünfhaus') ON CONFLICT DO NOTHING;
+INSERT INTO district (number, name) VALUES (16, 'Ottakring') ON CONFLICT DO NOTHING;
+INSERT INTO district (number, name) VALUES (17, 'Hernals') ON CONFLICT DO NOTHING;
+INSERT INTO district (number, name) VALUES (18, 'Währing') ON CONFLICT DO NOTHING;
+INSERT INTO district (number, name) VALUES (19, 'Döbling') ON CONFLICT DO NOTHING;
+INSERT INTO district (number, name) VALUES (20, 'Brigittenau') ON CONFLICT DO NOTHING;
+INSERT INTO district (number, name) VALUES (21, 'Floridsdorf') ON CONFLICT DO NOTHING;
+INSERT INTO district (number, name) VALUES (22, 'Donaustadt') ON CONFLICT DO NOTHING;
+INSERT INTO district (number, name) VALUES (23, 'Liesing') ON CONFLICT DO NOTHING;
