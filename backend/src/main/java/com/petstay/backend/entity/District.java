@@ -13,6 +13,7 @@ import java.util.List;
 @Builder
 
 @Entity
+@Table(name = "district")
 public class District {
 
     @Id
