@@ -1,14 +1,14 @@
-import "./InfoPage.css";
+import "./Pages.css";
 
 export default function Datenschutz() {
 
     return (
         <div className="page container">
 
-            <div className="info-page__header">
-                <span className="info-page__eyebrow">Datenschutz</span>
-                <h1 className="info-page__title">Datenschutzerklärung</h1>
-                <p className="info-page__subtitle text-muted">
+            <div className="page-header">
+                <span className="page-eyebrow">Datenschutz</span>
+                <h1 className="page-title">Datenschutzerklärung</h1>
+                <p className="page-subtitle text-muted">
                     Informationen über den Schutz deiner Daten.
                 </p>
             </div>

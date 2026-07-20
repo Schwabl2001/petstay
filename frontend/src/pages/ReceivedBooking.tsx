@@ -85,7 +85,7 @@ export default function ReceivedBookings({ currentUser }: Props) {
                     <p className="text-muted" style={{ margin: 0 }}>Keine Buchungsanfragen vorhanden.</p>
                 </div>
             ) : (
-                <div className="booking-list">
+                <div className="stacked-list">
                     {bookings.map(booking => {
                         const showActions = booking.bookingStatus === "PENDING" || isCompleted(booking);
 

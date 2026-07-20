@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import type { BookingRequest } from "../types/Index";
 import TopSitterBadge from "./TopSitterBadge";
-import "./BookingCard.css";
+import "./Components.css";
 
 interface Props {
     booking: BookingRequest;
@@ -23,17 +23,17 @@ function getInitial(name: string): string {
 function statusMeta(status: string): { label: string; className: string } {
     switch (status) {
         case "PENDING":
-            return { label: "Ausstehend", className: "booking-card__status--pending" };
+            return { label: "Ausstehend", className: "badge-accent" };
         case "ACCEPTED":
             return { label: "Angenommen", className: "booking-card__status--accepted" };
         case "REJECTED":
             return { label: "Abgelehnt", className: "booking-card__status--rejected" };
         case "COMPLETED":
-            return { label: "Abgeschlossen", className: "booking-card__status--completed" };
+            return { label: "Abgeschlossen", className: "badge" };
         case "CANCELED":
             return { label: "Storniert", className: "booking-card__status--rejected" };
         default:
-            return { label: status, className: "booking-card__status--pending" };
+            return { label: status, className: "badge-accent" };
     }
 }
 
@@ -61,16 +61,16 @@ export default function BookingCard({ booking, actions, variant = "sent" }: Prop
 
     return (
         <div className="card booking-card">
-            <div className="booking-card__row">
+            <div className="row-item">
                 <div className="booking-card__thumb-wrap">
                     {listing.image ? (
-                        <img className="booking-card__thumb" src={listing.image} alt={listing.petName} />
+                        <img className="row-item__thumb" src={listing.image} alt={listing.petName} />
                     ) : (
-                        <div className="booking-card__thumb-fallback" aria-hidden="true">🐾</div>
+                        <div className="row-item__thumb-fallback" aria-hidden="true">🐾</div>
                     )}
                 </div>
 
-                <div className="booking-card__content">
+                <div className="row-item__content">
                     <div className="booking-card__title-row">
                         <h3>{listing.petName}</h3>
                         <span className={`badge ${status.className}`}>{status.label}</span>
@@ -82,7 +82,7 @@ export default function BookingCard({ booking, actions, variant = "sent" }: Prop
                     </p>
 
                     {listing.traits && listing.traits.length > 0 && (
-                        <div className="booking-card__traits">
+                        <div className="row-item__traits">
                             {listing.traits.map((tag) => (
                                 <span key={tag} className="badge badge-accent">{tag}</span>
                             ))}
@@ -92,12 +92,12 @@ export default function BookingCard({ booking, actions, variant = "sent" }: Prop
                     <div className="booking-card__facts">
                         {listing.district && (
                             <span>
-                                <span className="booking-card__fact-label">Ort: </span>
+                                <span className="fact-label">Ort: </span>
                                 {listing.district.number}. Bezirk - {listing.district.name}
                             </span>
                         )}
                         <span>
-                            <span className="booking-card__fact-label">Zeitraum: </span>
+                            <span className="fact-label">Zeitraum: </span>
                             {formatDate(booking.startDate)} – {formatDate(booking.endDate)}
                         </span>
                     </div>

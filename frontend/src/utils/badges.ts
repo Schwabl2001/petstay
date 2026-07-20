@@ -1,7 +1,3 @@
-// Konfiguration der Sitter-Badges.
-// Neue Stufen können hier einfach ergänzt werden.
-// Wichtig: von der höchsten zur niedrigsten Stufe sortieren,
-// damit getBadgeForStats() die höchste zutreffende Stufe zurückgibt.
 export interface BadgeTier {
     id: string;
     label: string;

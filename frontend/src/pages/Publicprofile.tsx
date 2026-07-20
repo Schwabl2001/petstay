@@ -4,8 +4,7 @@ import type { User, Listing } from "../types/Index";
 import ListingCard from "../components/ListingCard";
 import ReviewsList from "../components/ReviewsList";
 import TopSitterBadge from "../components/TopSitterBadge";
-import "./Profil.css";
-import "./PublicProfile.css";
+import "./Pages.css";
 
 interface PublicUserDTO {
     userId: number;

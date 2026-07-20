@@ -1,14 +1,13 @@
 import type { Listing, User } from '../types/Index'
 import { Link } from 'react-router-dom'
 import TopSitterBadge from './TopSitterBadge'
-import './ListingCard.css'
+import './Components.css'
 
 interface Props {
   listing: Listing
   currentUser: User | null
   onBook?: (listingId: number) => void
   isBooked?: boolean
-  /** Zeigt einen Aktiv/Inaktiv/Abgeschlossen-Badge auf dem Bild — nur für den Besitzer relevant (z.B. MyListings). */
   showOwnerStatus?: boolean
 }
 
@@ -70,11 +69,11 @@ export default function ListingCard({ listing, currentUser, onBook, isBooked, sh
 
         <div className="listing-card__facts">
           <span>
-            <span className="listing-card__fact-label">Ort: </span>
+            <span className="fact-label">Ort: </span>
             {listing.district.number}. Bezirk - {listing.district.name}
           </span>
           <span>
-            <span className="listing-card__fact-label">Zeitraum: </span>
+            <span className="fact-label">Zeitraum: </span>
             {formatDate(String(listing.startDate))} – {formatDate(String(listing.endDate))}
           </span>
         </div>

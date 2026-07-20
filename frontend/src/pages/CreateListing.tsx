@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { User } from "../types/Index";
 import ListingForm, { type ListingFormData } from "../components/ListingForm";
-import "./CreateListing.css";
+import "./Pages.css";
 
 interface Props {
     currentUser: User | null;
@@ -107,10 +107,10 @@ export default function CreateListing({ currentUser }: Props) {
 
     return (
         <div className="page container">
-            <div className="create-listing__header">
-                <span className="create-listing__eyebrow">Neue Anzeige</span>
-                <h1 className="create-listing__title">Anzeige aufgeben</h1>
-                <p className="create-listing__subtitle text-muted">
+            <div className="page-header">
+                <span className="page-eyebrow">Neue Anzeige</span>
+                <h1 className="page-title">Anzeige aufgeben</h1>
+                <p className="page-subtitle text-muted">
                     Trage die Daten zu deinem Tier ein – dauert nur ein paar Minuten.
                 </p>
             </div>
