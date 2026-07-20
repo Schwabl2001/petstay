@@ -1,5 +1,5 @@
 import logo from "../assets/Logo_transparent.png";
-import "./Home.css";
+import "./Pages.css";
 import dogImage from "../assets/dog-care.jpeg";
 import catImage from "../assets/cat-care.jpeg";
 import sitterImage from "../assets/sitter.jpeg";

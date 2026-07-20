@@ -3,7 +3,7 @@ import type { User } from "../types/Index";
 import ReviewsList from "../components/ReviewsList";
 import TopSitterBadge from "../components/TopSitterBadge";
 import { fetchUserById } from "../services/api";
-import "./Profil.css";
+import "./Pages.css";
 
 interface Props {
   currentUser: User | null;

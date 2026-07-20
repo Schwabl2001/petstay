@@ -41,7 +41,7 @@ export default function SentBookings({ currentUser }: Props) {
                     <p className="text-muted" style={{ margin: 0 }}>Du hast noch keine Anfragen gestellt.</p>
                 </div>
             ) : (
-                <div className="booking-list">
+                <div className="stacked-list">
                     {bookings.map(booking => (
                         <BookingCard key={booking.bookingRequestId} booking={booking} variant="sent" />
                     ))}

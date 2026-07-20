@@ -3,7 +3,7 @@ import { fetchBreedsByPetType } from "../services/api";
 import ListingCard from "../components/ListingCard";
 import type { Listing, User } from "../types/Index";
 import type { District } from "../types/Index";
-import "./Search.css";
+import "./Pages.css";
 
 interface Props {
   currentUser: User | null;
