@@ -1,7 +1,7 @@
 import { Outlet } from 'react-router-dom'
 import NavBar from './NavBar'
 import Footer from './Footer'
-import './layout.css'
+import './Components.css'
 import type { User } from '../types/Index'
 import logo from '../assets/logo-klein_transparent.png'
 

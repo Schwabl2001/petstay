@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import type { User, Listing } from "../types/Index";
 import ListingForm, { type ListingFormData } from "../components/ListingForm";
-import "./MyListings.css";
+import "./Pages.css";
 
 interface Props {
     currentUser: User | null;
@@ -22,8 +22,8 @@ function formatDate(value: string): string {
 }
 
 function statusInfo(listing: Listing): { label: string; className: string } {
-    if (listing.closed) return { label: "Abgeschlossen", className: "my-listing-row__status--closed" };
-    if (listing.active) return { label: "Aktiv", className: "my-listing-row__status--active" };
+    if (listing.closed) return { label: "Abgeschlossen", className: "status-closed" };
+    if (listing.active) return { label: "Aktiv", className: "status-active" };
     return { label: "Inaktiv", className: "my-listing-row__status--inactive" };
 }
 
@@ -137,7 +137,7 @@ export default function MyListings({ currentUser }: Props) {
                     </Link>
                 </div>
             ) : (
-                <div className="my-listings__list">
+                <div className="stacked-list">
                     {listings.map(listing => {
                         const isEditing = editingListing?.listingId === listing.listingId;
 
@@ -168,19 +168,19 @@ export default function MyListings({ currentUser }: Props) {
 
                         return (
                             <div key={listing.listingId} className="card my-listings__card">
-                                <div className="my-listing-row">
+                                <div className="row-item">
                                     <div className="my-listing-row__thumb-wrap">
                                         {listing.image ? (
-                                            <img className="my-listing-row__thumb" src={listing.image} alt={listing.petName} />
+                                            <img className="row-item__thumb" src={listing.image} alt={listing.petName} />
                                         ) : (
-                                            <div className="my-listing-row__thumb-fallback" aria-hidden="true">🐾</div>
+                                            <div className="row-item__thumb-fallback" aria-hidden="true">🐾</div>
                                         )}
                                         <span className={`my-listing-row__status ${status.className}`}>
                                             {status.label}
                                         </span>
                                     </div>
 
-                                    <div className="my-listing-row__content">
+                                    <div className="row-item__content">
                                         <h3>{listing.petName}</h3>
                                         <p className="my-listing-row__meta">
                                             {listing.petType.type}
@@ -188,7 +188,7 @@ export default function MyListings({ currentUser }: Props) {
                                         </p>
 
                                         {listing.traits && listing.traits.length > 0 && (
-                                            <div className="my-listing-row__traits">
+                                            <div className="row-item__traits">
                                                 {listing.traits.map(tag => (
                                                     <span key={tag} className="badge badge-accent">{tag}</span>
                                                 ))}
@@ -197,11 +197,11 @@ export default function MyListings({ currentUser }: Props) {
 
                                         <div className="my-listing-row__facts">
                                             <span>
-                                                <span className="my-listing-row__fact-label">Ort: </span>
+                                                <span className="fact-label">Ort: </span>
                                                 {listing.district.number}. Bezirk - {listing.district.name}
                                             </span>
                                             <span>
-                                                <span className="my-listing-row__fact-label">Zeitraum: </span>
+                                                <span className="fact-label">Zeitraum: </span>
                                                 {formatDate(String(listing.startDate))} – {formatDate(String(listing.endDate))}
                                             </span>
                                         </div>

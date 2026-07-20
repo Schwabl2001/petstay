@@ -4,7 +4,7 @@ import { fetchUserById } from "../services/api";
 import type { PublicUserResponse } from "../services/api";
 import ReviewsList from "../components/ReviewsList";
 import TopSitterBadge from "../components/TopSitterBadge";
-import "./Profil.css";
+import "./Pages.css";
 
 export default function UserProfile() {
     const { userId } = useParams<{ userId: string }>();

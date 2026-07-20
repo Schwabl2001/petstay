@@ -134,8 +134,6 @@ export interface CreateReviewPayload {
   comment: string;
 }
 
-// Wirft eine Error mit der sprechenden Nachricht aus dem GlobalExceptionHandler
-// (z.B. "Du hast diesen User bereits bewertet" statt nur "409 Conflict")
 export async function createReview(payload: CreateReviewPayload) {
   const token = localStorage.getItem("token");
 

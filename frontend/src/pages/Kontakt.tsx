@@ -1,13 +1,13 @@
-import "./InfoPage.css";
+import "./Pages.css";
 
 export default function Kontakt() {
   return (
     <div className="page container">
 
-      <div className="info-page__header">
-        <span className="info-page__eyebrow">Kontakt</span>
-        <h1 className="info-page__title">Wir sind für dich da</h1>
-        <p className="info-page__subtitle text-muted">
+      <div className="page-header">
+        <span className="page-eyebrow">Kontakt</span>
+        <h1 className="page-title">Wir sind für dich da</h1>
+        <p className="page-subtitle text-muted">
           Du erreichst uns über folgende Kontaktdaten.
         </p>
       </div>
