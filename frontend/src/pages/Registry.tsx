@@ -11,7 +11,6 @@ type FieldErrors = Partial<Record<"username" | "firstName" | "lastName" | "email
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Spiegelt exakt die Regeln aus RegisterDTO.java (Bean Validation) wider. */
 function validateField(field: keyof FieldErrors, value: string): string | undefined {
     switch (field) {
         case "username":
@@ -52,7 +51,6 @@ export default function Register({ setLoggedIn, setCurrentUser }: Props) {
 
     const values: Record<keyof FieldErrors, string> = { username, firstName, lastName, email, password };
 
-    /** Einzelnes Feld validieren, sobald der User es verlässt (onBlur) — nicht schon bei jedem Tastendruck. */
     const handleBlur = (field: keyof FieldErrors) => {
         const message = validateField(field, values[field]);
         setFieldErrors((prev) => ({ ...prev, [field]: message }));
@@ -62,7 +60,6 @@ export default function Register({ setLoggedIn, setCurrentUser }: Props) {
         e.preventDefault();
         setFormError("");
 
-        // Vor dem Absenden alle Felder validieren, nicht nur die schon berührten.
         const nextErrors: FieldErrors = {};
         (Object.keys(values) as (keyof FieldErrors)[]).forEach((field) => {
             const message = validateField(field, values[field]);
@@ -71,7 +68,7 @@ export default function Register({ setLoggedIn, setCurrentUser }: Props) {
         setFieldErrors(nextErrors);
 
         if (Object.keys(nextErrors).length > 0) {
-            return; // Erst gar nicht ans Backend schicken, wenn's clientseitig schon hakt.
+            return; 
         }
 
         try {
@@ -82,8 +79,6 @@ export default function Register({ setLoggedIn, setCurrentUser }: Props) {
             });
 
             if (!response.ok) {
-                // Der ValidationExceptionHandler im Backend liefert bei 400 ein
-                // { feldname: meldung }-JSON — das versuchen wir zuerst zu lesen.
                 const contentType = response.headers.get("content-type") ?? "";
                 if (contentType.includes("application/json")) {
                     const backendErrors = await response.json();

@@ -25,7 +25,6 @@ body{
   align-items: stretch;
 }
 
-/* HEADER */
 
 .header{
   background:white;
@@ -53,7 +52,6 @@ nav a{
   font-weight:bold;
 }
 
-/* HERO */
 
 .hero{
   padding:40px 20px;
@@ -78,7 +76,6 @@ nav a{
   font-size:18px;
 }
 
-/* CARDS */
 
 .cards{
   padding:25px;
@@ -94,7 +91,6 @@ nav a{
   box-shadow: 0 5px 15px rgba(0,0,0,0.08);
 }
 
-/* FOOTER */
 
 footer{
   margin-top:auto;
@@ -107,7 +103,6 @@ footer{
   padding:20px;
 }
 
-/* DESKTOP */
 
 @media(min-width:768px){
 .header{
