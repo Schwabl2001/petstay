@@ -3,7 +3,10 @@ package com.petstay.backend.controller;
 import com.petstay.backend.dto.request.CreateListingDTO;
 import com.petstay.backend.dto.request.ListingStatusDTO;
 import com.petstay.backend.dto.response.ListingResponseDTO;
+import com.petstay.backend.entity.User;
+import com.petstay.backend.enums.UserRole;
 import com.petstay.backend.service.ListingService;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -47,10 +50,22 @@ public class ListingController {
         return ResponseEntity.ok(listingService.updateListing(listingId, dto));
     }
 
+    // Löschen darf nur der Owner der Anzeige selbst, oder ein Admin — die eigentliche
+    // Prüfung passiert im Service, hier wird nur mitgeschickt, wer gerade eingeloggt ist.
     @DeleteMapping("/{listingId}")
-    public ResponseEntity<String> deleteListing(@PathVariable int listingId) {
-        listingService.deleteListing(listingId);
-        return ResponseEntity.ok("Listing erfolgreich gelöscht");
+    public ResponseEntity<String> deleteListing(
+            @PathVariable int listingId,
+            @AuthenticationPrincipal User currentUser
+    ) {
+        try {
+            boolean isAdmin = currentUser != null && currentUser.getUserRole() == UserRole.ADMIN;
+            listingService.deleteListing(listingId, currentUser.getUsername(), isAdmin);
+            return ResponseEntity.ok("Listing erfolgreich gelöscht");
+        } catch (EntityNotFoundException e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.NOT_FOUND);
+        } catch (RuntimeException e) {
+            return new ResponseEntity<>(e.getMessage(), HttpStatus.FORBIDDEN);
+        }
     }
 
     @GetMapping("/filter")
