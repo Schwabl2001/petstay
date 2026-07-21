@@ -80,6 +80,13 @@ public class ReviewService {
                 .collect(Collectors.toList());
     }
 
+
+    public List<ReviewResponseDTO> getReviewsByAuthor(int authorId) {
+        return reviewRepository.findByAuthor_UserId(authorId).stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
+    }
+
     private ReviewResponseDTO convertToDto(Review review) {
         return new ReviewResponseDTO(
                 review.getReviewId(),

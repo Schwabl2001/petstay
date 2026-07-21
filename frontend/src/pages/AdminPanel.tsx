@@ -147,21 +147,6 @@ export default function AdminPanel({ currentUser }: Props) {
   }, []);
 
 
-  const changeRole = async (userId: number, role: string) => {
-    try {
-      const res = await fetch(`${API_BASE}/users/${userId}/role`, {
-        method: 'PATCH',
-        headers: authHeaders(),
-        body: JSON.stringify({ role }),
-      });
-      if (!res.ok) throw new Error((await res.text()) || `Fehler (${res.status})`);
-      setError(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Rolle konnte nicht geändert werden.');
-    }
-    loadUsers();
-  };
-
   const toggleUserEnabled = async (user: AdminUser) => {
     try {
       const res = await fetch(`${API_BASE}/users/${user.userId}/status`, {
@@ -353,61 +338,59 @@ export default function AdminPanel({ currentUser }: Props) {
                 </tr>
               </thead>
               <tbody>
-                {users.map((u) => (
-                  <tr key={u.userId}>
-                    <td>
-                      <div className="admin__cell-user">
-                        <div className="admin__avatar">
-                          {u.profilePicture ? (
-                            <img src={u.profilePicture} alt="" />
-                          ) : (
-                            getInitials(u.firstName, u.lastName)
-                          )}
-                        </div>
-                        <div>
-                          <div className="admin__name">
-                            {u.firstName} {u.lastName}
-                            {u.userId === adminUserId && (
-                              <span className="badge" style={{ marginLeft: '0.4rem' }}>Du</span>
+                {users.map((u) => {
+                  const isAdmin = u.userRole === 'ADMIN';
+                  return (
+                    <tr key={u.userId}>
+                      <td>
+                        <div className="admin__cell-user">
+                          <div className="admin__avatar">
+                            {u.profilePicture ? (
+                              <img src={u.profilePicture} alt="" />
+                            ) : (
+                              getInitials(u.firstName, u.lastName)
                             )}
                           </div>
-                          <div className="admin__subtext">{u.email}</div>
+                          <div>
+                            <div className="admin__name">
+                              {u.firstName} {u.lastName}
+                              {u.userId === adminUserId && (
+                                <span className="badge" style={{ marginLeft: '0.4rem' }}>Du</span>
+                              )}
+                            </div>
+                            <div className="admin__subtext">{u.email}</div>
+                          </div>
                         </div>
-                      </div>
-                    </td>
-                    <td>{u.username}</td>
-                    <td>
-                      <select
-                        className="admin__role-select"
-                        value={u.userRole}
-                        onChange={(e) => changeRole(u.userId, e.target.value)}
-                        disabled={u.userId === adminUserId}
-                        title={u.userId === adminUserId ? 'Du kannst deine eigene Rolle nicht ändern' : undefined}
-                      >
-                        <option value="USER">USER</option>
-                        <option value="ADMIN">ADMIN</option>
-                      </select>
-                    </td>
-                    <td>
-                      <span className={`badge ${u.enabled ? 'admin__badge-accepted' : 'admin__badge-rejected'}`}>
-                        {u.enabled ? 'Aktiv' : 'Gesperrt'}
-                      </span>
-                    </td>
-                    <td>
-                      <div className="admin__actions">
-                        <button className="admin__btn-sm" onClick={() => toggleUserEnabled(u)}>
-                          {u.enabled ? 'Sperren' : 'Entsperren'}
-                        </button>
-                        <button
-                          className="admin__btn-sm admin__btn-sm--danger"
-                          onClick={() => deleteUser(u.userId)}
-                        >
-                          Löschen
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                      <td>{u.username}</td>
+                      <td>
+                        <span className="badge">{u.userRole}</span>
+                      </td>
+                      <td>
+                        <span className={`badge ${u.enabled ? 'admin__badge-accepted' : 'admin__badge-rejected'}`}>
+                          {u.enabled ? 'Aktiv' : 'Gesperrt'}
+                        </span>
+                      </td>
+                      <td>
+                        {isAdmin ? (
+                          <span className="admin__subtext">Admin-Konto ist geschützt</span>
+                        ) : (
+                          <div className="admin__actions">
+                            <button className="admin__btn-sm" onClick={() => toggleUserEnabled(u)}>
+                              {u.enabled ? 'Sperren' : 'Entsperren'}
+                            </button>
+                            <button
+                              className="admin__btn-sm admin__btn-sm--danger"
+                              onClick={() => deleteUser(u.userId)}
+                            >
+                              Löschen
+                            </button>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           )}

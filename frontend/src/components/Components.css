@@ -130,6 +130,29 @@
   color: var(--color-primary);
 }
 
+.navbar__messages-link {
+  position: relative;
+}
+
+.navbar__unread-badge {
+  position: absolute;
+  top: -0.3rem;
+  right: -0.3rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--color-danger);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 0 0 2px var(--color-surface);
+}
+
 .navbar__profile {
   position: relative;
 }
@@ -273,7 +296,7 @@
 
 .footer__links a:hover {
   color: var(--color-primary);
-}-e 
+}
 
 .listing-card {
   padding: 0;
@@ -401,7 +424,7 @@
   margin-top: 0.4rem;
   width: 100%;
   min-height: 46px;
-}-e 
+}
 
 .listing-form {
   display: flex;
@@ -480,7 +503,7 @@
   color: #ffffff;
 }
 
-/* ---------- Bild-Upload ---------- */
+/* Bild-Upload  */
 
 .listing-form__dropzone {
   position: relative;
@@ -585,7 +608,6 @@
   border-color: var(--color-danger);
 }
 
-/* ---------- Actions ---------- */
 
 .listing-form__actions {
   display: flex;
@@ -596,7 +618,6 @@
   min-height: 48px;
 }
 
-/* ---------- Mobile ---------- */
 
 @media (max-width: 640px) {
   .listing-form__grid {
@@ -625,7 +646,7 @@
     padding: 0.85rem 1rem calc(0.85rem + env(safe-area-inset-bottom));
     box-shadow: 0 -4px 16px rgba(44, 75, 84, 0.08);
   }
-}-e 
+}
 
 .booking-card {
   padding: 0;
@@ -734,4 +755,23 @@
     width: 72px;
     height: 72px;
   }
+}
+
+.booking-card__contract-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: rgba(255, 0, 0, 0.153);
+  color: var(--color-primary-dark, var(--color-primary));
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.booking-card__contract-hint:hover {
+  background: rgba(47, 111, 94, 0.18);
+  text-decoration: none;
 }

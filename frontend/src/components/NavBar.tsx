@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import logo from "../assets/logo-klein_transparent.png";
+import { useChatContext } from "../context/ChatContext";
 
 interface User {
   role: string;
@@ -27,6 +28,8 @@ export default function NavBar({ loggedIn, currentUser, onLogout }: Props) {
 
   const navigate = useNavigate();
 
+  const { conversations } = useChatContext();
+  const totalUnread = conversations?.reduce((sum, c) => sum + c.unreadCount, 0) ?? 0;
 
   const handleLogout = () => {
     onLogout();
@@ -100,10 +103,13 @@ export default function NavBar({ loggedIn, currentUser, onLogout }: Props) {
         >
           <NavLink
             to="/messages"
-            className="navbar__link"
+            className="navbar__link navbar__messages-link"
             onClick={() => setOpen(false)}
           >
             Nachrichten
+            {totalUnread > 0 && (
+              <span className="navbar__unread-badge">{totalUnread}</span>
+            )}
           </NavLink>
 
           <div

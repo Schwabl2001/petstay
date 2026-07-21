@@ -8,12 +8,16 @@ interface Props {
     currentUser: User | null;
 }
 
+interface ReviewSummary {
+    recipientId: number;
+}
+
 export default function ReceivedBookings({ currentUser }: Props) {
 
     const [bookings, setBookings] = useState<BookingRequest[]>([]);
     const [error, setError] = useState("");
     const [reviewTarget, setReviewTarget] = useState<BookingRequest | null>(null);
-    const [reviewedBookingIds, setReviewedBookingIds] = useState<number[]>([]);
+    const [reviewedRecipientIds, setReviewedRecipientIds] = useState<Set<number>>(new Set());
 
     useEffect(() => {
         if (!currentUser) return;
@@ -24,6 +28,19 @@ export default function ReceivedBookings({ currentUser }: Props) {
             .then(res => res.json())
             .then(data => setBookings(data))
             .catch(err => console.error("Fehler beim Laden", err));
+    }, [currentUser]);
+
+    useEffect(() => {
+        if (!currentUser) return;
+
+        fetch(`http://localhost:8080/api/reviews/author/${currentUser.id}`, {
+            headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+        })
+            .then(res => res.json())
+            .then((reviews: ReviewSummary[]) => {
+                setReviewedRecipientIds(new Set(reviews.map(r => r.recipientId)));
+            })
+            .catch(err => console.error("Bewertungen konnten nicht geladen werden", err));
     }, [currentUser]);
 
     async function handleAccept(bookingRequestId: number) {
@@ -66,7 +83,7 @@ export default function ReceivedBookings({ currentUser }: Props) {
 
     function handleReviewSuccess() {
         if (reviewTarget) {
-            setReviewedBookingIds(prev => [...prev, reviewTarget.bookingRequestId]);
+            setReviewedRecipientIds(prev => new Set(prev).add(reviewTarget.requester.userId));
         }
         setReviewTarget(null);
     }
@@ -87,7 +104,9 @@ export default function ReceivedBookings({ currentUser }: Props) {
             ) : (
                 <div className="stacked-list">
                     {bookings.map(booking => {
-                        const showActions = booking.bookingStatus === "PENDING" || isCompleted(booking);
+                        const completed = isCompleted(booking);
+                        const alreadyReviewed = reviewedRecipientIds.has(booking.requester.userId);
+                        const showActions = booking.bookingStatus === "PENDING" || completed;
 
                         return (
                             <BookingCard
@@ -114,8 +133,8 @@ export default function ReceivedBookings({ currentUser }: Props) {
                                                 </>
                                             )}
 
-                                            {isCompleted(booking) && (
-                                                reviewedBookingIds.includes(booking.bookingRequestId) ? (
+                                            {completed && (
+                                                alreadyReviewed ? (
                                                     <p style={{ color: "var(--color-primary)", margin: 0, fontWeight: 600 }}>
                                                         ⭐ Danke für deine Bewertung!
                                                     </p>

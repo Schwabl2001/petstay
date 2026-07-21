@@ -6,6 +6,7 @@ import com.petstay.backend.entity.*;
 import com.petstay.backend.enums.BookingStatus;
 import com.petstay.backend.repositories.BookingRequestRepository;
 import com.petstay.backend.repositories.ListingRepository;
+import com.petstay.backend.repositories.MessageRepository;
 import com.petstay.backend.repositories.ReviewRepository;
 import com.petstay.backend.repositories.UserRepository;
 import com.petstay.backend.exceptions.DuplicateBookingRequestException;
@@ -14,6 +15,7 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -27,6 +29,7 @@ public class BookingRequestService {
     private final SimpMessagingTemplate messagingTemplate;
     private final DistrictService districtService;
     private final ReviewRepository reviewRepository;
+    private final MessageRepository messageRepository;
 
     public BookingResponseDTO createBookingRequest(CreateBookingRequestDTO dto) {
 
@@ -160,7 +163,7 @@ public class BookingRequestService {
         );
     }
 
-    //Buchung akzeptieren
+    @Transactional
     public BookingResponseDTO acceptBooking(int bookingRequestId) {
         BookingRequest request = bookingRequestRepository.findById(bookingRequestId)
                 .orElseThrow(() -> new EntityNotFoundException("Buchung nicht gefunden"));
@@ -173,8 +176,28 @@ public class BookingRequestService {
         request.setStatus(BookingStatus.ACCEPTED);
         BookingRequest saved = bookingRequestRepository.save(request);
 
+        Listing listing = request.getListing();
+        listing.setActive(false);
+        listingRepository.save(listing);
 
-        // Benachrichtigung an Tierbesitzer
+        List<BookingRequest> otherPending = bookingRequestRepository
+                .findByListing_ListingIdAndStatusIn(listing.getListingId(), List.of(BookingStatus.PENDING))
+                .stream()
+                .filter(b -> b.getBookingRequestId() != bookingRequestId)
+                .toList();
+
+        for (BookingRequest other : otherPending) {
+            other.setStatus(BookingStatus.REJECTED);
+            bookingRequestRepository.save(other);
+            messageRepository.deleteByBookingRequest_BookingRequestId(other.getBookingRequestId());
+
+            messagingTemplate.convertAndSendToUser(
+                    String.valueOf(other.getRequester().getUserId()),
+                    "/notifications",
+                    "Deine Buchungsanfrage wurde abgelehnt, da die Anzeige bereits vergeben wurde."
+            );
+        }
+
         messagingTemplate.convertAndSendToUser(
                 String.valueOf(request.getRequester().getUserId()),
                 "/notifications",
@@ -185,7 +208,7 @@ public class BookingRequestService {
     }
 
 
-    //Buchung ablehnen
+    @Transactional
     public BookingResponseDTO rejectBooking(int bookingRequestId) {
         BookingRequest request = bookingRequestRepository.findById(bookingRequestId)
                 .orElseThrow(() -> new EntityNotFoundException("Buchung nicht gefunden"));
@@ -198,7 +221,8 @@ public class BookingRequestService {
         request.setStatus(BookingStatus.REJECTED);
         BookingRequest saved = bookingRequestRepository.save(request);
 
-        // Benachrichtigung an Tierbesitzer
+        messageRepository.deleteByBookingRequest_BookingRequestId(bookingRequestId);
+
         messagingTemplate.convertAndSendToUser(
                 String.valueOf(request.getRequester().getUserId()),
                 "/notifications",

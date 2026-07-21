@@ -9,7 +9,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Table(name = "breed")
+@Table(name = "breed", uniqueConstraints = @UniqueConstraint(columnNames = {"name", "pet_type_id"}))
 public class Breed {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

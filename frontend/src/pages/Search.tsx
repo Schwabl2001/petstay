@@ -9,7 +9,7 @@ interface Props {
   currentUser: User | null;
 }
 
-
+type BookingFeedback = { status: "sending" | "success" | "error"; message?: string };
 
 export default function Search({ currentUser }: Props) {
 
@@ -17,14 +17,14 @@ export default function Search({ currentUser }: Props) {
   const [petTypes, setPetTypes] = useState<{ petTypeId: number, type: string }[]>([]);
   const [rasse, setRasse] = useState("");
   const [ort, setOrt] = useState("");
-  const [ergebnisse, setErgebnisse] = useState<Listing[]>([]); //Liste von Liste. Startwert leere Liste.
+  const [ergebnisse, setErgebnisse] = useState<Listing[]>([]);
   const [verfuegbareRassen, setVerfuegbareRassen] = useState<{ breedId: number, name: string }[]>([]);
   const [bookedListings, setBookedListings] = useState<number[]>([]);
   const [filterStartDate, setFilterStartDate] = useState("");
   const [filterEndDate, setFilterEndDate] = useState("");
   const [districts, setDistricts] = useState<District[]>([]);
+  const [bookingFeedback, setBookingFeedback] = useState<BookingFeedback | null>(null);
 
-  // 1. Listings vom Backend laden (bei Start)
   useEffect(() => {
     fetch("http://localhost:8080/api/listings", {
       headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
@@ -35,7 +35,6 @@ export default function Search({ currentUser }: Props) {
       .catch(err => console.error("Listings konnten nicht geladen werden", err));
   }, []);
 
-  //Tierarten aus Backend holen
   useEffect(() => {
     fetch("http://localhost:8080/api/pettype", {
       headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
@@ -45,7 +44,6 @@ export default function Search({ currentUser }: Props) {
       .catch(err => console.error("Tierarten konnten nicht geladen werden", err));
   }, []);
 
-  // Bezirke aus Backend holen
   useEffect(() => {
     fetch("http://localhost:8080/api/district", {
       headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
@@ -55,14 +53,12 @@ export default function Search({ currentUser }: Props) {
       .catch(err => console.error("Bezirke konnten nicht geladen werden", err));
   }, []);
 
-  //Rassen laden, wenn Tierart sich ändert.
   useEffect(() => {
     if (tierart === "") {
       setVerfuegbareRassen([]);
       return;
     }
 
-    // petTypeId aus den PetTypes herausfinden
     const pt = petTypes.find(p => p.type === tierart);
     if (pt) {
       fetchBreedsByPetType(pt.petTypeId)
@@ -71,6 +67,19 @@ export default function Search({ currentUser }: Props) {
     setRasse("");
   }, [tierart, petTypes]);
 
+  useEffect(() => {
+    if (!currentUser) return;
+
+    fetch(`http://localhost:8080/api/bookings/sent/${currentUser.id}`, {
+      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+    })
+      .then(res => res.json())
+      .then((sent: { listing: { listingId: number } }[]) => {
+        setBookedListings(sent.map(b => b.listing.listingId));
+      })
+      .catch(err => console.error("Eigene Anfragen konnten nicht geladen werden", err));
+  }, [currentUser]);
+
 
   async function handleBook(listingId: number) {
     if (!currentUser) return;
@@ -78,8 +87,10 @@ export default function Search({ currentUser }: Props) {
     const listing = ergebnisse.find(l => l.listingId === listingId);
     if (!listing) return;
 
+    setBookingFeedback({ status: "sending" });
+
     try {
-      await fetch("http://localhost:8080/api/bookings", {
+      const response = await fetch("http://localhost:8080/api/bookings", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -93,11 +104,21 @@ export default function Search({ currentUser }: Props) {
           timestamp: new Date().toISOString(),
         }),
       });
+
+      if (!response.ok) {
+        const text = await response.text().catch(() => "");
+        throw new Error(text || "Anfrage konnte nicht gesendet werden.");
+      }
+
       setBookedListings(prev => [...prev, listingId]);
-      alert("Buchungsanfrage erfolgreich gesendet!");
+      setBookingFeedback({ status: "success" });
+      setTimeout(() => setBookingFeedback(null), 2200);
     } catch (err) {
       console.error(err);
-      alert("Fehler beim Senden der Anfrage.");
+      setBookingFeedback({
+        status: "error",
+        message: err instanceof Error ? err.message : "Fehler beim Senden der Anfrage.",
+      });
     }
   }
 
@@ -212,28 +233,80 @@ export default function Search({ currentUser }: Props) {
         </aside>
 
         <div className="search-results">
-          <p className="search-results__meta text-muted">{ergebnisse.length} Anzeigen gefunden</p>
+          {(() => {
+            const sichtbareErgebnisse = ergebnisse.filter(
+              (l) => !bookedListings.includes(l.listingId)
+            );
 
-          {ergebnisse.length === 0 ? (
-            <div className="card search-results__empty">
-              Keine Anzeigen gefunden – versuch's mit anderen Filtern.
-            </div>
-          ) : (
-            <div className="grid grid-2">
-              {ergebnisse.map((listing) => (
-                <ListingCard
-                  key={listing.listingId}
-                  listing={listing}
-                  currentUser={currentUser}
-                  onBook={handleBook}
-                  isBooked={bookedListings.includes(listing.listingId)}
-                />
-              ))}
-            </div>
-          )}
+            return (
+              <>
+                <p className="search-results__meta text-muted">
+                  {sichtbareErgebnisse.length} Anzeigen gefunden
+                </p>
+
+                {sichtbareErgebnisse.length === 0 ? (
+                  <div className="card search-results__empty">
+                    Keine Anzeigen gefunden – versuch's mit anderen Filtern.
+                  </div>
+                ) : (
+                  <div className="grid grid-2">
+                    {sichtbareErgebnisse.map((listing) => (
+                      <ListingCard
+                        key={listing.listingId}
+                        listing={listing}
+                        currentUser={currentUser}
+                        onBook={handleBook}
+                        isBooked={bookedListings.includes(listing.listingId)}
+                      />
+                    ))}
+                  </div>
+                )}
+              </>
+            );
+          })()}
         </div>
 
       </div>
+
+      {bookingFeedback && (
+        <div
+          className="booking-feedback-overlay"
+          onClick={() => {
+            if (bookingFeedback.status !== "sending") setBookingFeedback(null);
+          }}
+        >
+          <div className="card booking-feedback-card" onClick={(e) => e.stopPropagation()}>
+            {bookingFeedback.status === "sending" && (
+              <>
+                <div className="booking-feedback-spinner" aria-hidden="true" />
+                <p>Anfrage wird gesendet …</p>
+              </>
+            )}
+
+            {bookingFeedback.status === "success" && (
+              <>
+                <svg className="create-listing__checkmark" viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle className="create-listing__checkmark-circle" cx="34" cy="34" r="30" />
+                  <path className="create-listing__checkmark-check" d="M20 34.5L29 43.5L48 24.5" />
+                </svg>
+                <h3>Buchungsanfrage gesendet!</h3>
+                <p className="text-muted">Der Anbieter wird benachrichtigt und meldet sich bei dir.</p>
+              </>
+            )}
+
+            {bookingFeedback.status === "error" && (
+              <>
+                <div className="booking-feedback-error-icon" aria-hidden="true">⚠️</div>
+                <h3>Das hat nicht geklappt</h3>
+                <p className="text-muted">{bookingFeedback.message}</p>
+                <button className="btn btn-outline" onClick={() => setBookingFeedback(null)}>
+                  Schließen
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
 
     </div>
   );

@@ -3,6 +3,7 @@ package com.petstay.backend.service;
 import com.petstay.backend.dto.request.CreateListingDTO;
 import com.petstay.backend.dto.response.*;
 import com.petstay.backend.entity.*;
+import com.petstay.backend.enums.BookingStatus;
 import com.petstay.backend.repositories.*;
 import com.petstay.backend.dto.response.ListingResponseDTO;
 import com.petstay.backend.dto.response.PetTypeResponseDTO;
@@ -16,6 +17,7 @@ import com.petstay.backend.repositories.*;
 import com.petstay.backend.exceptions.InvalidDateRangeException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.AllArgsConstructor;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -31,6 +33,8 @@ public class ListingService {
     private final BreedRepository breedRepository;
     private final DistrictRepository districtRepository;
     private final ReviewRepository reviewRepository;
+    private final BookingRequestRepository bookingRequestRepository;
+    private final SimpMessagingTemplate messagingTemplate;
 
     public ListingResponseDTO createListing(CreateListingDTO dto) {
         User owner = userRepository.findById(dto.getOwnerId())
@@ -112,6 +116,9 @@ public class ListingService {
                     .orElseThrow(() -> new EntityNotFoundException("Rasse nicht gefunden"));
         }
 
+        boolean datesChanged = !listing.getStartDate().equals(dto.getStartDate())
+                || !listing.getEndDate().equals(dto.getEndDate());
+
         listing.setPetName(dto.getPetName());
         listing.setStartDate(dto.getStartDate());
         listing.setEndDate(dto.getEndDate());
@@ -126,7 +133,35 @@ public class ListingService {
         listing.setCustomBreed(dto.getCustomBreed());
         listing.setTraits(dto.getTraits());
 
-        return convertListingToDto(listingRepository.save(listing));
+        Listing saved = listingRepository.save(listing);
+
+        if (datesChanged) {
+            syncBookingDatesAndNotify(saved);
+        }
+
+        return convertListingToDto(saved);
+    }
+
+    /** Zieht offene/bestätigte Buchungen auf den neuen Zeitraum des Listings
+     *  nach und informiert jeden Anfragenden per Notification darüber. */
+    private void syncBookingDatesAndNotify(Listing listing) {
+        List<BookingRequest> affected = bookingRequestRepository.findByListing_ListingIdAndStatusIn(
+                listing.getListingId(),
+                List.of(BookingStatus.PENDING, BookingStatus.ACCEPTED)
+        );
+
+        for (BookingRequest booking : affected) {
+            booking.setStartDate(listing.getStartDate());
+            booking.setEndDate(listing.getEndDate());
+            bookingRequestRepository.save(booking);
+
+            messagingTemplate.convertAndSendToUser(
+                    String.valueOf(booking.getRequester().getUserId()),
+                    "/notifications",
+                    "Der Zeitraum für \"" + listing.getPetName() + "\" wurde geändert: "
+                            + listing.getStartDate() + " bis " + listing.getEndDate()
+            );
+        }
     }
 
     public void deleteListing(int listingId) {

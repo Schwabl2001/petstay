@@ -13,6 +13,9 @@ export default function Footer() {
           <Link to="/impressum">Impressum</Link>
           <Link to="/datenschutz">Datenschutz</Link>
           <Link to="/kontakt">Kontakt</Link>
+          <a href="/PetStay_Betreuungsvertrag.pdf" download>
+            Betreuungsvertrag (PDF)
+          </a>
         </div>
 
       </div>

@@ -1,7 +1,7 @@
 import logo from "../assets/Logo_transparent.png";
 import "./Pages.css";
 import dogImage from "../assets/dog-care.jpeg";
-import catImage from "../assets/cat-care.jpeg";
+import catImage from "../assets/hendl-mehrschweinchen.png";
 import sitterImage from "../assets/sitter.jpeg";
 
 export default function Home() {

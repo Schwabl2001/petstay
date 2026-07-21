@@ -112,6 +112,16 @@ export default function BookingCard({ booking, actions, variant = "sent" }: Prop
                             averageRating={person.averageRating}
                         />
                     </Link>
+
+                    {booking.bookingStatus === "ACCEPTED" && (
+                        <a
+                            href="/PetStay_Betreuungsvertrag.pdf"
+                            download
+                            className="booking-card__contract-hint"
+                        >
+                            📄 Für eure Vereinbarung: Betreuungsvertrag als Vorlage herunterladen
+                        </a>
+                    )}
                 </div>
             </div>
 

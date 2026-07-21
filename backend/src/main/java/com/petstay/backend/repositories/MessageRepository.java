@@ -17,4 +17,7 @@ public interface MessageRepository extends JpaRepository<Message, Integer> {
     List<Message> findByBookingRequest_BookingRequestIdOrderByTimestampAsc(int bookingRequestId);
 
     List<Message> findByBookingRequest_BookingRequestIdAndRecipientIdAndReadStatusFalse(int bookingRequestId, int recipientId);
+
+    //Löschen Chat nach ablehnung
+    void deleteByBookingRequest_BookingRequestId(int bookingRequestId);
 }

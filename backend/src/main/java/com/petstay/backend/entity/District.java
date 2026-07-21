@@ -13,7 +13,7 @@ import java.util.List;
 @Builder
 
 @Entity
-@Table(name = "district")
+@Table(name = "district", uniqueConstraints = @UniqueConstraint(columnNames = "number"))
 public class District {
 
     @Id
