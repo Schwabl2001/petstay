@@ -164,10 +164,15 @@ public class ListingService {
         }
     }
 
-    public void deleteListing(int listingId) {
-        if (!listingRepository.existsById(listingId)) {
-            throw new EntityNotFoundException("Listing nicht gefunden");
+    /** Löschen darf nur der Owner der Anzeige selbst, oder ein Admin. */
+    public void deleteListing(int listingId, String username, boolean isAdmin) {
+        Listing listing = listingRepository.findById(listingId)
+                .orElseThrow(() -> new EntityNotFoundException("Listing nicht gefunden"));
+
+        if (!isAdmin && !listing.getOwner().getUsername().equals(username)) {
+            throw new RuntimeException("Keine Berechtigung, diese Anzeige zu löschen!");
         }
+
         listingRepository.deleteById(listingId);
     }
 

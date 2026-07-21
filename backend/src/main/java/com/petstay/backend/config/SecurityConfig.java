@@ -33,26 +33,27 @@ public class SecurityConfig {
                 .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/h2/**").permitAll()
+
+//                        .requestMatchers("/h2/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers("/api/pettypes/**", "/api/breeds/**").permitAll()
+                        .requestMatchers("/api/pettype/**").permitAll()
+                        .requestMatchers("/api/breed/**").permitAll()
                         .requestMatchers("/api/trait/**").permitAll()
                         .requestMatchers("/api/district/**").permitAll()
-                        .requestMatchers(HttpMethod.PATCH, "/api/listings/*/toggle-active").authenticated() //Anzeige ändern
+                        .requestMatchers("/ws/**").permitAll()
 
-
-                        //Admin-only Endpoints
+                        //Nur Admin
+                        .requestMatchers(HttpMethod.POST, "/api/users").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/api/users/*/role").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/api/users/*/status").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/users/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/api/listings/*/status").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/listings/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/listings/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/bookings").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/bookings/**").hasRole("ADMIN")
 
-                        .anyRequest().permitAll()
+                        .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
