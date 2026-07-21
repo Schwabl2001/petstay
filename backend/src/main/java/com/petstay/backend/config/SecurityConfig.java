@@ -34,12 +34,13 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
 
-//                        .requestMatchers("/h2/**").permitAll()
+                        .requestMatchers("/h2/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/pettype/**").permitAll()
                         .requestMatchers("/api/breed/**").permitAll()
                         .requestMatchers("/api/trait/**").permitAll()
                         .requestMatchers("/api/district/**").permitAll()
+                        .requestMatchers("/uploads/**").permitAll()
                         .requestMatchers("/ws/**").permitAll()
 
                         //Nur Admin
