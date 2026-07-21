@@ -50,8 +50,6 @@ public class ListingController {
         return ResponseEntity.ok(listingService.updateListing(listingId, dto));
     }
 
-    // Löschen darf nur der Owner der Anzeige selbst, oder ein Admin — die eigentliche
-    // Prüfung passiert im Service, hier wird nur mitgeschickt, wer gerade eingeloggt ist.
     @DeleteMapping("/{listingId}")
     public ResponseEntity<String> deleteListing(
             @PathVariable int listingId,
@@ -85,7 +83,6 @@ public class ListingController {
     }
 
 
-    //Anzeige aktivieren/deaktivieren (User ändert Anzeigestatus)
     @PatchMapping("/{listingId}/toggle-active")
     public ResponseEntity<ListingResponseDTO> toggleActive(
             @PathVariable int listingId,
@@ -93,7 +90,6 @@ public class ListingController {
 
         return ResponseEntity.ok(listingService.toggleActive(listingId, userDetails.getUsername()));
     }
-    //Inactive Anzeigen ADMIN
     @GetMapping("/admin/all")
     public ResponseEntity<List<ListingResponseDTO>> getAllListingsForAdmin() {
         return ResponseEntity.ok(listingService.getAllListingsForAdmin());

@@ -30,11 +30,7 @@ public class JwtFilter extends OncePerRequestFilter {
             @Nonnull HttpServletResponse response,
             @Nonnull FilterChain filterChain
     ) throws ServletException, IOException {
-        // ...
 
-        // Nur Login/Register und die H2-Console brauchen keinen Token.
-        // WICHTIG: NICHT mehr pauschal "/api/auth" matchen, sonst wird auch
-        // /api/auth/me übersprungen, das aber genau den Token lesen soll!
         if (request.getServletPath().startsWith("/api/auth/login")
                 || request.getServletPath().startsWith("/api/auth/register")
                 || request.getServletPath().contains("/h2")) {

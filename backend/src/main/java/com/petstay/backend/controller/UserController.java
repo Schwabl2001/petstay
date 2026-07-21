@@ -62,7 +62,6 @@ public class UserController {
         }
     }
 
-    //Admin: Rolle eines Users ändern. Die eigene Rolle darf sich ein Admin nicht selbst ändern.
     @PatchMapping("/{userId}/role")
     public ResponseEntity<?> changeRole(
             @PathVariable int userId,
@@ -81,7 +80,6 @@ public class UserController {
         }
     }
 
-    //Admin: User sperren/aktivieren.
     @PatchMapping("/{userId}/status")
     public ResponseEntity<?> setEnabled(@PathVariable int userId, @RequestBody SetEnabledDTO dto) {
         try {

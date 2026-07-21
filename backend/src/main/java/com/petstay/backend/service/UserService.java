@@ -25,7 +25,7 @@ public class UserService {
 
     private final UserCrudRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    private final TokenService tokenService; // Wird benötigt, um bei der Registrierung direkt einen Token auszustellen
+    private final TokenService tokenService;
     private final ReviewRepository reviewRepository;
 
 
@@ -63,7 +63,6 @@ public class UserService {
     }
 
 
-    //Amdin will User anlegen
     public UserResponseDTO createUser(CreateUserDTO createUserDTO) {
         User user = convertDtoToUser(createUserDTO);
 
@@ -123,7 +122,6 @@ public class UserService {
         userRepository.delete(user);
     }
 
-    /** Admin: Rolle eines Users ändern (z.B. USER -> ADMIN). */
     public UserResponseDTO changeUserRole(int userId, UserRole role) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("User nicht gefunden"));
@@ -132,7 +130,6 @@ public class UserService {
         return convertUserToDto(userRepository.save(user));
     }
 
-    /** Admin: User sperren (enabled=false) oder wieder aktivieren (enabled=true). */
     public UserResponseDTO setUserEnabled(int userId, boolean enabled) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException("User nicht gefunden"));
