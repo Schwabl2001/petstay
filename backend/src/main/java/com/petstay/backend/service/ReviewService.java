@@ -51,6 +51,8 @@ public class ReviewService {
                     "Kommentar darf maximal " + MAX_COMMENT_LENGTH + " Zeichen lang sein");
         }
 
+        pruefeText(dto.getComment());
+
         boolean alreadyReviewed = reviewRepository
                 .existsByAuthor_UserIdAndRecipient_UserId(dto.getAuthorId(), dto.getRecipientId());
         if (alreadyReviewed) {
@@ -98,4 +100,47 @@ public class ReviewService {
                 review.getTimestamp()
         );
     }
+
+    private static final List<String> VERBOTENE_WOERTER = List.of(
+            "idiot", "blödmann", "depp", "trottel", "vollidiot",
+            "arschloch", "wichser", "hurensohn", "fotze", "schlampe", "bastard", "dummkopf",
+            "vollpfosten", "schwein", "sau", "drecksau", "schandmaul", "kotzbrocken", "arschgeige",
+            "pisser", "verräter", "spinner", "versager", "lump", "hundertprozent", "arschgesicht",
+            "heuchler", "schmarotzer", "graupe", " niete", "schwachkopf", "hohlkopf", "flachzange",
+            "pfeife", "lampe", "armleuchter", "sackratte", "flegel", "göre", "tussi", "zicke",
+            "furie", "drache", "hexe", "schantall", "prolet", "assi", "asozialer", "obdachloser",
+            "junkie", "säufer", "alkoholiker", "schluckspecht", "schnapsdrossel", "krawallnudel",
+            "quasselstrippe", "labertasche", "dummschwätzer", "wichtigtuer", "angeber", "maulheld",
+            "feigling", "schisser", "angsthase", "weichei", "warmduscher", "sissiphus", "bengel",
+            "schlingel", "schlawiner", "frechdachs", "tolpatsch", "pannenkoerper", "schlafmütze",
+            "trantüte", "flitzpiepe", "knalltüte", "knallkopf", "heiopei", "dödel", "schnösel",
+            "geizhals", "knauser", "erbsenzähler", "pfennigfuchser", "krümelkacker", "korinthenkacker",
+            "rechthaber", "besserwisser", "lehrerpetze", "schleimer", "arschkriecher", "hinterwäldler",
+            "dorfdepp", "bauer", "landpomeranze", "stadtneurotiker", "muffel", "griesgram",
+            "niesmuschel", "heulsuse", "wehleidiger", "jammerlappe", "waschlappen", "gnatzkopp",
+            "stänkerer", "unstand", "stinkstiefel", "stinkmorchel", "mistkäfer", "mistkerl",
+            "drecksack", "lumpenhund", "schweinshaxen", "hundsfott", "kuhschiss", "affenkopp",
+            "hornochse", "rindvieh", "esel", "kamel", "affe", "pavian", "schimpanse", "gorilla",
+            "nilpferd", "walross", "schnecke", "kakerlake", "ratte", "maus", "schafskopf",
+            "hammel", "bock", "ziege", "kuh", "kalb", "ochse", "waran", "otter", "viper",
+            "schlange", "kröte", "frosch", "unhold", "schandfleck", "laffe", "strolch", "gauner",
+            "dieb", "betrüger", "schwindler", "hochstapler", "quacksalber", "stümper", "pfuscher",
+            "grapen", "stänker", "stinkbombe", "rotzfrecher", "sturschädel", "holzschädel",
+            "betonkopf", "mauerblümchen", "graue maus", "couchpotato", "sesselpupser", "paragraphenreiter",
+            "beamter", "kleingeist", "einfaltspinsel", "trottel", "dussel", "dumpfbacke",
+            "schwachmat", "spasti", "mongo", "kretin", "idiot", "cretin", "vollidiot", "hirni",
+            "birne", "melone", "hochkante", "latte", "lauch", "lauchgesicht", "kartoffel",
+            "türke", "kanake", "neger", "zigeuner", "judas", "satan", "teufel", "luzifer",
+            "verdammt", "scheisse", "scheiße", "mist", "kacke", "verpiss", "verpissicht"
+    );
+
+    public void pruefeText(String text) {
+        if (text == null) return;
+        String lower = text.toLowerCase();
+        boolean enthaelt = VERBOTENE_WOERTER.stream().anyMatch(lower::contains);
+        if (enthaelt) {
+            throw new RuntimeException("Kommentar enthält unangemessene Sprache!");
+        }
+    }
+
 }
