@@ -40,6 +40,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/breed/**").permitAll()
                         .requestMatchers("/api/trait/**").permitAll()
                         .requestMatchers("/api/district/**").permitAll()
+                        .requestMatchers("/api/uploads/**").permitAll()
                         .requestMatchers("/uploads/**").permitAll()
                         .requestMatchers("/ws/**").permitAll()
 
