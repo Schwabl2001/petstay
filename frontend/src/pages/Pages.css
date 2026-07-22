@@ -4,8 +4,6 @@
   padding-bottom: 1rem;
 }
 
-/* ---------- Hero: Foto + Gruß als eine Einheit ---------- */
-
 .home-hero-band {
   position: relative;
   height: 60vh;
@@ -25,8 +23,6 @@
   opacity: 1;
 }
 
-/* Foto füllt den kompletten Rahmen — sehr dezenter Zoom, damit nicht wieder
-   zu viel weggeschnitten wirkt wie beim allerersten Versuch. */
 .home-hero-band__image {
   width: 100%;
   height: 100%;
@@ -120,7 +116,6 @@
   }
 }
 
-/* ---------- Statusleiste — schiebt sich bewusst ins Hero-Bild ---------- */
 
 .home-status-bar {
   position: relative;
@@ -218,7 +213,6 @@
   }
 }
 
-/* ---------- Kurzerklärung als 3 Karten ---------- */
 
 .container.home-explainer {
   position: relative;

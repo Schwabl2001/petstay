@@ -18,10 +18,6 @@ function authHeaders(): HeadersInit {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-// Lädt automatisch ALLE Bilder aus src/assets/hero-photos/ — einfach eine neue
-// Datei in den Ordner legen, kein Code-/Import-Änderung nötig, taucht beim
-// nächsten Neuladen automatisch in der Diashow auf. Reihenfolge = alphabetisch
-// nach Dateiname (z.B. 01-dog.jpg, 02-cat.jpg, ... für eine bestimmte Reihenfolge).
 const heroPhotoModules = import.meta.glob("../assets/hero-photos/*.{jpg,jpeg,png,webp}", {
   eager: true,
   import: "default",
@@ -78,7 +74,6 @@ export default function Home({ currentUser }: Props) {
   return (
     <div className="page home-page">
 
-      {/* ---------- Hero: Foto + Gruß als eine Einheit ---------- */}
       <div
         className="home-hero-band"
         onMouseEnter={() => setPaused(true)}
@@ -118,7 +113,6 @@ export default function Home({ currentUser }: Props) {
         )}
       </div>
 
-      {/* ---------- Statusleiste, schiebt sich bewusst ins Hero-Bild ---------- */}
       <div className="container">
         <div className="card home-status-bar">
           {statsLoaded && isNewUser ? (
@@ -161,7 +155,6 @@ export default function Home({ currentUser }: Props) {
         </div>
       </div>
 
-      {/* ---------- Kurzerklärung als 3 Karten ---------- */}
       <section className="container home-explainer">
         <h2>So funktioniert PetStay</h2>
 

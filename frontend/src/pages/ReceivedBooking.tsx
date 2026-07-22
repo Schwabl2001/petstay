@@ -17,7 +17,6 @@ export default function ReceivedBookings({ currentUser }: Props) {
     const [bookings, setBookings] = useState<BookingRequest[]>([]);
     const [error, setError] = useState("");
     const [reviewTarget, setReviewTarget] = useState<BookingRequest | null>(null);
-    // Wer wurde bereits bewertet — kommt vom Backend, bleibt also auch nach einem Reload korrekt.
     const [reviewedRecipientIds, setReviewedRecipientIds] = useState<Set<number>>(new Set());
 
     useEffect(() => {
