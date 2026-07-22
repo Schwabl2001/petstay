@@ -17,6 +17,7 @@ export default function ReceivedBookings({ currentUser }: Props) {
     const [bookings, setBookings] = useState<BookingRequest[]>([]);
     const [error, setError] = useState("");
     const [reviewTarget, setReviewTarget] = useState<BookingRequest | null>(null);
+    // Wer wurde bereits bewertet — kommt vom Backend, bleibt also auch nach einem Reload korrekt.
     const [reviewedRecipientIds, setReviewedRecipientIds] = useState<Set<number>>(new Set());
 
     useEffect(() => {
@@ -30,6 +31,7 @@ export default function ReceivedBookings({ currentUser }: Props) {
             .catch(err => console.error("Fehler beim Laden", err));
     }, [currentUser]);
 
+    // Welche User hat der eingeloggte User bereits bewertet?
     useEffect(() => {
         if (!currentUser) return;
 
@@ -160,7 +162,7 @@ export default function ReceivedBookings({ currentUser }: Props) {
                 <ReviewModal
                     authorId={Number(currentUser.id)}
                     recipientId={reviewTarget.requester.userId}
-                    recipientName={`${reviewTarget.requester.firstName} ${reviewTarget.requester.lastName}`}
+                    recipientName={reviewTarget.requester.username}
                     onClose={() => setReviewTarget(null)}
                     onSuccess={handleReviewSuccess}
                 />

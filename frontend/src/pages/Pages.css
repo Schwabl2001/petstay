@@ -1,115 +1,316 @@
 .home-page {
   position: relative;
   overflow: hidden;
+  padding-bottom: 1rem;
 }
 
-.hero,
-.section {
+/* ---------- Hero: Foto + Gruß als eine Einheit ---------- */
+
+.home-hero-band {
   position: relative;
-  z-index: 1;
-}
-
-.hero {
-  text-align: center;
-  padding: 3rem 1rem 4rem;
-}
-
-.home__logo {
-  display: block;
-  margin: 0 auto 1.5rem;
-  max-width: 320px;
-}
-
-.hero h1 {
-  font-family: var(--font-display);
-  font-size: 2.5rem;
-  margin-bottom: 1rem;
-}
-
-.hero__text {
-  max-width: 650px;
-  margin: 0 auto;
-  font-size: 1.15rem;
-  line-height: 1.6;
-}
-
-.home-card {
-  text-align: center;
-  padding: 2rem;
-  border-radius: 24px;
-  transition: transform .25s ease, box-shadow .25s ease;
-}
-
-.home-card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 12px 30px rgba(0,0,0,0.12);
-}
-
-.home-card__icon {
-  font-size: 3rem;
-  margin-bottom: 1rem;
-}
-
-.home-image-section {
-  margin-top: 3rem;
-}
-
-.home-image-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
-  margin-top: 2rem;
-}
-
-.home-image-card {
+  height: 60vh;
+  min-height: 420px;
+  max-height: 560px;
   overflow: hidden;
-  border-radius: 24px;
 }
 
-.home-image-card img {
+.home-hero-band__slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+.home-hero-band__slide--active {
+  opacity: 1;
+}
+
+/* Foto füllt den kompletten Rahmen — sehr dezenter Zoom, damit nicht wieder
+   zu viel weggeschnitten wirkt wie beim allerersten Versuch. */
+.home-hero-band__image {
   width: 100%;
-  height: 280px;
+  height: 100%;
   object-fit: cover;
+  object-position: center;
   display: block;
-  transition: transform .3s ease;
+  transform: scale(1.0);
+  transition: transform 8s ease;
 }
 
-.home-image-card:hover img {
+.home-hero-band__slide--active .home-hero-band__image {
   transform: scale(1.05);
 }
 
-.home-benefit {
-  text-align: center;
-  padding: 1.5rem;
+.home-hero-band__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(20, 32, 29, 0.7) 0%,
+    rgba(20, 32, 29, 0.25) 45%,
+    rgba(20, 32, 29, 0) 75%
+  );
+  pointer-events: none;
+  z-index: 2;
 }
 
-.home-benefit h3 {
+.home-hero-band__content {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-bottom: 4.5rem;
+}
+
+.home-hero-band__content h1 {
   font-family: var(--font-display);
+  font-size: 2rem;
+  color: #ffffff;
+  margin: 0 0 0.5rem;
+  max-width: 480px;
 }
 
-@media (min-width:640px) {
+.home-hero-band__content p {
+  max-width: 460px;
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0;
+  line-height: 1.5;
+}
 
-  .home-image-grid {
-    grid-template-columns: repeat(3,1fr);
+.home-hero-band__dots {
+  position: absolute;
+  bottom: 5.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.4rem;
+  z-index: 4;
+}
+
+.home-hero-band__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  padding: 0;
+}
+
+.home-hero-band__dot--active {
+  background: #ffffff;
+}
+
+@media (min-width: 640px) {
+  .home-hero-band__content h1 {
+    font-size: 2.7rem;
+  }
+
+  .home-hero-band__content p {
+    font-size: 1.05rem;
   }
 }
 
-@media (min-width:860px) {
+@media (max-width: 640px) {
+  .home-hero-band {
+    height: 50vh;
+    min-height: 380px;
+  }
+}
 
-  .home__logo {
-    max-width:420px;
+/* ---------- Statusleiste — schiebt sich bewusst ins Hero-Bild ---------- */
+
+.home-status-bar {
+  position: relative;
+  z-index: 5;
+  margin: -3rem auto 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.home-status-bar__stats {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.home-status-bar__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.35rem;
+  padding: 1.6rem 1rem;
+  text-decoration: none;
+  color: inherit;
+  border-bottom: 1px solid var(--color-border);
+  transition: background 0.15s ease;
+}
+
+.home-status-bar__stat:hover {
+  background: var(--color-surface-alt);
+  text-decoration: none;
+}
+
+.home-status-bar__stat-icon {
+  font-size: 1.4rem;
+}
+
+.home-status-bar__stat-value {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--color-primary);
+}
+
+.home-status-bar__stat-label {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+.home-status-bar__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+}
+
+.home-status-bar__empty-icon {
+  font-size: 1.9rem;
+}
+
+.home-status-bar__empty p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.home-status-bar__actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 1.25rem 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+@media (min-width: 640px) {
+  .home-status-bar__stats {
+    grid-template-columns: repeat(3, 1fr);
   }
 
-  .hero {
-    padding:4rem 1rem 5rem;
+  .home-status-bar__stat {
+    border-bottom: none;
+    border-right: 1px solid var(--color-border);
   }
 
-  .hero h1 {
-    font-size:3rem;
+  .home-status-bar__stat:last-child {
+    border-right: none;
   }
+}
 
-  .hero__text {
-    font-size:1.25rem;
+@media (max-width: 480px) {
+  .home-status-bar {
+    margin-top: -1.5rem;
+  }
+}
+
+/* ---------- Kurzerklärung als 3 Karten ---------- */
+
+.container.home-explainer {
+  position: relative;
+  z-index: 1;
+  padding: 10rem 1.5rem 4rem;
+}
+
+.home-explainer h2 {
+  text-align: center;
+  margin: 0 0 2.5rem;
+}
+
+.home-explainer__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.25rem;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.home-explainer__card {
+  position: relative;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: 2.25rem 1.75rem 1.75rem;
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.home-explainer__number {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.home-explainer__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  font-size: 1.8rem;
+  margin: 0.5rem auto 1.1rem;
+}
+
+.home-explainer__icon--find {
+  background: rgba(47, 111, 94, 0.12);
+}
+
+.home-explainer__icon--offer {
+  background: rgba(217, 164, 65, 0.16);
+}
+
+.home-explainer__icon--chat {
+  background: rgba(111, 174, 110, 0.16);
+}
+
+.home-explainer__card h3 {
+  font-family: var(--font-display);
+  margin: 0 0 0.5rem;
+}
+
+.home-explainer__card p {
+  color: var(--color-text-muted);
+  margin: 0;
+  line-height: 1.5;
+}
+
+@media (min-width: 720px) {
+  .home-explainer__grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-hero-band__slide,
+  .home-hero-band__image {
+    transition: none;
   }
 }
 
@@ -201,8 +402,6 @@
 
   .search-filters {
     flex: 0 0 280px;
-    /* 56px Navbar-Höhe + etwas Luft, damit die Filterbox beim Scrollen
-       nicht direkt unter der Navbar klebt. */
     position: sticky;
     top: 80px;
     align-self: flex-start;

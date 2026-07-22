@@ -46,7 +46,6 @@ export default function MyListings({ currentUser }: Props) {
             .finally(() => setLoading(false));
     }, [currentUser]);
 
-    // Offene Buchungsanfragen pro Anzeige zählen, für den "neue Anfragen"-Hinweis.
     useEffect(() => {
         if (!currentUser) return;
         fetch(`http://localhost:8080/api/bookings/received/${currentUser.id}`, {

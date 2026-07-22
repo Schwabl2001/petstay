@@ -52,7 +52,7 @@ export default function BookingCard({ booking, actions, variant = "sent" }: Prop
                 averageRating: listing.owner.averageRating,
             }
             : {
-                name: `${booking.requester.firstName} ${booking.requester.lastName}`,
+                name: booking.requester.username,
                 userId: booking.requester.userId,
                 prefix: "Angefragt von",
                 reviewCount: booking.requester.reviewCount,

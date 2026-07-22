@@ -69,10 +69,8 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
                 }
             })
             .catch(err => console.error("Tierarten konnten nicht geladen werden", err));
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    // Breeds laden wenn Tierart sich ändert
     useEffect(() => {
         if (petTypeId === 0) return;
         fetch(`http://localhost:8080/api/breed/pettype/${petTypeId}`, {
@@ -84,10 +82,8 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
                 if (!initialData?.breedId) setBreedId(null);
             })
             .catch(err => console.error("Rassen konnten nicht geladen werden", err));
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [petTypeId]);
 
-    // Traits laden wenn Tierart sich ändert
     useEffect(() => {
         if (petTypeId === 0) return;
         fetch(`http://localhost:8080/api/trait/pettype/${petTypeId}`, {
@@ -164,7 +160,6 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
     return (
         <form onSubmit={handleSubmit} className="listing-form">
 
-            {/* -------- Über dein Tier -------- */}
             <div className="listing-form__section">
                 <h3 className="listing-form__section-title">Über dein Tier</h3>
 
@@ -232,7 +227,6 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
                 </div>
             </div>
 
-            {/* -------- Zeitraum & Ort -------- */}
             <div className="listing-form__section">
                 <h3 className="listing-form__section-title">Zeitraum &amp; Ort</h3>
 
@@ -266,7 +260,6 @@ export default function ListingForm({ onSubmit, initialData, submitLabel = "Spei
                 </div>
             </div>
 
-            {/* -------- Foto -------- */}
             <div className="listing-form__section">
                 <h3 className="listing-form__section-title">Foto</h3>
 

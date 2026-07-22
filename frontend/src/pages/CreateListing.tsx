@@ -31,7 +31,7 @@ export default function CreateListing({ currentUser }: Props) {
                     Authorization: `Bearer ${localStorage.getItem("token")}`,
                 },
                 body: JSON.stringify({
-                    ...data, //alle Felder von export interface ListingFormData auf einmal kopiert 
+                    ...data, 
                     createdDate: new Date().toISOString().split("T")[0],
                     active: true,
                     closed: false,

@@ -64,7 +64,7 @@ public class BookingRequestService {
         messagingTemplate.convertAndSendToUser(
                 String.valueOf(listing.getOwner().getUserId()),
                 "/notifications",
-                "Neue Buchungsanfrage von " + requester.getFirstName() + " für " + listing.getPetName()
+                "Neue Buchungsanfrage von " + requester.getUsername() + " für " + listing.getPetName()
         );
         return convertBookingRequestToDto(bookingSaved);
     }

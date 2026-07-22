@@ -88,7 +88,7 @@ export default function App() {
 
           <Route path="home" element={
             <ProtectedRoute loggedIn={loggedIn}>
-              <Home />
+              <Home currentUser={currentUser} />
             </ProtectedRoute>
           } />
           <Route path="messages" element={

@@ -70,7 +70,7 @@ public class MessageService {
                     .bookingRequestId(booking.getBookingRequestId())
                     .bookingStatus(booking.getStatus().name())
                     .partnerId(partner.getUserId())
-                    .partnerName(partner.getFirstName() + " " + partner.getLastName())
+                    .partnerName(partner.getUsername())
                     .partnerAvatarUrl(partner.getProfilePicture())
                     .listingId(listing.getListingId())
                     .listingTitle(listing.getPetName())

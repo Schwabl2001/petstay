@@ -22,9 +22,6 @@ export default function Profile({ currentUser, setCurrentUser }: Props) {
   );
   const [reviewStats, setReviewStats] = useState({ reviewCount: 0, averageRating: 0 });
 
-  // NEU: Bewertungsstats für den eigenen Badge nachladen.
-  // currentUser bringt diese Werte nicht mit (kommt beim Login aus AuthDTO,
-  // nicht aus UserResponseDTO), deshalb extra Request per fetchUserById.
   useEffect(() => {
     if (!currentUser) return;
     fetchUserById(Number(currentUser.id))

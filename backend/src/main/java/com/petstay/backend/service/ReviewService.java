@@ -131,7 +131,7 @@ public class ReviewService {
             "schwachmat", "spasti", "mongo", "kretin", "idiot", "cretin", "vollidiot", "hirni",
             "birne", "melone", "hochkante", "latte", "lauch", "lauchgesicht", "kartoffel",
             "türke", "kanake", "neger", "zigeuner", "judas", "satan", "teufel", "luzifer",
-            "verdammt", "scheisse", "scheiße", "mist", "kacke", "verpiss", "verpissicht"
+            "verdammt", "scheisse", "scheiße", "mist", "kacke", "verpiss", "verpissicht", "wappler"
     );
 
     public void pruefeText(String text) {

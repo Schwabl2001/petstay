@@ -466,7 +466,6 @@
   box-shadow: 0 0 0 4px rgba(44, 126, 142, 0.14);
 }
 
-/* ---------- Trait Pills ---------- */
 
 .listing-form__traits {
   display: flex;
@@ -503,7 +502,6 @@
   color: #ffffff;
 }
 
-/* Bild-Upload  */
 
 .listing-form__dropzone {
   position: relative;
