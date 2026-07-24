@@ -2,19 +2,21 @@ name: petstay-cluster
 
 services:
   server:
-      build:
-          context: ../../../../../../..
-          dockerfile: src/main/java/com/petstay/backend/Dockerfile
-      container_name: petstay_backend
-      restart: always
-      ports:
-        - "8080:8080"
-      environment:
-        SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/petstay_database
-        SPRING_DATASOURCE_USERNAME: petstay_admin
-        SPRING_DATASOURCE_PASSWORD: petstay
-      depends_on: # backend start erst nach Datenbank
-        - postgres
+    build:
+      context: ../../../../../../..
+      dockerfile: src/main/java/com/petstay/backend/Dockerfile
+    container_name: petstay_backend
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/petstay_database
+      SPRING_DATASOURCE_USERNAME: petstay_admin
+      SPRING_DATASOURCE_PASSWORD: petstay
+    volumes:
+      - ${HOME}/Desktop/petstay-uploads:/root/Desktop/petstay-uploads
+    depends_on:
+      - postgres
 
 
   postgres:
@@ -25,7 +27,7 @@ services:
       - "5439:5432"
     environment:
       POSTGRES_DB: petstay_database
-      POSTGRES_HOST_AUTH_METHOD: trust # kein Passwort nötig bei lokaler Verbindung
+      POSTGRES_HOST_AUTH_METHOD: trust
       POSTGRES_USER: petstay_admin
       POSTGRES_PASSWORD: petstay
     volumes:
