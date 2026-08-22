@@ -115,9 +115,9 @@ npm run dev
 
 Teamprojekt, umgesetzt von drei Mitschülern im Rahmen der Ausbildung:
 
-- [Dein Name] — GitHub-Profil hier verlinken
-- [Teammitglied 2]
-- [Teammitglied 3]
+- Philipp Schwabl
+- Rene Dittrich
+- Julia Girsch
 
 ---
 
